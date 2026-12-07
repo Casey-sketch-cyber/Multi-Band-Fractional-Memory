@@ -13,7 +13,7 @@
 ## 待办
 
 - **被退回、待修改的 PR（执行智能体开工前先处理这些，见 AGENTS.md 第 7 条）**：
-  - **PR #23（T2.8 基线，Codex）**：SAITS 首折内层验证比线性插值差 37%。先停掉 SAITS 全量队列；提交训练曲线；在 DECISIONS 预先登记只用内层验证的小网格（学习率、训练上限，可选线性插值输入），所有外部基线用同一规则；说明 Hankel 窗口 12、秩 4 的来历。复审通过前不冻结检查点、不读测试集。详见 PR #23 审查。
+  - **PR #23（T2.8 基线，Codex）**：SAITS 首折内层验证比线性插值差 37%。[DECISIONS](DECISIONS.md) 已预登记内层验证小网格与 Hankel 参数出处。旧自动队列已在退回审查后完成正式测试。该轮已标记待审，保留原始记录，T3.3 主表与 G2 暂不采用。新队列只做内层训练和验证。后续正式测试由 Claude 与作者裁定。
   - **PR #22（F1 框架图，Codex）**：三处设计修改——输入侧端点桥也要标为新模块；核特征带图标改为快速截断、衰减尺度不同的抽头，不要长尾；输入条带改为连续 2–3 帧缺同一肢体。详见 PR #22 审查。
 - **G0 已过（作者 2026-11-12 决定继续）**。新实验协议已冻结：[mathematics_revision_protocol.md](../fractional_motion_repair/protocols/mathematics_revision_protocol.md)。任何 T3.x 实验都必须按它执行；与修订计划第 6 节不一致的地方以协议为准。
 - T2.5 已生成并核对[两套五折清单](../fractional_motion_repair/results/revision/splits/)，清单已从服务器复制并核对 SHA-256。

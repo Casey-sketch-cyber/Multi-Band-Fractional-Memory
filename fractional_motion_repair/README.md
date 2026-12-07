@@ -278,42 +278,46 @@ Use a separate environment with Python 3.12 and the same PyTorch/CUDA
 versions as T3.2, then install `../requirements-baselines.txt`. The SAITS
 adapter uses the [PyPOTS 1.5 backbone](https://github.com/WenjieDu/PyPOTS/blob/v1.5/README.md)
 at 128 steps and 51 features with its joint ORT/MIT objective. All neural
-baselines use the same motion masks, 24-epoch cap, patience 5 and mixed
-inner-validation checkpoint selection. PCHIP interpolates visible
+baselines use the same motion masks and mixed inner-validation checkpoint
+selection. The registered PR #23 grid uses the same four budget and learning
+rate settings for each trainable method, with patience 10. PCHIP interpolates visible
 anchors and extends the nearest observed value at one-sided boundaries.
 
-From the reproduction directory, wait for each command to finish before
-starting the next. Within each queue, one worker runs on each A6000.
+The [registered rules](../docs/DECISIONS.md) fix the fold, masks, candidate
+order and winner criterion. The original 24-epoch SAITS pilot is recorded
+in [the per-epoch diagnostic](results/revision/saits_pilot_history.csv).
+Use new output directories for the registered experiments. Run the same
+grid command for each GPU, setting `gpu` to 0 or 1. Wait for both shards
+before collecting the grid. From the reproduction directory:
 
 ```bash
 export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
 python -B src/smoke_external_baselines.py
-python -B scripts/run_native_baselines.py queue --source src \
+CUDA_VISIBLE_DEVICES="$gpu" python -B src/baseline_tuning.py grid \
+  --shard "$gpu" --shards 2 --decisions ../docs/DECISIONS.md \
   --cache data/raw60 --ignore-list data/downloads/ignore_list.txt \
-  --runs runs/baseline_revision --state runs/baseline_state/native
-python -B scripts/run_baseline_phase.py train-saits --source src \
+  --out-dir runs/baseline_pr23_grid
+python -B src/baseline_tuning.py collect-grid \
+  --decisions ../docs/DECISIONS.md --out-dir runs/baseline_pr23_grid
+split=results/revision/splits/primary/fold0.json
+python -B src/select_baseline_grid.py --candidates runs/baseline_pr23_grid/baseline_grid.csv \
+  --split-manifest "$split" --out runs/baseline_pr23_grid/selection.json
+selection=runs/baseline_pr23_grid/selection.json
+selection_sha=$(sha256sum "$selection" | cut -d ' ' -f 1)
+CUDA_VISIBLE_DEVICES="$gpu" python -B src/baseline_tuning.py train-selected \
+  --shard "$gpu" --shards 2 --decisions ../docs/DECISIONS.md \
   --cache data/raw60 --ignore-list data/downloads/ignore_list.txt \
-  --runs runs/baseline_revision --state runs/baseline_state/saits
-python -B src/baseline_test.py freeze --runs runs/baseline_revision \
-  --kernel-freeze runs/kernel_test/test_freeze.json \
-  --kernel-summary runs/kernel_test/summary --decisions ../docs/DECISIONS.md \
-  --out-dir runs/baseline_test
-python -B scripts/run_baseline_phase.py evaluate --source src \
-  --runs runs/baseline_revision --state runs/baseline_state/test \
-  --freeze runs/baseline_test/test_freeze.json
-python -B src/baseline_test.py summarize --freeze runs/baseline_test/test_freeze.json \
-  --out-dir runs/baseline_test/summary
-python -B src/aggregate_main_table.py --freeze runs/baseline_test/test_freeze.json \
-  --baseline-summary runs/baseline_test/summary --kernel-summary runs/kernel_test/summary \
-  --out-dir results/revision
+  --candidates runs/baseline_pr23_grid/baseline_grid.csv --split-manifest "$split" \
+  --selection "$selection" --selection-sha256 "$selection_sha" \
+  --out-dir runs/baseline_pr23_selected
 ```
 
-The SAITS queue produces a seven-method mixed-mask inner-validation check
-on fold 0, seed 20261201. The baseline evaluator verifies all 60 trained
-checkpoints before opening the held-out data. Keep both freezes and
-sequence-level tables on the experiment server. A test cell with an intent
-record and no result needs review before any rerun. The public main table
-uses sequence-equal means and labels its L/W intervals as descriptive.
+Run selected training on both shards. Both phases read only training and
+inner-validation motion windows. The 60 selected checkpoints and the
+20-row candidate table are for PR #23 review. The previous automated
+held-out run is on review hold. Any decision to use existing held-out
+results or authorize another evaluation follows the reviewer and author
+disposition recorded in DECISIONS.
 
 ### Additional evaluation metrics
 
