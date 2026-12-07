@@ -1,0 +1,26 @@
+{
+  "rows": 582,
+  "checkpoints": 30,
+  "test_set_accessed": false,
+  "shape_manifest_sha256": "faffea1a84b320055f996a1ead1dc6c81a412cb75b3fb86390ac8f9697f194f7",
+  "shape_fits_sha256": "3a2d2e60b21a85f9b4e25acb45f8250d11115684ef829be75bc9128ad783e1a1",
+  "tap_profiles_sha256": "3c7b90805ef27498f034494d6e076b033fdea70d4d2bb1de7fc0971d0d8fd8fa",
+  "stage": "post_hoc_kernel_profile_diagnostic",
+  "checkpoint_selection": "inner_validation",
+  "methods": [
+    "B3_K5",
+    "B3_K6"
+  ],
+  "aggregates": "Equal-checkpoint mean, median, and linear 10th/90th percentiles for each normalized tap. Initialization uses the corresponding training model constructor.",
+  "collector_sha256": "4f9f3c8991200ac10d3f04876ca2f7d1e295a44c03895796fbaefc5aaf4256e0",
+  "plot_validation": {
+    "plot_floor": 1E-08,
+    "first_cutoff_lags": {
+      "1": 19,
+      "2": 27,
+      "3": 34
+    },
+    "mean_and_percentiles_unchanged": true,
+    "median_within_percentiles": 582
+  }
+}
