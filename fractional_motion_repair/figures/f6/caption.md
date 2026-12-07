@@ -1,6 +1,6 @@
 # F6 caption
 
-Post hoc diagnostic of initial and inner-validation-selected ECB-TGL and ECB-Free kernels on logarithmic weight scales shared within each row, with solid lines and shading showing the mean and 10th–90th percentiles across 15 fold–seed checkpoints per method. The profiles characterize the fitted parameterizations.
+Post hoc diagnostic of normalized tap weights for ECB-TGL and ECB-Free. Dashed curves show each method’s initialization. Solid curves show the per-tap median across 15 fold–seed checkpoints selected by inner validation for each method. Shading shows the 10th–90th percentiles. The ECB-TGL panels clip weights below $10^{-8}$. Median weights fall below this threshold at lags of 19, 27, and 34 frames in Bands 1, 2, and 3, respectively. The profiles characterize the fitted parameterizations.
 
 ## Reproduction
 
@@ -14,4 +14,4 @@ python fractional_motion_repair/figures/f6/plot_kernel_shapes.py \
   --out-dir submission_mathematics/figures
 ```
 
-Each row shares a logarithmic y-axis across bands. The two rows use distinct y-axis ranges to preserve the weight detail within each parameterization. The shaded regions summarize checkpoint variation.
+Each row uses a shared logarithmic y-axis with a separate range. The median is computed independently at each lag.

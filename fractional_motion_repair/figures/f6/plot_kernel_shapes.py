@@ -19,7 +19,14 @@ from matplotlib.ticker import LogLocator, NullLocator
 
 METHODS = (("B3_K5", "ECB-TGL", "#216d72"), ("B3_K6", "ECB-Free", "#4f8186"))
 INIT = "#6c7680"
-FIELDS = ("initial_weight", "selected_mean_weight", "selected_p10_weight", "selected_p90_weight")
+TGL_Y_FLOOR = 1e-8
+FIELDS = (
+    "initial_weight",
+    "selected_mean_weight",
+    "selected_median_weight",
+    "selected_p10_weight",
+    "selected_p90_weight",
+)
 
 
 def load_profiles(path: Path) -> dict:
@@ -30,7 +37,8 @@ def load_profiles(path: Path) -> dict:
             values = tuple(float(row[field]) for field in FIELDS)
             if key in profiles or int(row["checkpoints"]) != 15:
                 raise ValueError(f"Repeated or incomplete profile record: {key}")
-            if not np.isfinite(values).all() or min(values) <= 0 or values[2] > values[3]:
+            _, _, median, low, high = values
+            if not np.isfinite(values).all() or min(values) <= 0 or not low <= median <= high:
                 raise ValueError(f"Invalid tap summary: {key}")
             profiles[key] = values
     expected = set(product((method[0] for method in METHODS), range(1, 4), range(97)))
@@ -42,7 +50,7 @@ def load_profiles(path: Path) -> dict:
     }
     for weights in groups.values():
         np.testing.assert_allclose(weights[:, :2].sum(axis=0), 1, rtol=0, atol=3e-7)
-    return groups
+    return {key: weights[:, (0, 2, 3, 4)] for key, weights in groups.items()}
 
 
 def draw(profiles: dict, out_dir: Path) -> None:
@@ -59,22 +67,28 @@ def draw(profiles: dict, out_dir: Path) -> None:
     figure, axes = plt.subplots(2, 3, figsize=(523.559 / 72, 203 / 72), sharex=True, sharey="row")
     figure.subplots_adjust(left=0.125, right=0.988, bottom=0.26, top=0.921, wspace=0.16, hspace=0.25)
     for row, (method, title, color) in enumerate(METHODS):
-        smallest = min(float(profiles[method, band].min()) for band in range(1, 4))
-        floor = 10.0 ** np.floor(np.log10(smallest))
+        if method == "B3_K5":
+            floor = TGL_Y_FLOOR
+        else:
+            smallest = min(float(profiles[method, band].min()) for band in range(1, 4))
+            floor = 10.0 ** np.floor(np.log10(smallest))
         for band, axis in enumerate(axes[row], 1):
-            initial, mean, low, high = profiles[method, band].T
+            initial, median, low, high = profiles[method, band].T
             axis.set_yscale("log")
             axis.set_ylim(floor, 1.15)
             axis.set_xlim(0, 96)
             axis.set_xticks([0, 24, 48, 72, 96])
-            axis.yaxis.set_major_locator(LogLocator(base=10, numticks=4))
+            if method == "B3_K5":
+                axis.set_yticks([TGL_Y_FLOOR, 1e-6, 1e-4, 1e-2, 1.0])
+            else:
+                axis.yaxis.set_major_locator(LogLocator(base=10, numticks=4))
             axis.yaxis.set_minor_locator(NullLocator())
             axis.tick_params(axis="both", length=2.2, width=0.55, pad=2)
             axis.grid(axis="y", color="#c9d0d3", linewidth=0.45, alpha=0.7)
             axis.set_axisbelow(True)
             axis.fill_between(lags, low, high, color=color, alpha=0.19, linewidth=0)
             axis.plot(lags, initial, color=INIT, linewidth=1.1, linestyle=(0, (3.4, 2.0)))
-            axis.plot(lags, mean, color=color, linewidth=1.25)
+            axis.plot(lags, median, color=color, linewidth=1.25)
             if row == 0:
                 axis.set_title(f"Band {band}", fontweight="bold", pad=4)
             if band == 1:
@@ -83,7 +97,7 @@ def draw(profiles: dict, out_dir: Path) -> None:
     figure.legend(
         handles=[
             Line2D([], [], color=INIT, linestyle=(0, (3.4, 2.0)), linewidth=1.1, label="Initialization"),
-            Line2D([], [], color=METHODS[0][2], linewidth=1.25, label="Checkpoint mean"),
+            Line2D([], [], color=METHODS[0][2], linewidth=1.25, label="Checkpoint median"),
             Patch(color=METHODS[0][2], alpha=0.19, label="10th–90th percentiles"),
         ],
         loc="lower center", bbox_to_anchor=(0.556, 0.008), ncol=3, frameon=False,

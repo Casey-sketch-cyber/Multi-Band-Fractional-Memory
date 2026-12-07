@@ -85,7 +85,7 @@ def collect(args: argparse.Namespace) -> None:
 
         stack = np.stack(profiles)
         mean = stack.mean(axis=0)
-        low, high = np.quantile(stack, (0.1, 0.9), axis=0)
+        low, median, high = np.quantile(stack, (0.1, 0.5, 0.9), axis=0)
         initial_expert, _ = build_long_expert(method)
         initial = kernel_profiles(initial_expert).numpy()
         if initial.shape != mean.shape or not np.isfinite(initial).all() or (initial <= 0).any():
@@ -95,6 +95,7 @@ def collect(args: argparse.Namespace) -> None:
             rows.append({
                 "method": method, "band": band + 1, "lag_frames": lag, "checkpoints": len(profiles),
                 "initial_weight": float(initial[band, lag]), "selected_mean_weight": mean[band, lag],
+                "selected_median_weight": median[band, lag],
                 "selected_p10_weight": low[band, lag], "selected_p90_weight": high[band, lag],
             })
 
