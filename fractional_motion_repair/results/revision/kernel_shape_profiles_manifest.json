@@ -1,0 +1,16 @@
+{
+  "rows": 582,
+  "checkpoints": 30,
+  "test_set_accessed": false,
+  "shape_manifest_sha256": "faffea1a84b320055f996a1ead1dc6c81a412cb75b3fb86390ac8f9697f194f7",
+  "shape_fits_sha256": "3a2d2e60b21a85f9b4e25acb45f8250d11115684ef829be75bc9128ad783e1a1",
+  "tap_profiles_sha256": "135529f05c3bad4732e9b8af12f1049dae9ca7204f394997cd9b50fef7067774",
+  "stage": "post_hoc_kernel_profile_diagnostic",
+  "checkpoint_selection": "inner_validation",
+  "methods": [
+    "B3_K5",
+    "B3_K6"
+  ],
+  "aggregates": "Equal checkpoint mean and linear 10th/90th percentiles for each normalized tap. Initialization uses the corresponding training model constructor.",
+  "collector_sha256": "0a335a6eb2d3c89cdddc01d6cb55a8f8a34feca8aac2e191681df81e7a2f197e"
+}
