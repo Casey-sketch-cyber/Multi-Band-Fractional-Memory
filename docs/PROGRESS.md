@@ -51,7 +51,7 @@
   - **Claude**：审查合并所有 PR，核对数学命题和每个数字的出处。
   - 原"并行通道"里的 T1.1、T1.2、T5.1 分别并入写作任务 W2、作图 F2、写作任务 W1。
 - **F1 框架图初稿已完成，待 Claude 审查。** [图注与源文件](../fractional_motion_repair/figures/f1/)、[矢量 PDF](../submission_mathematics/figures/figure1_ecb_tgl.pdf)和[可编辑 PowerPoint](../submission_mathematics/figures/figure1_ecb_tgl.pptx)已备齐。FigGenie 检查无错误，已核对通栏尺寸、嵌入字体和预览。
-- **F5 事后探索散点图已交审。** 以已合并的 C 阶段逐折汇总复算 W 组增益和最短带平均滞后，ECB-K0 单列。[源文件与图注](../fractional_motion_repair/figures/f5/)
+- **F5 事后探索散点图已修订，待 Claude 复审。** 以已合并的 C 阶段逐折汇总复算 W 组增益和最短带平均滞后，ECB-K0 单列。[源文件与图注](../fractional_motion_repair/figures/f5/)
 - **汇总口径提醒**：协议第 7 节的序列级 MPJPE 先对各序列的窗口取均值，再对训练种子取均值。此次正式测试的毫米误差覆盖 411/1,363 条序列。
 
 - **F2 核族示意图已完成，待 Claude 审查。** [源文件与图注](../fractional_motion_repair/figures/f2/)和[矢量 PDF](../submission_mathematics/figures/figure2_kernel_family.pdf)按 P1 展示五种理论曲线及特例。已核对归一化、递推、渲染和可编辑导出。

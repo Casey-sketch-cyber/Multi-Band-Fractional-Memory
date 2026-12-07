@@ -29,16 +29,18 @@ ACCENT = "#216d72"
 NEUTRAL = "#56636d"
 STROKE = "#829097"
 GRID = "#d2dbdd"
+MATCHED_LAG_OFFSET = 1.06
+LAG_DISPLAY_FACTORS = {"B3_K3": 1 / MATCHED_LAG_OFFSET, "B3_K4": MATCHED_LAG_OFFSET}
 
-# Label offsets are in typographic points. Markers stay at the recorded data coordinates.
+# Markers and colors follow F4. Label offsets are in typographic points.
 MARKS = {
     "B3_K1": ("ECB-U", "o", "#709797", (0, 6), "center", "bottom"),
-    "B3_K2": ("ECB-U′", "P", "#91aaaa", (0, -5), "center", "top"),
-    "B3_K3": ("ECB-GL", "^", "#699294", (-8, 2), "right", "bottom"),
-    "B3_K4": ("ECB-Exp", "_", "#5b8487", (-8, -4), "right", "top"),
+    "B3_K2": ("ECB-U′", "^", "#91aaaa", (0, -5), "center", "top"),
+    "B3_K3": ("ECB-GL", "v", "#699294", (-10, 1), "right", "bottom"),
+    "B3_K4": ("ECB-Exp", "P", "#5b8487", (10, 4), "left", "bottom"),
     "B3_K5": ("ECB-TGL", "D", ACCENT, (8, 0), "left", "center"),
-    "B3_K6": ("ECB-Free", "X", "#7ba1a4", (0, 7), "center", "bottom"),
-    "B3_K7": ("ECB-TGL1", "s", "#3d7e82", (8, 0), "left", "center"),
+    "B3_K6": ("ECB-Free", "h", "#7ba1a4", (0, 7), "center", "bottom"),
+    "B3_K7": ("ECB-TGL1", ">", "#3d7e82", (8, 0), "left", "center"),
 }
 
 
@@ -128,12 +130,14 @@ def plot(lags: dict[str, float], gains: dict[str, float], output: Path) -> None:
         label, marker, color, offset, ha, va = MARKS[method]
         highlighted = method == "B3_K5"
         size = 5.2 if highlighted else 3.75
-        if method == "B3_K3":
-            # These matched-lag kernels share almost the same x-coordinate.
-            size = 2.75
-        ax.plot(lags[method], gains[method], marker=marker, linestyle="none", markersize=size,
+        display_lag = lags[method] * LAG_DISPLAY_FACTORS.get(method, 1)
+        point = (display_lag, gains[method])
+        leader = None
+        if method in LAG_DISPLAY_FACTORS:
+            leader = {"arrowstyle": "-", "color": STROKE, "linewidth": 0.55, "shrinkA": 1.5, "shrinkB": 2.5}
+        ax.plot(*point, marker=marker, linestyle="none", markersize=size,
                 color=color, markeredgewidth=0.4, markeredgecolor=INK, zorder=3)
-        ax.annotate(label, (lags[method], gains[method]), xytext=offset, textcoords="offset points",
+        ax.annotate(label, point, xytext=offset, textcoords="offset points", arrowprops=leader,
                     ha=ha, va=va, color=ACCENT if highlighted else INK,
                     fontweight="bold" if highlighted else "normal")
 
@@ -142,8 +146,8 @@ def plot(lags: dict[str, float], gains: dict[str, float], output: Path) -> None:
     comparator.tick_params(axis="x", length=0)
     comparator.tick_params(axis="y", left=False, labelleft=False)
     comparator.spines["left"].set_visible(False)
-    comparator.plot(0, gains["B3_K0"], marker="d", linestyle="none", color=NEUTRAL,
-                    markerfacecolor="white", markersize=5, markeredgewidth=0.9, zorder=3)
+    comparator.plot(0, gains["B3_K0"], marker="X", linestyle="none", color=NEUTRAL,
+                    markersize=5, markeredgewidth=0.4, markeredgecolor=INK, zorder=3)
     comparator.annotate("ECB-K0", (0, gains["B3_K0"]), xytext=(0, 13), textcoords="offset points",
                         ha="center", va="bottom")
 
