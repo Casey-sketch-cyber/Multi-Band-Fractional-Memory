@@ -1,0 +1,55 @@
+{
+  "meta": {
+    "id": "ecb-tgl-fig3",
+    "title": "Endpoint projection",
+    "system": {"name": "ECB-TGL"},
+    "family": "ai",
+    "venue": "cvpr",
+    "figure_kind": "comparison",
+    "kind": "architecture",
+    "column": "double",
+    "width_pt": 523.559,
+    "max_height_pt": 174,
+    "template": "ai",
+    "direction": "left-right",
+    "palette": "custom",
+    "font": "arial",
+    "step_markers": "none",
+    "language": "en",
+    "version": 1,
+    "caption_draft": "Endpoint projection of a synthetic scalar residual $R_t$ subtracts the chord through the observed endpoints $a$ and $b$ for a two-sided gap or the constant $R_a$ when only the left endpoint $a$ is observed, giving a projected residual $\\widetilde{R}_t$ that is exactly zero at each observed endpoint (teal dots).",
+    "ai": {
+      "kinds": ["concept-schematic", "side-by-side-contrast"],
+      "subfield": "science-engineering",
+      "arrangement": "panels-row",
+      "grouping": ["whitespace"],
+      "samples": "chart",
+      "materials": ["Original analytic cubic and its exact endpoint corrections"]
+    },
+    "notes": "The boundary constraint changes with endpoint visibility. Both panels use the same normalized time span and residual scale."
+  },
+  "style_overrides": {
+    "palette_roles": {
+      "canvas": "#ffffff",
+      "module": "#f3f5f6",
+      "accent": "#e3f0ee",
+      "stroke": "#6c7680",
+      "text": "#27333d",
+      "arrow-accent": "#216d72"
+    }
+  },
+  "nodes": [
+    {"id": "two-sided-gap", "label": "Two-sided gap", "kind": "chart", "role": "novel"},
+    {"id": "one-sided-gap", "label": "One-sided gap", "kind": "chart", "role": "novel"}
+  ],
+  "legend": {
+    "mode": "explicit",
+    "placement": "inside",
+    "items": [
+      {"id": "raw-residual", "label": "Raw residual", "swatch": {"kind": "line", "role": "#6c7680", "line_style": "dashed", "head": "none"}},
+      {"id": "removed-term", "label": "Removed term", "swatch": {"kind": "line", "role": "#86999d", "line_style": "dotted", "head": "none"}},
+      {"id": "projected-residual", "label": "Projected residual", "swatch": {"kind": "line", "role": "#216d72", "line_style": "solid", "head": "none"}}
+    ]
+  },
+  "notes": "A common visual key labels the three stroke patterns. Teal dots mark enforced zeros. The right window edge is unobserved."
+}
