@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import importlib.metadata
 import json
+from dataclasses import asdict, replace
 from itertools import product
 from pathlib import Path
 
@@ -12,16 +13,20 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader
 
-from baseline_train import METHODS, NATIVE, TRAINED, load_method, select_epoch, split_data
+from baseline_approval import require_main_approval, verify_frozen_approval
+from baseline_train import METHODS, TRAINED, load_method, select_epoch, split_data
 from bridge_ablation import CONDITIONS, MASK_SEEDS, TRAINING_SEEDS, save_results
+from external_baselines import SAITS_CONFIG
 from kernel_test import PAIRS, digest, evaluation_runtime, file_record, now, read_json, source_hashes, verify_cell, verify_file, write_json
 from pilot import PilotConfig, seed_everything
 from raw_suite import RawWindowDataset, evaluate_detailed
 from revision_metrics import load_aist_smpl_scales
 from revision_splits import SPLIT_MANIFEST
+from select_baseline_grid import CANDIDATE_FIELDS, select
 
 STAGE = "revision_frozen_baseline_test"
 REFERENCE_STAGE = "revision_frozen_kernel_test"
+REPOSITORY = Path(__file__).resolve().parents[2]
 
 
 def environment() -> dict:
@@ -32,68 +37,105 @@ def output_pair(root: Path, fold: int, seed: int) -> Path:
     return root / f"fold{fold}" / f"seed{seed}"
 
 
-def completed_training(root: Path, run: dict, sources: dict) -> dict:
+def selected_configs(evidence: dict) -> dict:
+    selection_path = verify_file(evidence["selection"])
+    winners = select(verify_file(evidence["candidates"]), verify_file(evidence["split_manifest"]))
+    if read_json(selection_path) != winners:
+        raise ValueError("Baseline selection differs from the registered inner-validation grid")
+    return {method: {key: row[key] for key in CANDIDATE_FIELDS} for method, row in winners["winners"].items()}
+
+
+def training_sources(directory: Path) -> dict:
+    directory = directory.resolve(strict=True)
+    sources = {path.name: digest(path) for path in sorted(directory.glob("*.py"))}
+    required = {"baseline_train.py", "baseline_tuning.py", "select_baseline_grid.py", "kernel_test.py"}
+    if not required.issubset(sources):
+        raise ValueError("Expected an archived registered-training source directory")
+    return {"directory": str(directory), "sha256": sources}
+
+
+def method_config(config: PilotConfig, method: str, configs: dict) -> PilotConfig:
+    if method == "hankel":
+        chosen = configs[method]
+        return replace(config, hankel_window=chosen["hankel_window"], hankel_rank=chosen["hankel_rank"])
+    if method in TRAINED:
+        chosen = configs[method]
+        return replace(config, epochs=chosen["epochs"], learning_rate=chosen["learning_rate"])
+    return config
+
+
+def completed_training(root: Path, run: dict, sources: dict, configs: dict, selection_sha: str) -> dict:
     fold, seed = run["fold"], run["seed"]
     pair = output_pair(root, fold, seed)
     methods = {name: {"checkpoint": {"sha256": None}, "selected_epoch": None} for name in METHODS}
-    for category, names in (("native", TRAINED[:-1]), ("saits", ("saits",))):
-        directory = pair / category
+    dependencies = environment()
+    for method in TRAINED:
+        directory = pair / method
         split_path = directory / SPLIT_MANIFEST
         finished = directory / "training_complete.json"
-        manifest_path = directory / ("raw_suite_manifest.json" if category == "native" else "saits_training_manifest.json")
+        manifest_path = directory / f"{method}_training_manifest.json"
         state, manifest = read_json(finished), read_json(manifest_path)
+        chosen = configs[method]
+        config = method_config(PilotConfig(seed=seed, batch_size=16), method, configs)
+        expected = {
+            "fold": fold, "seed": seed, "test_set_accessed": False,
+            "candidate_id": chosen["candidate_id"], "selection_sha256": selection_sha,
+            "config": asdict(config), "patience": chosen["patience"], "amp": True,
+            "source_sha256": sources,
+        }
         if (
-            read_json(split_path) != run["split"] or (state["fold"], state["seed"]) != (fold, seed)
+            read_json(split_path) != run["split"]
+            or any(state[key] != value or manifest[key] != value for key, value in expected.items())
             or state["test_set_accessed"] is not False or manifest["test_set_accessed"] is not False
-            or set(state["methods"]) != set(names)
-            or manifest["fold"] != fold
+            or state["amp"] is not True or manifest["amp"] is not True
+            or set(state["methods"]) != {method}
+            or manifest["stage"] != "revision_baseline_inner_validation"
+            or (manifest["validation_condition"], manifest["validation_mask_seed"]) != ("mixed", seed + 1000)
+            or state["training_runtime"] != manifest["training_runtime"]
+            or state["training_runtime"]["device_type"] != "cuda"
             or state["training_runtime"]["device_name"] != "NVIDIA RTX A6000"
-            or any(sources.get(name) != checksum for name, checksum in state["source_sha256"].items())
+            or manifest["dependencies"] != dependencies
+            or (method == "saits" and manifest["saits"] != SAITS_CONFIG)
         ):
             raise ValueError(f"Training provenance differs in {directory}")
-        if category == "native" and (
-            set(manifest["variants"]) != set(NATIVE)
-            or (manifest["train_windows_per_sequence_per_epoch"], manifest["validation_windows_per_sequence"]) != (2, 3)
+        record = state["methods"][method]
+        history = directory / ("saits_history_state.json" if method == "saits" else f"{method}_history.json")
+        records = read_json(history)
+        if method == "saits":
+            records = records["history"]
+        best = select_epoch(records)
+        if (
+            not 1 <= len(records) <= config.epochs or len(records) != record["trained_epochs"]
+            or [row["epoch"] for row in records] != list(range(1, len(records) + 1))
+            or digest(history) != record["history_sha256"] or best["epoch"] != record["selected_epoch"]
+            or best["val_mpjpe"] != record["inner_val_mpjpe"]
         ):
-            raise ValueError("The native training schedule does not match the frozen baseline protocol")
-        if category == "saits" and manifest["dependencies"] != environment():
-            raise ValueError("SAITS training and evaluation dependency versions differ")
-        expected = PilotConfig(seed=seed, batch_size=16, epochs=24)
-        if any(manifest["config"][name] != getattr(expected, name) for name in (
-            "seed", "frames", "epochs", "batch_size", "learning_rate", "weight_decay",
-        )):
-            raise ValueError(f"Training configuration differs in {directory}")
-        for method in names:
-            record = state["methods"][method]
-            history = directory / ("saits_history_state.json" if method == "saits" else f"{method}_history.json")
-            records = read_json(history)
-            if method == "saits":
-                records = records["history"]
-            chosen = select_epoch(records)
-            if (
-                not 1 <= len(records) <= 24 or len(records) != record["trained_epochs"]
-                or digest(history) != record["history_sha256"] or chosen["epoch"] != record["selected_epoch"]
-                or chosen["val_mpjpe"] != record["inner_val_mpjpe"]
-            ):
-                raise ValueError(f"Selected training history differs for {method} at {pair}")
-            checkpoint = verify_file(record["checkpoint"])
-            if checkpoint.resolve() != (directory / f"{method}_best.pt").resolve(strict=True):
-                raise ValueError(f"Checkpoint path differs for {method}")
-            state_dict = torch.load(checkpoint, map_location="cpu", weights_only=True)["model"]
-            if any(not bool(torch.isfinite(value).all()) for value in state_dict.values()):
-                raise FloatingPointError(f"Nonfinite selected {method} checkpoint")
-            load_method(method, expected, checkpoint, torch.device("cpu"))
-            methods[method] = {**record, "evidence": [file_record(path) for path in (
-                split_path, finished, manifest_path, history,
-            )]}
+            raise ValueError(f"Selected training history differs for {method} at {pair}")
+        checkpoint = verify_file(record["checkpoint"])
+        if checkpoint.resolve() != (directory / f"{method}_best.pt").resolve(strict=True):
+            raise ValueError(f"Checkpoint path differs for {method}")
+        saved = torch.load(checkpoint, map_location="cpu", weights_only=True)
+        if saved["config"] != expected["config"] or (method == "saits" and saved["saits"] != SAITS_CONFIG):
+            raise ValueError(f"Checkpoint configuration differs for {method} at {pair}")
+        if any(not bool(torch.isfinite(value).all()) for value in saved["model"].values()):
+            raise FloatingPointError(f"Nonfinite selected {method} checkpoint")
+        load_method(method, config, checkpoint, torch.device("cpu"))
+        methods[method] = {**record, "evidence": [file_record(path) for path in (
+            split_path, finished, manifest_path, history,
+        )]}
     return methods
 
 
 def freeze(args: argparse.Namespace) -> None:
+    approval = require_main_approval(REPOSITORY)
     root = args.out_dir.resolve()
     destination = root / "test_freeze.json"
     if destination.exists():
         raise FileExistsError("Baseline test freeze already exists")
+    selection_evidence = {name: file_record(getattr(args, name)) for name in ("selection", "candidates", "split_manifest")}
+    configs = selected_configs(selection_evidence)
+    selection_sha = selection_evidence["selection"]["sha256"]
+    archived_sources = training_sources(args.training_source)
     reference_record = file_record(args.kernel_freeze)
     manifest = read_json(args.kernel_summary / "kernel_test_manifest.json")
     reference_outputs = {
@@ -131,7 +173,10 @@ def freeze(args: argparse.Namespace) -> None:
             raise ValueError("T3.3 test fold differs from T3.2")
         fields = {name: run[name] for name in ("fold", "seed", "eligible_test_indices", "eligible_test_sequences",
                                                 "excluded_short_test_sequences", "split")}
-        runs.append({**fields, "methods": completed_training(args.runs, run, sources)})
+        if run["fold"] == 0 and split != read_json(verify_file(selection_evidence["split_manifest"])):
+            raise ValueError("Selected tuning and reference test use different fold-0 splits")
+        methods = completed_training(args.runs, run, archived_sources["sha256"], configs, selection_sha)
+        runs.append({**fields, "methods": methods})
         print(f"freeze checked fold={run['fold']} seed={run['seed']}; test motion data unopened", flush=True)
     value = {
         **{name: reference[name] for name in ("metadata", "ignore_list", "protocol", "raw_cache_dir", "motion_file_stat",
@@ -139,14 +184,17 @@ def freeze(args: argparse.Namespace) -> None:
                                               "mask_seeds", "training_seeds")},
         "stage": STAGE, "created_at_utc": now(), "models_frozen": True, "proposed_method": "B3_K5",
         "test_set_accessed": False, "test_output_dir": str(root),
+        "approval": approval,
         "decisions": file_record(args.decisions), "reference_kernel_freeze": reference_record,
         "reference_kernel_manifest": file_record(args.kernel_summary / "kernel_test_manifest.json"),
         "reference_kernel_results": reference_outputs,
+        "selection_evidence": selection_evidence, "selected_configs": configs, "training_source": archived_sources,
         "source_sha256": sources, "dependencies": environment(), "runs": runs,
     }
     root.mkdir(parents=True, exist_ok=True)
     write_json(destination, value, exclusive=True)
-    print(json.dumps({"freeze_sha256": digest(destination), "trained_checkpoints": 60}), flush=True)
+    print(json.dumps({"freeze_sha256": digest(destination), "selection_sha256": selection_sha,
+                      "trained_checkpoints": len(runs) * len(TRAINED)}), flush=True)
 
 
 def verify_motions(frozen: dict) -> None:
@@ -159,9 +207,12 @@ def verify_motions(frozen: dict) -> None:
 
 
 def verified_freeze(path: Path) -> dict:
+    approval = require_main_approval(REPOSITORY)
     frozen = read_json(path)
+    verify_frozen_approval(frozen, approval)
     if (
         frozen["stage"] != STAGE or frozen["models_frozen"] is not True or frozen["test_set_accessed"] is not False
+        or not {"selection_evidence", "selected_configs", "training_source"}.issubset(frozen)
         or frozen["source_sha256"] != source_hashes() or frozen["dependencies"] != environment()
         or path.resolve() != Path(frozen["test_output_dir"]) / "test_freeze.json"
         or frozen["mask_seeds"] != MASK_SEEDS or frozen["training_seeds"] != list(TRAINING_SEEDS)
@@ -174,6 +225,11 @@ def verified_freeze(path: Path) -> dict:
         verify_file(frozen[field])
     for record in frozen["reference_kernel_results"].values():
         verify_file(record)
+    if (
+        frozen["selected_configs"] != selected_configs(frozen["selection_evidence"])
+        or frozen["training_source"] != training_sources(Path(frozen["training_source"]["directory"]))
+    ):
+        raise ValueError("Selected baseline configuration or archived training source changed")
     verify_motions(frozen)
     for run in frozen["runs"]:
         if set(run["methods"]) != set(METHODS):
@@ -229,7 +285,8 @@ def evaluate(args: argparse.Namespace) -> None:
         scales = load_aist_smpl_scales(Path(archive["path"]), run["eligible_test_sequences"]) if archive else {}
         for method in METHODS:
             record = run["methods"][method]
-            model = load_method(method, config, Path(record["checkpoint"]["path"]) if method in TRAINED else None, device)
+            selected = method_config(config, method, frozen["selected_configs"])
+            model = load_method(method, selected, Path(record["checkpoint"]["path"]) if method in TRAINED else None, device)
             parameters = sum(parameter.numel() for parameter in model.parameters()) if isinstance(model, nn.Module) else 0
             for condition, mask_seed in MASK_SEEDS.items():
                 path = paths[method, condition]
@@ -237,7 +294,7 @@ def evaluate(args: argparse.Namespace) -> None:
                     verify_cell(read_json(path), run, method, condition, freeze_hash, expected_runtime=runtime)
                     continue
                 write_json(path.with_suffix(".intent.json"), {"started_at_utc": now(), "freeze_sha256": freeze_hash}, exclusive=True)
-                metrics, details = evaluate_detailed(model, loader, dataset, condition, mask_seed, device, config,
+                metrics, details = evaluate_detailed(model, loader, dataset, condition, mask_seed, device, selected,
                                                        extended_metrics=True, smpl_scales=scales)
                 del metrics["milliseconds_per_window"]
                 cell = {
@@ -302,6 +359,7 @@ def summarize(args: argparse.Namespace) -> None:
     write_json(args.out_dir / "baseline_test_manifest.json", {
         "stage": STAGE, "freeze_sha256": freeze_hash, "test_set_accessed": True,
         "reference_kernel_freeze_sha256": frozen["reference_kernel_freeze"]["sha256"],
+        "selection_sha256": frozen["selection_evidence"]["selection"]["sha256"],
         "rows": len(rows), "sequence_rows": len(sequences), "runtime_by_run": runtimes,
         "result_sha256": digest(result), "sequence_result_sha256": digest(details),
         "dependencies": frozen["dependencies"], "created_at_utc": now(),
@@ -312,7 +370,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     freezing = commands.add_parser("freeze")
-    for flag in ("runs", "kernel-freeze", "kernel-summary", "decisions", "out-dir"):
+    for flag in ("runs", "kernel-freeze", "kernel-summary", "decisions", "out-dir", "selection", "candidates",
+                 "split-manifest", "training-source"):
         freezing.add_argument(f"--{flag}", required=True, type=Path)
     evaluation = commands.add_parser("evaluate")
     evaluation.add_argument("--freeze", required=True, type=Path)

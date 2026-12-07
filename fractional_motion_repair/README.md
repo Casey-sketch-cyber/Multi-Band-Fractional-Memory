@@ -313,11 +313,21 @@ CUDA_VISIBLE_DEVICES="$gpu" python -B src/baseline_tuning.py train-selected \
 ```
 
 Run selected training on both shards. Both phases read only training and
-inner-validation motion windows. The 60 selected checkpoints and the
-20-row candidate table are for PR #23 review. The previous automated
-held-out run is on review hold. Any decision to use existing held-out
-results or authorize another evaluation follows the reviewer and author
-disposition recorded in DECISIONS.
+inner-validation motion windows. Afterward, run
+`scripts/collect_baseline_review.py` with the immutable training source
+directory on `PYTHONPATH` and the original registration file passed as
+`--decisions`. The collector audits the 20 candidate and 60 selected
+training records and writes the inner-validation table and its manifests
+for PR #23 review.
+
+Formal test commands require a checked-out `main` commit from
+`origin/main` containing Claude's committed
+`fractional_motion_repair/protocols/approvals/T3.3_baseline_test.md`.
+After review, freeze in a fresh output directory using the verified
+selection, candidate table, fold-0 manifest and archived training source.
+Run evaluation separately from the training queue. The approval digest and
+selection digest follow the new freeze into the main-table manifest.
+The previous automated run remains archived per DECISIONS.
 
 ### Additional evaluation metrics
 

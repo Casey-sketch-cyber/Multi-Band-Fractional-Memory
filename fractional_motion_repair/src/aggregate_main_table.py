@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
+from baseline_approval import require_main_approval, verify_frozen_approval
 from bridge_ablation import CONDITIONS, MASK_SEEDS, TRAINING_SEEDS, save_results
 from kernel_inference import (
     BOOTSTRAP_REPETITIONS, BOOTSTRAP_SEED, ENDPOINTS, cluster_draw_counts, cluster_gain,
@@ -252,7 +253,9 @@ def g2_evidence(rows: list[dict]) -> dict:
 
 
 def aggregate(baseline_summary: Path, kernel_summary: Path, freeze: Path, out_dir: Path) -> None:
+    approval = require_main_approval(Path(__file__).resolve().parents[2])
     baseline_frozen = read_json(freeze)
+    verify_frozen_approval(baseline_frozen, approval)
     baseline_sha = digest(freeze)
     reference = baseline_frozen["reference_kernel_freeze"]
     kernel_freeze = Path(reference["path"])
@@ -307,6 +310,8 @@ def aggregate(baseline_summary: Path, kernel_summary: Path, freeze: Path, out_di
         "stage": SUMMARY_STAGE, "analysis_role": "descriptive_baseline_comparison",
         "from_existing_frozen_test_results": True,
         "baseline_freeze_sha256": baseline_sha, "kernel_freeze_sha256": kernel_sha,
+        "baseline_selection_sha256": baseline_frozen["selection_evidence"]["selection"]["sha256"],
+        "baseline_test_approval_sha256": approval["sha256"],
         "input_sha256": hashes, "source_sha256": digest(Path(__file__)),
         "main_table_sha256": digest(output),
         "rows": len(rows), "methods": list(METHODS), "conditions": list(CONDITIONS),

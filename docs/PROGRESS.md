@@ -12,9 +12,10 @@
 
 ## 待办
 
-- **被退回、待修改的 PR（执行智能体开工前先处理这些，见 AGENTS.md 第 7 条）**：
-  - **PR #23（T2.8 基线，Codex）**：SAITS 首折内层验证比线性插值差 37%。[DECISIONS](DECISIONS.md) 已预登记内层验证小网格与 Hankel 参数出处。旧自动队列已在退回审查后完成正式测试。该轮已标记待审，保留原始记录，T3.3 主表与 G2 暂不采用。新队列只做内层训练和验证。后续正式测试由 Claude 与作者裁定。
-  - **PR #22（F1 框架图，Codex）**：三处设计修改——输入侧端点桥也要标为新模块；核特征带图标改为快速截断、衰减尺度不同的抽头，不要长尾；输入条带改为连续 2–3 帧缺同一肢体。详见 PR #22 审查。
+- **待处理的 PR（执行智能体开工前先看）**：
+  - **PR #23（T2.8 基线，Codex）**：调参网格已通过审查。2026-11-25 那次未经批准的旧测试运行按 DECISIONS 2026-12-07 的裁定处理。**在 `fractional_motion_repair/protocols/approvals/T3.3_baseline_test.md` 出现在 `main` 之前，任何人不得冻结基线或读取测试集**；实验机队列只跑训练和内层验证。全量结果出来后在 PR #23 请求复审。
+  - 根据审查与执行记录，旧测试数值未被任何人查看。原始记录在实验机保留，论文与 G2 只使用未来按批准流程生成的最终主表。
+  - F1（PR #22）与论文骨架 W1（PR #25）已合并。Gemini 下一步做 W2、W3。
 - **G0 已过（作者 2026-11-12 决定继续）**。新实验协议已冻结：[mathematics_revision_protocol.md](../fractional_motion_repair/protocols/mathematics_revision_protocol.md)。任何 T3.x 实验都必须按它执行；与修订计划第 6 节不一致的地方以协议为准。
 - T2.5 已生成并核对[两套五折清单](../fractional_motion_repair/results/revision/splits/)，清单已从服务器复制并核对 SHA-256。
   - 折内训练的数据加载改成了单进程（`num_workers=0`）。第一次计时时留意 GPU 利用率；如果明显被数据加载拖慢，再评估是否恢复多进程，所有折必须用同一设置。
@@ -31,7 +32,6 @@
   | E | 探索性分析：T2.9/T2.10/T3.6 LAFAN1；T2.6/T3.5 真实遮挡；`ignore_list.txt` 敏感性分析；T4.1 核形状图；T3.7 256 帧长窗口；T4.2 长记忆诊断 | Claude 审查 |
 
   E 里的各项互相独立，A 合并后就可以穿插进行，不必等 D。
-- **T2.8 七种外部基线已接入并在首折通过验证。** [验收表](../fractional_motion_repair/results/revision/baseline_validation_check.csv)和[清单](../fractional_motion_repair/results/revision/baseline_validation_manifest.json)覆盖第 0 折、种子 20261201 的共同内层验证集。三种原生神经基线全量训练完成，SAITS 正在跑其余折和种子。T3.3 正式测试待所有检查点冻结后执行。
 - **里程碑 A 已完成（PR #11，2026-11-16 合并）。** B3 单侧缺口规则已按审查修正。第 0 折、种子 20261201 的基础专家跑满 24 轮，训练入口 2,838.9 秒（约 47 分钟）。早停口径已定：基础专家 5 轮、长缺口变体 4 轮（协议第 3 节已更正）；全部变体用 3 个种子。**可以开始里程碑 B**：先把 5 折 × 3 种子的基础专家跑完（显存占用小，A6000 上可以多进程并行，但所有运行的数据加载设置必须相同），再跑 B0、B2_K5、B3_K5。
 - **里程碑 B 已完成（PR #15，Claude 2026-11-18 复审合并）。桥选定 B3，可以开始里程碑 C。**
   - 稳定性修正有效：45 次重训零非有限值。修正前 K5 两种桥的入选轮次集中在第 2–5 轮，修正后 14/15 次选在第 8 轮，说明原先的训练确实被截断。B0 重训与原表逐项相同，说明管线可复现。
@@ -51,6 +51,7 @@
   - **Gemini**：按 [写作任务书](revision/WRITING_BRIEF.md) 第 8 节的顺序 W1→W7 写论文，一个任务一个 PR。依赖里程碑 D、E 的地方先写 `\todo{}`。
   - **Claude**：审查合并所有 PR，核对数学命题和每个数字的出处。
   - 原"并行通道"里的 T1.1、T1.2、T5.1 分别并入写作任务 W2、作图 F2、写作任务 W1。
+- **F1 框架图初稿已完成，待 Claude 审查。** [图注与源文件](../fractional_motion_repair/figures/f1/)、[矢量 PDF](../submission_mathematics/figures/figure1_ecb_tgl.pdf)和[可编辑 PowerPoint](../submission_mathematics/figures/figure1_ecb_tgl.pptx)已备齐。FigGenie 检查无错误，已核对通栏尺寸、嵌入字体和预览。
 - **汇总口径提醒**：协议第 7 节的序列级 MPJPE 先对各序列的窗口取均值，再对训练种子取均值。此次正式测试的毫米误差覆盖 411/1,363 条序列。
 
 ## 已知条件
@@ -69,6 +70,28 @@
 - "DanceRouter"没有发表过，新稿不用这个名称，也不引用。
 
 ## 工作记录
+
+### 2026-12-07 · claude · claude/drop-old-run-from-paper
+
+- **完成**：按作者决定，论文不收录 2026-11-25 的未调参基线测试运行，只报告最终主表；原始记录保留不用。写作任务书里没有涉及旧运行，无需修改。
+
+
+### 2026-12-07 · claude · claude/t33-incident-ruling
+
+- **完成**：复审并合并 PR #22（F1，三处修改到位）和 PR #25（W1 骨架，本地独立编译通过）。复审 PR #23：调参网格通过；对旧测试运行作出裁定并写入 DECISIONS。
+- **注意 / 坑**：旧测试运行是因实验机上的命令队列在 PR 退回后继续执行到了 `freeze`/`evaluate`。以后任何读取测试集的步骤都要有批准文件，见 DECISIONS。
+
+
+### 2026-11-25 · Gemini · gemini/w1-manuscript-skeleton
+
+- **完成**：按 `docs/revision/WRITING_BRIEF.md` 完成写作任务 W1，搭建可编译的 `submission_mathematics/` 论文骨架：
+  - 复制 `submission/manuscript_source/Definitions/` 至 `submission_mathematics/Definitions/`（10 个模板文件，逐项保留）。
+  - 新建主文件 `submission_mathematics/manuscript.tex`，类选项 `\documentclass[mathematics,article,submit,moreauthors,pdftex]{Definitions/mdpi}`，写入 S1 暂定题目、`\todo{}` 占位宏、9 个正文小节与 3 个附录（A 证明、B 早期固定划分研究、C 补充表）、结尾声明占位符、Data Availability 初始正文及对齐任务书第 3 节的缩写表。
+  - 新建 `submission_mathematics/sections/` 下 12 个占位文件（`01_introduction.tex`–`09_conclusions.tex`、`appendix_a_proofs.tex`–`appendix_c_supplementary_tables.tex`）。
+  - 新建 `submission_mathematics/references.bib`，先收入已由 `submission/CITATION_VERIFICATION.md` 核验的 `li2021aist` 以验证 BibTeX 链路，其余文献留待 W2–W4 逐条核验后加入。
+- **验证**：在本地 TeX Live 2026（TinyTeX）执行完整四步编译（`pdflatex` → `bibtex` → `pdflatex` × 2），退出码 0，生成 3 页 PDF；`manuscript.log` 与 `manuscript.blg` 零错误、零警告、零未解析引用；已人工检查 3 页渲染结果后清理编译产物，未提交 PDF 与中间文件。
+- **下一步**：提交 W1 PR 交 Claude 审查合并；合并后依序推进 W2（第 3、4 节与附录 A）和 W3（第 5、6 节）。
+
 
 ### 2026-11-25 · claude · 审查 PR #21–#23
 
