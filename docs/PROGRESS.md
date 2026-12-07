@@ -13,8 +13,6 @@
 ## 待办
 
 - **待处理的 PR（执行智能体开工前先看）**：
-  - **PR #29（F5，Codex）退回**：方法标记改为与 F4 一致；ECB-GL 与 ECB-Exp 两点重叠，需固定小偏移或引线。
-  - **PR #32（F6，Codex）退回**：ECB-TGL 行的算术均值落在 10–90 百分位带外，改用中位数；纵轴截到约 10⁻⁸ 或改画累计权重。
   - **PR #23（T2.8 基线，Codex）**：调参网格已通过审查。2026-11-25 那次未经批准的旧测试运行按 DECISIONS 2026-12-07 的裁定处理。**在 `fractional_motion_repair/protocols/approvals/T3.3_baseline_test.md` 出现在 `main` 之前，任何人不得冻结基线或读取测试集**；实验机队列只跑训练和内层验证。全量结果出来后在 PR #23 请求复审。
   - F1（PR #22）与论文骨架 W1（PR #25）已合并。Gemini 下一步做 W2、W3。
 - **G0 已过（作者 2026-11-12 决定继续）**。新实验协议已冻结：[mathematics_revision_protocol.md](../fractional_motion_repair/protocols/mathematics_revision_protocol.md)。任何 T3.x 实验都必须按它执行；与修订计划第 6 节不一致的地方以协议为准。
@@ -80,6 +78,11 @@
 - **全文数据图的方法标记以 F4 为准**：CT 方块、ECB-K0 叉、ECB-U 圆、ECB-U′ 上三角、ECB-GL 下三角、ECB-Exp 加号、ECB-TGL 菱形（青色突出）、ECB-Free 六边形、ECB-TGL1 右三角。
 
 ## 工作记录
+
+### 2026-12-07 · claude · F5、F6 复审
+
+- **完成**：复审并合并 PR #29（F5：标记与 F4 一致，ECB-GL/ECB-Exp 对称错开并在图注说明）和 PR #32（F6：改用逐抽头中位数，ECB-TGL 行截到 10⁻⁸，图注给出 19/27/34 帧阈值滞后）。F1–F6 已全部合并；F7、F8 等里程碑 D。
+
 
 ### 2026-12-07 · claude · 审查 F3–F6
 
