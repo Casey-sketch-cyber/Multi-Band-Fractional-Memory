@@ -16,7 +16,7 @@
     "font": "arial",
     "step_markers": "none",
     "language": "en",
-    "caption_draft": "ECB-TGL completes masked 128-frame AIST++ skeletal windows by applying learnable tempered Grünwald–Letnikov (GL) kernel features and input and output endpoint constraints to the long-gap temporal convolutional network (TCN), then routing the two experts by gap duration while preserving observed joints.",
+    "caption_draft": "ECB-TGL completes masked 128-frame AIST++ skeletal windows by applying learnable tempered Grünwald–Letnikov (GL) kernel features and input and output endpoint constraints to the long-gap temporal convolutional network (TCN), then routing the two experts by gap duration while preserving observed joints. Teal blocks mark the components introduced in this work.",
     "version": 1,
     "ai": {
       "kinds": ["stage-pipeline", "model-anatomy"],
@@ -25,7 +25,7 @@
       "arrangement": "pipeline-row",
       "grouping": ["whitespace"],
       "samples": "none",
-      "materials": ["Original schematic pose sequences, tap coefficients, and residual traces"]
+      "materials": ["Original pose sequences with a contiguous arm gap, rapidly decaying taps, and residual traces"]
     },
     "notes": "CVPR exemplars guide composition. The print width follows the MDPI A4 two-margin layout in adjustwidth, giving 184.7 mm from the archived class."
   },
@@ -44,7 +44,7 @@
     {"id": "masked-poses", "label": "Masked poses", "kind": "icon", "role": "existing"},
     {"id": "linear-interpolation", "label": "Linear interpolation", "kind": "module", "role": "existing", "text_lines": ["Linear", "interpolation"]},
     {"id": "tempered-kernel-bands", "label": "Tempered kernel bands", "kind": "module", "role": "novel", "emphasis": "accent", "text_lines": ["Tempered", "kernel bands"]},
-    {"id": "input-endpoint-bridge", "label": "Input endpoint bridge", "kind": "module", "role": "novel", "text_lines": ["Input endpoint", "bridge"]},
+    {"id": "input-endpoint-bridge", "label": "Input endpoint bridge", "kind": "module", "role": "novel", "emphasis": "accent", "text_lines": ["Input endpoint", "bridge"]},
     {"id": "long-gap-tcn", "label": "Long-gap TCN", "kind": "compute", "role": "existing"},
     {"id": "output-endpoint-projection", "label": "Output endpoint projection", "kind": "module", "role": "novel", "emphasis": "accent", "text_lines": ["Output endpoint", "projection"]},
     {"id": "short-gap-tcn", "label": "Short-gap TCN", "kind": "compute", "role": "existing"},
