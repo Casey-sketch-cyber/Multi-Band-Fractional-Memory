@@ -53,6 +53,8 @@
 - **F1 框架图初稿已完成，待 Claude 审查。** [图注与源文件](../fractional_motion_repair/figures/f1/)、[矢量 PDF](../submission_mathematics/figures/figure1_ecb_tgl.pdf)和[可编辑 PowerPoint](../submission_mathematics/figures/figure1_ecb_tgl.pptx)已备齐。FigGenie 检查无错误，已核对通栏尺寸、嵌入字体和预览。
 - **汇总口径提醒**：协议第 7 节的序列级 MPJPE 先对各序列的窗口取均值，再对训练种子取均值。此次正式测试的毫米误差覆盖 411/1,363 条序列。
 
+- **F2 核族示意图已完成，待 Claude 审查。** [源文件与图注](../fractional_motion_repair/figures/f2/)和[矢量 PDF](../submission_mathematics/figures/figure2_kernel_family.pdf)按 P1 展示五种理论曲线及特例。已核对归一化、递推、渲染和可编辑导出。
+
 ## 已知条件
 
 - **重建管线与归档存在系统偏差，新实验只在重建管线内部比较。** `limb72` 上，重建的有限窗桥和分数阶桥 MPJPE 比归档低 1.28%、1.29%（约为归档种子标准差的 22 倍、34 倍），基础路由器低 0.55%。按测试汇总均值之比，路由器到有限窗桥的增益从归档 5.19% 变为 5.88%，有限窗到分数阶的增益分别为归档 0.261%、重建 0.271%。T0.2 的归因分析和新稿里的所有比较只用重建结果，归档数字在附录注明来源。
@@ -68,7 +70,14 @@
 - 数据集只用能直接下载、不需要注册的：AIST++ 标注（GitHub 发布页，约 2 GB）和 LAFAN1（GitHub 仓库经 Git LFS，144 MB）。数据和缓存不进仓库。
 - "DanceRouter"没有发表过，新稿不用这个名称，也不引用。
 
+- **定稿润色清单（全部图交齐后由 Claude 统一处理）**：F2 去掉图内标题 "Finite tempered GL family"，公式居中；F2 均匀窗面板改为与其他面板一致的细杆、无标记。
+
 ## 工作记录
+
+### 2026-12-07 · claude · codex/fig-f2（审查与合并）
+
+- **完成**：审查 PR #28。五个面板与 P1 的特例关系一致，脚本出图前复算了 Γ 形式与截断平均滞后；只用示意参数。两处视觉细节记入定稿润色清单。核对 PR #23 新加的测试防护，满足 DECISIONS 2026-12-07 第 (4) 项。
+
 
 ### 2026-12-07 · claude · claude/drop-old-run-from-paper
 

@@ -1,0 +1,50 @@
+{
+  "meta": {
+    "id": "ecb-tgl-fig2",
+    "title": "Finite tempered GL kernel family",
+    "system": {"name": "ECB-TGL"},
+    "family": "ai",
+    "venue": "cvpr",
+    "figure_kind": "comparison",
+    "kind": "architecture",
+    "column": "double",
+    "width_pt": 523.559,
+    "max_height_pt": 162,
+    "template": "ai",
+    "direction": "left-right",
+    "palette": "custom",
+    "font": "arial",
+    "step_markers": "none",
+    "language": "en",
+    "version": 1,
+    "caption_draft": "Representative tempered Grünwald–Letnikov (GL) profiles and their special cases show peak-relative weights $w_k/w_0$ on a common support of $K=12$ taps, using $\\beta=0.65$ when $0<\\beta<1$ and $\\lambda=0.38$ per frame when $\\lambda>0$.",
+    "ai": {
+      "kinds": ["concept-schematic", "side-by-side-contrast"],
+      "subfield": "science-engineering",
+      "arrangement": "panels-row",
+      "grouping": ["whitespace"],
+      "samples": "chart",
+      "materials": ["Analytical tap profiles generated from Proposition P1"]
+    },
+    "notes": "Fixed shared support and axes. Display each normalized weight as a ratio to the first tap."
+  },
+  "style_overrides": {
+    "palette_roles": {
+      "canvas": "#ffffff",
+      "module": "#f3f5f6",
+      "accent": "#e3f0ee",
+      "stroke": "#6c7680",
+      "text": "#27333d",
+      "arrow-accent": "#216d72"
+    }
+  },
+  "nodes": [
+    {"id": "tempered-gl", "label": "Tempered GL", "kind": "chart", "role": "novel", "emphasis": "accent"},
+    {"id": "gl-power-law", "label": "GL power law", "kind": "chart", "role": "existing"},
+    {"id": "exponential", "label": "Exponential", "kind": "chart", "role": "existing"},
+    {"id": "uniform-window", "label": "Uniform window", "kind": "chart", "role": "existing"},
+    {"id": "instantaneous-limit", "label": "Instantaneous limit", "kind": "chart", "role": "existing"}
+  ],
+  "legend": {"mode": "none"},
+  "notes": "The instantaneous profile is the analytic beta-to-zero limit. ECB-K0 is a distinct experimental raw-velocity comparator."
+}
