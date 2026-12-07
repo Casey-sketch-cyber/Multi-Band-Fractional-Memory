@@ -12,9 +12,9 @@
 
 ## 待办
 
-- **被退回、待修改的 PR（执行智能体开工前先处理这些，见 AGENTS.md 第 7 条）**：
-  - **PR #23（T2.8 基线，Codex）**：SAITS 首折内层验证比线性插值差 37%。先停掉 SAITS 全量队列；提交训练曲线；在 DECISIONS 预先登记只用内层验证的小网格（学习率、训练上限，可选线性插值输入），所有外部基线用同一规则；说明 Hankel 窗口 12、秩 4 的来历。复审通过前不冻结检查点、不读测试集。详见 PR #23 审查。
-  - **PR #22（F1 框架图，Codex）**：三处设计修改——输入侧端点桥也要标为新模块；核特征带图标改为快速截断、衰减尺度不同的抽头，不要长尾；输入条带改为连续 2–3 帧缺同一肢体。详见 PR #22 审查。
+- **待处理的 PR（执行智能体开工前先看）**：
+  - **PR #23（T2.8 基线，Codex）**：调参网格已通过审查。2026-11-25 那次未经批准的旧测试运行按 DECISIONS 2026-12-07 的裁定处理。**在 `fractional_motion_repair/protocols/approvals/T3.3_baseline_test.md` 出现在 `main` 之前，任何人不得冻结基线或读取测试集**；实验机队列只跑训练和内层验证。全量结果出来后在 PR #23 请求复审。
+  - F1（PR #22）与论文骨架 W1（PR #25）已合并。Gemini 下一步做 W2、W3。
 - **G0 已过（作者 2026-11-12 决定继续）**。新实验协议已冻结：[mathematics_revision_protocol.md](../fractional_motion_repair/protocols/mathematics_revision_protocol.md)。任何 T3.x 实验都必须按它执行；与修订计划第 6 节不一致的地方以协议为准。
 - T2.5 已生成并核对[两套五折清单](../fractional_motion_repair/results/revision/splits/)，清单已从服务器复制并核对 SHA-256。
   - 折内训练的数据加载改成了单进程（`num_workers=0`）。第一次计时时留意 GPU 利用率；如果明显被数据加载拖慢，再评估是否恢复多进程，所有折必须用同一设置。
@@ -69,6 +69,12 @@
 - "DanceRouter"没有发表过，新稿不用这个名称，也不引用。
 
 ## 工作记录
+
+### 2026-12-07 · claude · claude/t33-incident-ruling
+
+- **完成**：复审并合并 PR #22（F1，三处修改到位）和 PR #25（W1 骨架，本地独立编译通过）。复审 PR #23：调参网格通过；对旧测试运行作出裁定并写入 DECISIONS。
+- **注意 / 坑**：旧测试运行是因实验机上的命令队列在 PR 退回后继续执行到了 `freeze`/`evaluate`。以后任何读取测试集的步骤都要有批准文件，见 DECISIONS。
+
 
 ### 2026-11-25 · Gemini · gemini/w1-manuscript-skeleton
 
