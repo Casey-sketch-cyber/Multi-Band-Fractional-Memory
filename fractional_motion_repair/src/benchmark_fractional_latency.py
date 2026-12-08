@@ -178,6 +178,7 @@ def main() -> None:
     parser.add_argument("--baseline-source", type=Path)
     parser.add_argument("--baseline-runs", type=Path)
     parser.add_argument("--baseline-selection", type=Path)
+    parser.add_argument("--deployment-parity", type=Path, help="Passing D2 deployment-consistency receipt")
     parser.add_argument("--fold", type=int, default=0, choices=range(5))
     parser.add_argument("--training-seed", type=int, default=20261201)
     parser.add_argument("--device", choices=("cpu", "cuda"))
@@ -189,8 +190,10 @@ def main() -> None:
     if args.warmup is None:
         args.warmup = 50 if args.d2 else 100
     if args.d2:
-        if not (args.revision_freeze and args.baseline_source and args.baseline_runs and args.baseline_selection):
-            parser.error("--d2 requires --revision-freeze, --baseline-source, --baseline-runs and --baseline-selection")
+        if not (args.revision_freeze and args.baseline_source and args.baseline_runs and args.baseline_selection
+                and args.deployment_parity):
+            parser.error("--d2 requires --revision-freeze, --baseline-source, --baseline-runs, "
+                         "--baseline-selection and --deployment-parity")
         if args.base_run or args.fractional_run:
             parser.error("--d2 cannot be combined with legacy run arguments")
         if (args.fold, args.training_seed, args.warmup, args.repetitions) != (0, 20261201, 50, 500):
@@ -199,8 +202,8 @@ def main() -> None:
 
         benchmark_d2(args, torch.device(args.device or "cuda"), benchmark, count_parameters, write_csv)
         return
-    if args.baseline_source or args.baseline_runs or args.baseline_selection:
-        parser.error("Baseline arguments require --d2")
+    if args.baseline_source or args.baseline_runs or args.baseline_selection or args.deployment_parity:
+        parser.error("Baseline and deployment-parity arguments require --d2")
     if args.revision_freeze:
         if args.base_run or args.fractional_run:
             parser.error("--revision-freeze cannot be combined with legacy run arguments")

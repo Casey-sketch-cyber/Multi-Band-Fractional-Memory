@@ -7,6 +7,7 @@ import hashlib
 import importlib.metadata
 import importlib.util
 import json
+import math
 import os
 import platform
 import shutil
@@ -21,6 +22,7 @@ from unittest.mock import patch
 import torch
 
 from benchmark_d2_flops import GFLOP_ESTIMATION, estimate_gflops
+from bridge_ablation import MASK_SEEDS
 from kernel_test import digest, evaluation_runtime, read_json, source_hashes, verify_file, write_json
 from pilot import PilotConfig
 from raw_suite import predict
@@ -31,6 +33,9 @@ WARMUP = 50
 REPETITIONS = 500
 MAX_IDLE_UTILIZATION = 10
 CUDNN_MODES = {"evaluation": (True, False), "deployment": (False, True)}
+DEPLOYMENT_PARITY_STAGE = "d2_deployment_consistency"
+DEPLOYMENT_PARITY_TOLERANCE = 1e-4
+DEPLOYMENT_PARITY_METHODS = {"CT": "B0", "ECB-U": "B3_K1", "ECB-TGL": "B3_K5"}
 NEURAL = ("bigru", "transformer", "patch_transformer", "saits")
 METHODS = (
     ("Linear", "linear", "standard"),
@@ -261,14 +266,67 @@ def compare_fused(rows: list[dict]) -> dict:
     return comparisons
 
 
+def require_deployment_parity(
+    path: Path, freeze_sha256: str, split_sha256: str, run: dict, sources: dict,
+) -> dict:
+    raw = path.read_bytes()
+    evidence = json.loads(raw)
+    expected = {
+        "stage": DEPLOYMENT_PARITY_STAGE, "fold": FOLD, "training_seed": TRAINING_SEED,
+        "windows": 938, "sequences": 150, "condition": "mixed", "mask_seed": MASK_SEEDS["mixed"],
+        "checkpoint_freeze_sha256": freeze_sha256, "split_sha256": split_sha256,
+        "short_checkpoint_sha256": run["short_checkpoint"]["sha256"],
+        "mpjpe_relative_tolerance": DEPLOYMENT_PARITY_TOLERANCE, "source_sha256": sources,
+    }
+    if (
+        any(evidence.get(key) != value for key, value in expected.items())
+        or evidence.get("passed") is not True or evidence.get("test_set_accessed") is not False
+        or set(evidence.get("methods", {})) != set(DEPLOYMENT_PARITY_METHODS)
+        or set(evidence.get("runtime_by_cudnn_mode", {})) != set(CUDNN_MODES)
+    ):
+        raise ValueError("Expected passing deployment parity for the registered fold, windows and source")
+    for mode, (deterministic, benchmark) in CUDNN_MODES.items():
+        runtime = evidence["runtime_by_cudnn_mode"][mode]
+        if (
+            runtime["device_type"] != "cuda" or runtime["default_dtype"] != "torch.float32"
+            or runtime["autocast_enabled"] is not False
+            or runtime["matmul_allow_tf32"] is not False or runtime["cudnn_allow_tf32"] is not True
+            or runtime["cudnn_deterministic"] is not deterministic or runtime["cudnn_benchmark"] is not benchmark
+        ):
+            raise ValueError(f"Deployment parity used unexpected runtime settings for {mode}")
+    for name, method in DEPLOYMENT_PARITY_METHODS.items():
+        row = evidence["methods"][name]
+        reference = row["evaluation_mpjpe_window_mean"]
+        deployment = row["deployment_mpjpe_window_mean"]
+        maximum = row["max_abs_output_difference"]
+        relative = row["mpjpe_relative_difference"]
+        if (
+            row["passed"] is not True or row["long_checkpoint_sha256"] != run["methods"][method]["checkpoint"]["sha256"]
+            or not all(math.isfinite(x) for x in (reference, deployment, maximum, relative))
+            or reference <= 0 or min(deployment, maximum, relative) < 0
+            or relative > DEPLOYMENT_PARITY_TOLERANCE
+            or not math.isclose(relative, abs(deployment - reference) / reference, rel_tol=1e-9, abs_tol=1e-15)
+        ):
+            raise ValueError(f"Deployment parity check did not pass for {name}")
+    return {"sha256": hashlib.sha256(raw).hexdigest(), "evidence": evidence}
+
+
 def benchmark_d2(args, device: torch.device, measure, count_parameters, write_csv) -> None:
+    frozen = read_json(args.revision_freeze)
+    run = revision_checkpoint_run(frozen)
+    freeze_sha256 = digest(args.revision_freeze)
+    split_sha256 = hashlib.sha256(
+        json.dumps(run["split"], sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    sources = source_hashes()
+    deployment_parity = require_deployment_parity(
+        args.deployment_parity, freeze_sha256, split_sha256, run, sources,
+    )
     configure_runtime(device, TRAINING_SEED)
     nvidia, gpu = gpu_identity(device)
     probe = torch.zeros(1, device=device)
     torch.cuda.synchronize(device)
     del probe
-    frozen = read_json(args.revision_freeze)
-    run = revision_checkpoint_run(frozen)
     baseline, config, selection_sha, baseline_shas, checkpoints = baseline_inputs(args, run)
     args.out_dir.mkdir(parents=True, exist_ok=False)
     checks, rows, runtime = [], [], {}
@@ -291,6 +349,8 @@ def benchmark_d2(args, device: torch.device, measure, count_parameters, write_cs
     environment = {
         "stage": "d2_dual_cudnn_efficiency", "test_set_accessed": False,
         "gpu": gpu, "runtime_by_cudnn_mode": runtime,
+        "publication_modes": {"paper_efficiency": "deployment", "supplement_efficiency": "evaluation", "accuracy": "evaluation"},
+        "deployment_parity": deployment_parity,
         "platform": {
             "host": "Windows + WSL2" if "wsl2" in platform.release().lower() else platform.system(),
             "system": platform.system(), "kernel_release": platform.release(),
@@ -313,11 +373,9 @@ def benchmark_d2(args, device: torch.device, measure, count_parameters, write_cs
             for method, record in checkpoints.items()
         },
         "hankel": {"window": config.hankel_window, "rank": config.hankel_rank},
-        "checkpoint_freeze_sha256": digest(args.revision_freeze),
-        "split_sha256": hashlib.sha256(
-            json.dumps(run["split"], sort_keys=True, separators=(",", ":")).encode()
-        ).hexdigest(),
-        "source_sha256": source_hashes(), "efficiency_csv_sha256": digest(output),
+        "checkpoint_freeze_sha256": freeze_sha256,
+        "split_sha256": split_sha256,
+        "source_sha256": sources, "efficiency_csv_sha256": digest(output),
         "scipy_version": importlib.metadata.version("scipy"),
         "pypots_version": importlib.metadata.version("pypots"),
         "gpu_process_snapshots": checks,
