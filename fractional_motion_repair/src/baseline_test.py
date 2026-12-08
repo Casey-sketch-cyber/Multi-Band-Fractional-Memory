@@ -14,6 +14,7 @@ from torch import nn
 from torch.utils.data import DataLoader
 
 from baseline_approval import require_main_approval, verify_frozen_approval
+from baseline_convergence_gate import CAP100, CAP300, RETRAIN, effective_configs, verify_convergence
 from baseline_train import METHODS, TRAINED, load_method, select_epoch, split_data
 from bridge_ablation import CONDITIONS, MASK_SEEDS, TRAINING_SEEDS, save_results
 from external_baselines import SAITS_CONFIG
@@ -45,6 +46,34 @@ def selected_configs(evidence: dict) -> dict:
     return {method: {key: row[key] for key in CANDIDATE_FIELDS} for method, row in winners["winners"].items()}
 
 
+def convergence_config(evidence: dict, review_dir: Path, initial_dir: Path, retrain_dir: Path | None):
+    configs = selected_configs(evidence)
+    digests = (evidence["selection"]["sha256"], evidence["candidates"]["sha256"])
+    initial = verify_convergence(initial_dir, review_dir, *digests)
+    retrain = initial["decision"] == RETRAIN
+    if retrain != (retrain_dir is not None):
+        raise ValueError("Final convergence evidence must follow the registered 100-epoch decision")
+    cap = CAP300 if retrain else CAP100
+    audits = {"cap100": initial["artifacts"]}
+    source = initial
+    prior_sha = None
+    if retrain:
+        prior_sha = initial["artifacts"]["receipt"]["sha256"]
+        source = verify_convergence(retrain_dir, review_dir, *digests, cap=cap, prior_sha256=prior_sha)
+        audits["cap300"] = source["artifacts"]
+    return effective_configs(configs, cap=cap), audits, source["runs"], prior_sha
+
+
+def match_audited_checkpoint(record: dict, audit: dict) -> None:
+    if (
+        record["checkpoint"]["sha256"] != audit["checkpoint_sha256"]
+        or record["history_sha256"] != audit["history_sha256"]
+        or record["trained_epochs"] != int(audit["T"])
+        or record["evidence"][0]["sha256"] != audit["split_sha256"]
+    ):
+        raise ValueError("The proposed checkpoint was not in the final convergence evidence")
+
+
 def training_sources(directory: Path) -> dict:
     directory = directory.resolve(strict=True)
     sources = {path.name: digest(path) for path in sorted(directory.glob("*.py"))}
@@ -64,7 +93,8 @@ def method_config(config: PilotConfig, method: str, configs: dict) -> PilotConfi
     return config
 
 
-def completed_training(root: Path, run: dict, sources: dict, configs: dict, selection_sha: str) -> dict:
+def completed_training(root: Path, run: dict, sources: dict, configs: dict, selection_sha: str,
+                       convergence_sha: str | None) -> dict:
     fold, seed = run["fold"], run["seed"]
     pair = output_pair(root, fold, seed)
     methods = {name: {"checkpoint": {"sha256": None}, "selected_epoch": None} for name in METHODS}
@@ -86,6 +116,7 @@ def completed_training(root: Path, run: dict, sources: dict, configs: dict, sele
         if (
             read_json(split_path) != run["split"]
             or any(state[key] != value or manifest[key] != value for key, value in expected.items())
+            or state.get("convergence_sha256") != convergence_sha or manifest.get("convergence_sha256") != convergence_sha
             or state["test_set_accessed"] is not False or manifest["test_set_accessed"] is not False
             or state["amp"] is not True or manifest["amp"] is not True
             or set(state["methods"]) != {method}
@@ -133,7 +164,9 @@ def freeze(args: argparse.Namespace) -> None:
     if destination.exists():
         raise FileExistsError("Baseline test freeze already exists")
     selection_evidence = {name: file_record(getattr(args, name)) for name in ("selection", "candidates", "split_manifest")}
-    configs = selected_configs(selection_evidence)
+    configs, audits, audited_runs, convergence_sha = convergence_config(
+        selection_evidence, args.review_dir, args.convergence_dir, args.cap300_convergence_dir,
+    )
     selection_sha = selection_evidence["selection"]["sha256"]
     archived_sources = training_sources(args.training_source)
     reference_record = file_record(args.kernel_freeze)
@@ -175,7 +208,9 @@ def freeze(args: argparse.Namespace) -> None:
                                                 "excluded_short_test_sequences", "split")}
         if run["fold"] == 0 and split != read_json(verify_file(selection_evidence["split_manifest"])):
             raise ValueError("Selected tuning and reference test use different fold-0 splits")
-        methods = completed_training(args.runs, run, archived_sources["sha256"], configs, selection_sha)
+        methods = completed_training(args.runs, run, archived_sources["sha256"], configs, selection_sha, convergence_sha)
+        for method in TRAINED:
+            match_audited_checkpoint(methods[method], audited_runs[method, run["fold"], run["seed"]])
         runs.append({**fields, "methods": methods})
         print(f"freeze checked fold={run['fold']} seed={run['seed']}; test motion data unopened", flush=True)
     value = {
@@ -189,6 +224,7 @@ def freeze(args: argparse.Namespace) -> None:
         "reference_kernel_manifest": file_record(args.kernel_summary / "kernel_test_manifest.json"),
         "reference_kernel_results": reference_outputs,
         "selection_evidence": selection_evidence, "selected_configs": configs, "training_source": archived_sources,
+        "convergence_evidence": audits,
         "source_sha256": sources, "dependencies": environment(), "runs": runs,
     }
     root.mkdir(parents=True, exist_ok=True)
@@ -212,7 +248,7 @@ def verified_freeze(path: Path) -> dict:
     verify_frozen_approval(frozen, approval)
     if (
         frozen["stage"] != STAGE or frozen["models_frozen"] is not True or frozen["test_set_accessed"] is not False
-        or not {"selection_evidence", "selected_configs", "training_source"}.issubset(frozen)
+        or not {"selection_evidence", "selected_configs", "training_source", "convergence_evidence"}.issubset(frozen)
         or frozen["source_sha256"] != source_hashes() or frozen["dependencies"] != environment()
         or path.resolve() != Path(frozen["test_output_dir"]) / "test_freeze.json"
         or frozen["mask_seeds"] != MASK_SEEDS or frozen["training_seeds"] != list(TRAINING_SEEDS)
@@ -225,8 +261,17 @@ def verified_freeze(path: Path) -> dict:
         verify_file(frozen[field])
     for record in frozen["reference_kernel_results"].values():
         verify_file(record)
+    audits = frozen["convergence_evidence"]
+    for stage in audits.values():
+        for record in stage.values():
+            verify_file(record)
+    configs, verified_audits, audited_runs, _ = convergence_config(
+        frozen["selection_evidence"], Path(audits["cap100"]["review_manifest"]["path"]).parent,
+        Path(audits["cap100"]["receipt"]["path"]).parent,
+        Path(audits["cap300"]["receipt"]["path"]).parent if "cap300" in audits else None,
+    )
     if (
-        frozen["selected_configs"] != selected_configs(frozen["selection_evidence"])
+        audits != verified_audits or frozen["selected_configs"] != configs
         or frozen["training_source"] != training_sources(Path(frozen["training_source"]["directory"]))
     ):
         raise ValueError("Selected baseline configuration or archived training source changed")
@@ -240,6 +285,7 @@ def verified_freeze(path: Path) -> dict:
                 verify_file(record["checkpoint"])
                 for artifact in record["evidence"]:
                     verify_file(artifact)
+                match_audited_checkpoint(record, audited_runs[name, run["fold"], run["seed"]])
             elif record != {"checkpoint": {"sha256": None}, "selected_epoch": None}:
                 raise ValueError("An analytic baseline has unexpected checkpoint metadata")
     return frozen
@@ -360,6 +406,8 @@ def summarize(args: argparse.Namespace) -> None:
         "stage": STAGE, "freeze_sha256": freeze_hash, "test_set_accessed": True,
         "reference_kernel_freeze_sha256": frozen["reference_kernel_freeze"]["sha256"],
         "selection_sha256": frozen["selection_evidence"]["selection"]["sha256"],
+        "convergence_receipt_sha256": {cap: files["receipt"]["sha256"]
+                                       for cap, files in frozen["convergence_evidence"].items()},
         "rows": len(rows), "sequence_rows": len(sequences), "runtime_by_run": runtimes,
         "result_sha256": digest(result), "sequence_result_sha256": digest(details),
         "dependencies": frozen["dependencies"], "created_at_utc": now(),
@@ -371,8 +419,9 @@ def main() -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     freezing = commands.add_parser("freeze")
     for flag in ("runs", "kernel-freeze", "kernel-summary", "decisions", "out-dir", "selection", "candidates",
-                 "split-manifest", "training-source"):
+                 "split-manifest", "training-source", "review-dir", "convergence-dir"):
         freezing.add_argument(f"--{flag}", required=True, type=Path)
+    freezing.add_argument("--cap300-convergence-dir", type=Path)
     evaluation = commands.add_parser("evaluate")
     evaluation.add_argument("--freeze", required=True, type=Path)
     evaluation.add_argument("--fold", required=True, type=int, choices=range(5))

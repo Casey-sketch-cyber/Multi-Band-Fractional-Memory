@@ -11,6 +11,7 @@ from dataclasses import replace
 from itertools import product
 from pathlib import Path
 
+from baseline_convergence_gate import CAP300, RETRAIN, effective_configs, verify_convergence
 from select_baseline_grid import (
     CANDIDATES, CONDITION, CSV_FIELDS, FOLD, MASK_SEED, NEURAL_METHODS, SEED,
     VALIDATION_SPLIT_SHA256, candidate_record, select,
@@ -18,13 +19,14 @@ from select_baseline_grid import (
 
 
 REGISTRATION = "T2.8 基线复审调参预登记"
+CONVERGENCE_REGISTRATION = "基线收敛检查，先于测试批准登记"
 JOBS = tuple((method, config) for method, configs in CANDIDATES.items() for config in configs)
 
 
-def registration(path: Path) -> str:
+def registration(path: Path, marker: str = REGISTRATION) -> str:
     data = path.read_bytes()
-    if REGISTRATION not in data.decode("utf-8-sig"):
-        raise ValueError("DECISIONS does not contain the baseline grid registration")
+    if marker not in data.decode("utf-8-sig"):
+        raise ValueError("DECISIONS does not contain the registered baseline rule")
     return hashlib.sha256(data).hexdigest()
 
 
@@ -47,7 +49,7 @@ def reserve(directory: Path):
 
 def verified_training(
     directory: Path, method: str, config: dict, fold: int, seed: int,
-    split: dict, selection_sha: str | None,
+    split: dict, selection_sha: str | None, convergence_sha: str | None = None,
 ) -> dict:
     from baseline_train import select_epoch
     from kernel_test import digest, read_json, source_hashes, verify_file
@@ -60,6 +62,7 @@ def verified_training(
         or set(state["methods"]) != {method}
         or state["candidate_id"] != config["candidate_id"]
         or state["selection_sha256"] != selection_sha
+        or state.get("convergence_sha256") != convergence_sha
         or state["config"]["learning_rate"] != config["learning_rate"]
         or state["config"]["epochs"] != config["epochs"]
         or state["patience"] != config["patience"]
@@ -67,6 +70,8 @@ def verified_training(
         or read_json(directory / SPLIT_MANIFEST) != split
     ):
         raise ValueError(f"Registered training evidence differs in {directory}")
+    if convergence_sha is not None and read_json(directory / f"{method}_training_manifest.json")["convergence_sha256"] != convergence_sha:
+        raise ValueError(f"300-epoch training manifest does not reference the convergence receipt in {directory}")
     record = state["methods"][method]
     name = "saits_history_state.json" if method == "saits" else f"{method}_history.json"
     history_path = directory / name
@@ -86,18 +91,19 @@ def verified_training(
     return record
 
 
-def ensure_training(args, directory, method, config, fold, seed, split, selection_sha=None):
+def ensure_training(args, directory, method, config, fold, seed, split, selection_sha=None, convergence_sha=None):
     from baseline_train import train_registered
 
     if not directory.exists():
         options = {key: config[key] for key in ("candidate_id", "learning_rate", "epochs", "patience")}
         train_registered(argparse.Namespace(
             method=method, fold=fold, seed=seed, cache=args.cache, ignore_list=args.ignore_list,
-            device=args.device, out_dir=directory, selection_sha256=selection_sha, **options,
+            device=args.device, out_dir=directory, selection_sha256=selection_sha,
+            convergence_sha256=convergence_sha, **options,
         ))
     elif not (directory / "training_complete.json").is_file():
         raise FileExistsError(f"Partial training requires inspection: {directory}")
-    return verified_training(directory, method, config, fold, seed, split, selection_sha)
+    return verified_training(directory, method, config, fold, seed, split, selection_sha, convergence_sha)
 
 
 def validate_candidate_row(row: dict, method: str, config: dict) -> None:
@@ -229,18 +235,30 @@ def train_selected(args: argparse.Namespace, registration_sha: str) -> None:
         raise ValueError("Selected configuration differs from the verified inner-validation grid")
     if args.out_dir.resolve() == args.candidates.parent.resolve():
         raise ValueError("Selected training needs an output directory separate from grid trials")
+    configs = declared["winners"]
+    convergence_sha = None
+    if getattr(args, "command", None) == "retrain-cap300":
+        receipt = verify_convergence(args.convergence_dir, args.review_dir, selection_sha, declared["candidates_sha256"])
+        if receipt["decision"] != RETRAIN:
+            raise ValueError("The registered convergence decision retains the 100-epoch checkpoints")
+        output, previous = args.out_dir.resolve(), args.previous_runs.resolve(strict=True)
+        if output.is_relative_to(previous) or previous.is_relative_to(output):
+            raise ValueError("300-epoch retraining requires a fresh tree separate from the 100-epoch runs")
+        configs = effective_configs(configs, cap=CAP300)
+        convergence_sha = receipt["artifacts"]["receipt"]["sha256"]
     _, registered_split = split_data(args.cache, FOLD, args.ignore_list)
     require_registered_split(registered_split)
-    print(json.dumps({"registration_sha256": registration_sha, "selection_sha256": selection_sha}), flush=True)
+    print(json.dumps({"registration_sha256": registration_sha, "selection_sha256": selection_sha,
+                      "convergence_sha256": convergence_sha}), flush=True)
     splits = {0: registered_split, **{fold: split_data(args.cache, fold, args.ignore_list)[1] for fold in range(1, 5)}}
     for index, (fold, seed, method) in enumerate(product(range(5), TRAINING_SEEDS, NEURAL_METHODS)):
         # Alternate method assignments across fold/seed pairs.
         if (index + index // len(NEURAL_METHODS)) % args.shards != args.shard:
             continue
-        candidate = declared["winners"][method]
+        candidate = configs[method]
         directory = args.out_dir / f"fold{fold}" / f"seed{seed}" / method
         with reserve(directory):
-            ensure_training(args, directory, method, candidate, fold, seed, splits[fold], selection_sha)
+            ensure_training(args, directory, method, candidate, fold, seed, splits[fold], selection_sha, convergence_sha)
             print(f"verified selected {method} fold={fold} seed={seed}", flush=True)
 
 
@@ -251,6 +269,7 @@ def main() -> None:
         "grid": subcommands.add_parser("grid"),
         "collect-grid": subcommands.add_parser("collect-grid"),
         "train-selected": subcommands.add_parser("train-selected"),
+        "retrain-cap300": subcommands.add_parser("retrain-cap300"),
     }
     for name, command in commands.items():
         command.add_argument("--out-dir", type=Path, required=True)
@@ -261,14 +280,19 @@ def main() -> None:
             command.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
             command.add_argument("--shard", type=int, default=0)
             command.add_argument("--shards", type=int, default=1)
-    for path in ("selection", "candidates", "split-manifest"):
-        commands["train-selected"].add_argument(f"--{path}", type=Path, required=True)
-    commands["train-selected"].add_argument("--selection-sha256", required=True)
+    for name in ("train-selected", "retrain-cap300"):
+        for path in ("selection", "candidates", "split-manifest"):
+            commands[name].add_argument(f"--{path}", type=Path, required=True)
+        commands[name].add_argument("--selection-sha256", required=True)
+    for path in ("convergence-dir", "review-dir", "previous-runs"):
+        commands["retrain-cap300"].add_argument(f"--{path}", type=Path, required=True)
     args = parser.parse_args()
     if args.command != "collect-grid" and not 0 <= args.shard < args.shards:
         parser.error("shard must be between zero and shards minus one")
-    sha = registration(args.decisions)
-    {"grid": grid, "collect-grid": collect_grid, "train-selected": train_selected}[args.command](args, sha)
+    marker = CONVERGENCE_REGISTRATION if args.command == "retrain-cap300" else REGISTRATION
+    sha = registration(args.decisions, marker)
+    {"grid": grid, "collect-grid": collect_grid, "train-selected": train_selected,
+     "retrain-cap300": train_selected}[args.command](args, sha)
 
 
 if __name__ == "__main__":

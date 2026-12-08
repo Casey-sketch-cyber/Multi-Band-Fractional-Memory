@@ -13,13 +13,13 @@
 ## 待办
 
 - **待处理的 PR（执行智能体开工前先看）**：
-  - **PR #23（T2.8 基线，Codex）**：调参网格已通过审查。2026-11-25 那次未经批准的旧测试运行按 DECISIONS 2026-12-07 的裁定处理。**在 `fractional_motion_repair/protocols/approvals/T3.3_baseline_test.md` 出现在 `main` 之前，任何人不得冻结基线或读取测试集**；实验机队列只跑训练和内层验证。20 个候选和 60 个入选配置训练均已完成。已核验并提交[候选表](../fractional_motion_repair/results/revision/baseline_grid.csv)、[选定配置](../fractional_motion_repair/results/revision/baseline_selection.json)、[全量内层验证](../fractional_motion_repair/results/revision/baseline_selected_validation.csv)和[清单](../fractional_motion_repair/results/revision/baseline_review_manifest.json)，待 Claude 复审。
-  - 根据审查与执行记录，旧测试数值未被任何人查看。原始记录在实验机保留，论文与 G2 只使用未来按批准流程生成的最终主表。
+  - **PR #23（T2.8 基线，Codex）**：网格选择与 60 个入选运行已复审通过。**100 轮收敛检查已完成**。核验 [6,815 条逐轮记录](../fractional_motion_repair/results/revision/baseline_training_histories.csv)和 [60 条收敛统计](../fractional_motion_repair/results/revision/baseline_convergence.csv)。Patch Transformer 和 SAITS 的 g 中位数分别为 1.454% 和 1.377%，超过预登记的 1%，按规则四种神经基线全量转为 300 轮上限重训。**在 `fractional_motion_repair/protocols/approvals/T3.3_baseline_test.md` 出现在 `main` 之前，任何人不得冻结基线或读取测试集**；实验机队列只跑训练和内层验证。
   - F1（PR #22）与论文骨架 W1（PR #25）已合并。Gemini 下一步做 W2、W3。
 - **G0 已过（作者 2026-11-12 决定继续）**。新实验协议已冻结：[mathematics_revision_protocol.md](../fractional_motion_repair/protocols/mathematics_revision_protocol.md)。任何 T3.x 实验都必须按它执行；与修订计划第 6 节不一致的地方以协议为准。
 - T2.5 已生成并核对[两套五折清单](../fractional_motion_repair/results/revision/splits/)，清单已从服务器复制并核对 SHA-256。
   - 折内训练的数据加载改成了单进程（`num_workers=0`）。第一次计时时留意 GPU 利用率；如果明显被数据加载拖慢，再评估是否恢复多进程，所有折必须用同一设置。
 - T2.1 的 K0–K7 核变体已接入长缺口训练，使用原基础损失（PR #10）。
+- **F3 端点投影示意图已交审。** 使用同一合成残差展示双侧和单侧规则，已与 P2 和实现逐项核对。[源文件与图注](../fractional_motion_repair/figures/f3/)
 - **按完整计划执行，不设投稿截止日（作者 2026-11-16 决定）。** 11-16 上午写的"最后冲刺"节点和范围压缩已撤销；一周排期整体作废。种子数按协议第 3 节（3 个种子），实验范围按协议加修订计划第 7 节。
 - **交审方式**：每完成一个任务就单独开 PR 交 Claude 审查，不要攒着一起交。除此之外，到下面每个里程碑必须停下来开 PR，等审查合并后再进入下一个里程碑，因为后面的实验依赖这里的结论。
 
@@ -41,18 +41,23 @@
     2. **大多数运行停在第 8 轮上限**（B0 10/15、B3_K5 14/15），训练还没收敛。8 轮是协议固定值且各方法相同，比较仍然公平，不要为此改协议；论文局限里写明。
     3. **非有限值守卫会把 AMP 正常的梯度溢出也当成失败。** 本轮从未发生溢出（最小缩放系数一直是初值 65,536），所以没有影响。里程碑 C 如果有运行因此中止，先记录下来交审，不要临时换设置重跑。
 - **里程碑 C 的正式测试与汇总已完成，待 Claude 审查及作者决定 G1。** 105 组新增训练正常结束，B0 和 K5 各复用 15 组。冻结 135 个长专家与 15 个短专家后完成五折、三个种子、九种方法和十种条件，共 1,350 项。1363 条序列分属 197 个流派与编舞组，短于 128 帧而排除的序列为 0 条。主指标、逐带有效滞后和次要指标见[正式测试表](../fractional_motion_repair/results/revision/kernel_ablation.csv)。
+- **F6 核形状图已修订，待 Claude 复审。** 重新核验 PR #17 的 30 个检查点及其各自的初始化，只发布逐抽头汇总。[源文件与图注](../fractional_motion_repair/figures/f6/)和[抽头汇总](../fractional_motion_repair/results/revision/kernel_shape_profiles.csv)。
 - **T4.1 完整核形态结果已生成（2026-11-18）**：K5/K6 各 15 组检查点，含 [135 行拟合表](../fractional_motion_repair/results/revision/kernel_shape_fit.csv)、[核形态图](../fractional_motion_repair/results/revision/kernel_shapes.png)和来源清单。K5 三带平均滞后为 0.040/0.201/0.517 帧，K6 为 9.590/20.910/32.090 帧，均先逐检查点计算再平均。有限核拟合只作探索分析，G1 仍依冻结测试判据。[PR #17](https://github.com/Casey-sketch-cyber/Multi-Band-Fractional-Memory/pull/17) 已审查并合并。
   - **解读边界（Claude 2026-11-23 审查）：学到的核形状不能当作"动作数据本身有多长记忆"的证据。** K6 的初值就是 K3 的 GL 幂律权重，8 轮训练后仍贴近幂律形状，所以幂律拟合在 45/45 个带上 AIC 最低主要是初始化的延续。K5 和 K6 的平均滞后相差两个数量级（约 0.04–0.5 帧对 10–32 帧），说明学到的记忆长度主要由参数化决定。两者一致的只有方向：都比初值更短（K6 三带的拟合指数从 0.775/0.5/0.225 变陡到 1.24/0.86/0.53，平均滞后从 17.6/32.0/41.9 帧缩到 9.6/20.9/32.1 帧；K5 从约 12/25/34 帧缩到 0.04/0.20/0.52 帧）。论文只能这样表述；记忆形状是否影响精度，以里程碑 C 的 H2 测试结果为准。
 - **H1–H3 已按 [PR #16](https://github.com/Casey-sketch-cyber/Multi-Band-Fractional-Memory/pull/16) 审定的统计口径计算。** H1 的 L/W 增益为 3.521%/7.862%，H2a 为 0.279%/1.940%，H2b 为 0.699%/5.754%。H3 的 W 组原始 95% 区间下限为 +1.683%，高于 −0.5% 界值。K0 的探索性比较在 L、W 两组均未达到等效。冻结协议的 S1 判据已满足，G1 由作者决定。原始区间及适用的 Holm 校正 p 值见[假设检验表](../fractional_motion_repair/results/revision/kernel_hypotheses.csv)。
+- **F4 核消融主结果图已交审。** 90 个遮挡条件增益逐项复算，L/W 另列，ECB-TGL 区间取自 H1 的配对编舞组 bootstrap。[源文件与图注](../fractional_motion_repair/figures/f4/)
 - **G1 已定：S1 线（作者 2026-11-25 同意）。** 题目和主张见 DECISIONS 2026-11-25。
 - **T3.4 时长响应已完成。** [时长响应表](../fractional_motion_repair/results/revision/duration_response.csv)使用 PR #18 的冻结测试数据，列出 B3 的八种核在 24–96 帧七个单肢缺口上的相对 CT 增益。冻结协议第 9 节在测试前就把它列为探索性分析，所以标注为 `exploratory_prespecified`（预先指定的探索性分析），不是事后分析；供 F7 使用。
 - **分工与下一步（作者 2026-11-25 决定）**：
-  - **Codex**：先做里程碑 D（基线主表、时长响应 T3.4、提速与效率表），再做里程碑 E。训练间隙按 [作图任务书](revision/FIGURE_BRIEF.md) 画图，F1–F6 现在就能做，F7、F8 等里程碑 D。
-  - **Gemini**：按 [写作任务书](revision/WRITING_BRIEF.md) 第 8 节的顺序 W1→W7 写论文，一个任务一个 PR。依赖里程碑 D、E 的地方先写 `\todo{}`。
+  - **Codex（2026-12-08 起）**：按 [实验收尾队列](revision/EXPERIMENT_QUEUE.md) 做完里程碑 D、E 的全部实验，效率测试（T2.2、T3.8）保留。F1–F6 已合并，F7、F8 等 D1b。
+  - **Gemini：暂停（作者 2026-12-08 决定先做完实验）。** 恢复前 Claude 按 [paperwrite](https://github.com/Casey-sketch-cyber/paperwrite) 改写写作任务书为 `docs/PAPER_STORY.md`；之后所有写作按 paperwrite（AGENTS.md 第 9 条）。
   - **Claude**：审查合并所有 PR，核对数学命题和每个数字的出处。
   - 原"并行通道"里的 T1.1、T1.2、T5.1 分别并入写作任务 W2、作图 F2、写作任务 W1。
 - **F1 框架图初稿已完成，待 Claude 审查。** [图注与源文件](../fractional_motion_repair/figures/f1/)、[矢量 PDF](../submission_mathematics/figures/figure1_ecb_tgl.pdf)和[可编辑 PowerPoint](../submission_mathematics/figures/figure1_ecb_tgl.pptx)已备齐。FigGenie 检查无错误，已核对通栏尺寸、嵌入字体和预览。
+- **F5 事后探索散点图已修订，待 Claude 复审。** 以已合并的 C 阶段逐折汇总复算 W 组增益和最短带平均滞后，ECB-K0 单列。[源文件与图注](../fractional_motion_repair/figures/f5/)
 - **汇总口径提醒**：协议第 7 节的序列级 MPJPE 先对各序列的窗口取均值，再对训练种子取均值。此次正式测试的毫米误差覆盖 411/1,363 条序列。
+
+- **F2 核族示意图已完成，待 Claude 审查。** [源文件与图注](../fractional_motion_repair/figures/f2/)和[矢量 PDF](../submission_mathematics/figures/figure2_kernel_family.pdf)按 P1 展示五种理论曲线及特例。已核对归一化、递推、渲染和可编辑导出。
 
 ## 已知条件
 
@@ -69,7 +74,36 @@
 - 数据集只用能直接下载、不需要注册的：AIST++ 标注（GitHub 发布页，约 2 GB）和 LAFAN1（GitHub 仓库经 Git LFS，144 MB）。数据和缓存不进仓库。
 - "DanceRouter"没有发表过，新稿不用这个名称，也不引用。
 
+- **定稿润色清单（全部图交齐后由 Claude 统一处理）**：F2 去掉图内标题 "Finite tempered GL family"，公式居中；F2 均匀窗面板改为与其他面板一致的细杆、无标记。F4 色标标签 "Mask gains (%)" 改为 "Gain over CT (%)"。
+- **全文数据图的方法标记以 F4 为准**：CT 方块、ECB-K0 叉、ECB-U 圆、ECB-U′ 上三角、ECB-GL 下三角、ECB-Exp 加号、ECB-TGL 菱形（青色突出）、ECB-Free 六边形、ECB-TGL1 右三角。
+
 ## 工作记录
+
+### 2026-12-08 · claude · 实验收尾安排与写作规则
+
+- **完成**：按作者决定保留效率测试，写 [实验收尾队列](revision/EXPERIMENT_QUEUE.md)（D1 收敛检查 → D1b 主表测试 → D2 提速与效率表 → D3 F7/F8；E 组按 LAFAN1、真实遮挡、ignore_list 敏感性、256 帧窗口、长记忆诊断排序，每项先交分析计划）。AGENTS.md 加第 9 条：论文写作一律按 paperwrite。Gemini 写作暂停到实验完成。
+
+
+### 2026-12-08 · claude · PR #23 全量内层验证复审
+
+- **完成**：核对 20 个候选的选择（与入选文件一致）和 60 个入选运行（4 方法 × 5 折 × 3 种子，均未读测试集）。发现 51/60 跑满 100 轮上限，登记收敛检查规则（DECISIONS 2026-12-08），暂不提交测试批准文件。
+- **下一步**：Codex 补逐轮历史和收敛统计，按判据决定是否重训；之后 Claude 复审并提交批准文件。
+
+
+### 2026-12-07 · claude · F5、F6 复审
+
+- **完成**：复审并合并 PR #29（F5：标记与 F4 一致，ECB-GL/ECB-Exp 对称错开并在图注说明）和 PR #32（F6：改用逐抽头中位数，ECB-TGL 行截到 10⁻⁸，图注给出 19/27/34 帧阈值滞后）。F1–F6 已全部合并；F7、F8 等里程碑 D。
+
+
+### 2026-12-07 · claude · 审查 F3–F6
+
+- **完成**：合并 PR #31（F3，端点投影示意正确）和 PR #30（F4，独立复算 W 与 mixed 列一致）。退回 PR #29（F5 标记与 F4 不一致、两点重叠）和 PR #32（F6 均值落在百分位带外、纵轴范围过大）。登记全文统一的方法标记表。
+
+
+### 2026-12-07 · claude · codex/fig-f2（审查与合并）
+
+- **完成**：审查 PR #28。五个面板与 P1 的特例关系一致，脚本出图前复算了 Γ 形式与截断平均滞后；只用示意参数。两处视觉细节记入定稿润色清单。核对 PR #23 新加的测试防护，满足 DECISIONS 2026-12-07 第 (4) 项。
+
 
 ### 2026-12-07 · claude · claude/drop-old-run-from-paper
 

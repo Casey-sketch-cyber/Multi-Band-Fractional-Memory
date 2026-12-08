@@ -26,3 +26,4 @@ Codex、Cursor、Claude 等工具接手前先阅读本文件，然后按顺序�
 6. 用中文向用户汇报，代码、论文和参考文献沿用已有术语。
 7. **合并规则（作者 2026-11-12 设定，与 ai-workflow 的 `pr-review` 流程一致）**：Codex、Cursor 等执行智能体完成任务后开 PR，不自行合并，也不用等作者。Claude 负责审查：审查通过就直接合并到 `main`，不需要作者操作；能当场改正的小问题（笔误、记录错误、文档冲突）由 Claude 在 PR 分支上改完再合并；需要重跑实验或改变结论的问题，在 PR 里写明，退回执行智能体，不合并，并在 `docs/PROGRESS.md` 的待办里登记。执行智能体开工前先看待办里有没有自己被退回的 PR，先改完它。涉及决策门（G0、G1、G2）的取舍仍须作者拍板。
 8. **分工（作者 2026-11-25 设定）**：Codex 负责实验和论文图（[作图任务书](docs/revision/FIGURE_BRIEF.md)，实验优先）；Gemini 负责论文正文（[写作任务书](docs/revision/WRITING_BRIEF.md)），分支名 `gemini/<任务>`，只改 `submission_mathematics/`；Claude 负责审查与合并。
+9. **写作方法（作者 2026-12-08 设定）**：撰写或修改论文的任何智能体，开工前先阅读并遵守 https://github.com/Casey-sketch-cyber/paperwrite/blob/main/skills/research-paper-story-writing/SKILL.md 。项目自己的故事、提纲、术语和证据对照放在 `docs/PAPER_STORY.md`（按 paperwrite 的 `templates/PAPER_STORY_TEMPLATE.md`）。写作任务书与 paperwrite 冲突时以 paperwrite 为准。

@@ -68,11 +68,13 @@ def train_registered(args: argparse.Namespace) -> None:
     """Train a single registered neural baseline on the inner split."""
     config = PilotConfig(seed=args.seed, batch_size=16, epochs=args.epochs, learning_rate=args.learning_rate)
     _train(args, args.method, config, patience=args.patience,
-           candidate_id=args.candidate_id, selection_sha256=args.selection_sha256)
+           candidate_id=args.candidate_id, selection_sha256=args.selection_sha256,
+           convergence_sha256=getattr(args, "convergence_sha256", None))
 
 
 def _train(args: argparse.Namespace, method: str, config: PilotConfig, *, patience: int,
-           candidate_id: str | None = None, selection_sha256: str | None = None) -> None:
+           candidate_id: str | None = None, selection_sha256: str | None = None,
+           convergence_sha256: str | None = None) -> None:
     if method not in TRAINED or patience < 1:
         raise ValueError("Expected a neural baseline and positive early-stopping patience")
     dependencies = {name: importlib.metadata.version(name) for name in ("numpy", "torch", "scipy", "pypots")}
@@ -90,6 +92,8 @@ def _train(args: argparse.Namespace, method: str, config: PilotConfig, *, patien
     sources = source_hashes()
     method_settings = {"saits": SAITS_CONFIG} if method == "saits" else {}
     registered = {"candidate_id": candidate_id, "selection_sha256": selection_sha256} if candidate_id else {}
+    if convergence_sha256 is not None:
+        registered["convergence_sha256"] = convergence_sha256
     write_json(args.out_dir / f"{method}_training_manifest.json", {
         "fold": args.fold, "seed": args.seed, "stage": "revision_baseline_inner_validation",
         "config": asdict(config), **method_settings, **registered, "training_runtime": runtime,
