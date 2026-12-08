@@ -13,7 +13,8 @@
 ## 待办
 
 - **待处理的 PR（执行智能体开工前先看）**：
-  - **PR #23（T2.8 基线，Codex）**：网格选择与 60 个入选运行已复审通过。**待补收敛检查**（DECISIONS 2026-12-08）：提交逐轮历史与 `baseline_convergence.csv`，按 1% 判据决定是否把四种神经基线改为 300 轮上限重训。**在 `fractional_motion_repair/protocols/approvals/T3.3_baseline_test.md` 出现在 `main` 之前，任何人不得冻结基线或读取测试集**；实验机队列只跑训练和内层验证。
+  - **PR #23（T2.8 基线，Codex）**：收敛检查已复核（Patch Transformer 1.454%、SAITS 1.377% 超过 1%），四种神经基线按 DECISIONS 2026-12-08 改为上限 300 轮重训，**现在就开始，不等 D2**。重训完成后提交历史、g 和审计清单交审。**在 `fractional_motion_repair/protocols/approvals/T3.3_baseline_test.md` 出现在 `main` 之前，任何人不得冻结基线或读取测试集**。
+  - **PR #37（D2 效率表，Codex）退回**：一致性验收通过；计时不可用，CT/ECB 每窗 65–92 ms，比按乘加数估算的合理值高约三个数量级，且同卡基线正常。要求：profiler 定位、所有方法在评估与部署两套 cuDNN 设置下各测一遍、加理论 GFLOP 列；缓存融合只有在两种批大小下都不更慢时才采用。重测放在 300 轮重训结束、机器空闲后。
   - F1（PR #22）与论文骨架 W1（PR #25）已合并。Gemini 下一步做 W2、W3。
 - **G0 已过（作者 2026-11-12 决定继续）**。新实验协议已冻结：[mathematics_revision_protocol.md](../fractional_motion_repair/protocols/mathematics_revision_protocol.md)。任何 T3.x 实验都必须按它执行；与修订计划第 6 节不一致的地方以协议为准。
 - T2.5 已生成并核对[两套五折清单](../fractional_motion_repair/results/revision/splits/)，清单已从服务器复制并核对 SHA-256。
@@ -78,6 +79,11 @@
 - **全文数据图的方法标记以 F4 为准**：CT 方块、ECB-K0 叉、ECB-U 圆、ECB-U′ 上三角、ECB-GL 下三角、ECB-Exp 加号、ECB-TGL 菱形（青色突出）、ECB-Free 六边形、ECB-TGL1 右三角。
 
 ## 工作记录
+
+### 2026-12-08 · claude · D1 收敛检查复核、D2 退回
+
+- **完成**：独立重算 60 个入选运行的 g（与提交值最大差 8e-16），确认触发 300 轮重训。审查 PR #37：推理优化的一致性通过，延迟测量异常，退回。
+
 
 ### 2026-12-08 · claude · 实验收尾安排与写作规则
 
