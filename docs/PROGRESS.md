@@ -13,7 +13,7 @@
 ## 待办
 
 - **待处理的 PR（执行智能体开工前先看）**：
-  - **PR #23（T2.8 基线，Codex）**：调参网格已通过审查。2026-11-25 那次未经批准的旧测试运行按 DECISIONS 2026-12-07 的裁定处理。**在 `fractional_motion_repair/protocols/approvals/T3.3_baseline_test.md` 出现在 `main` 之前，任何人不得冻结基线或读取测试集**；实验机队列只跑训练和内层验证。全量结果出来后在 PR #23 请求复审。
+  - **PR #23（T2.8 基线，Codex）**：调参网格已通过审查。2026-11-25 那次未经批准的旧测试运行按 DECISIONS 2026-12-07 的裁定处理。**在 `fractional_motion_repair/protocols/approvals/T3.3_baseline_test.md` 出现在 `main` 之前，任何人不得冻结基线或读取测试集**；实验机队列只跑训练和内层验证。20 个候选和 60 个入选配置训练均已完成。已核验并提交[候选表](../fractional_motion_repair/results/revision/baseline_grid.csv)、[选定配置](../fractional_motion_repair/results/revision/baseline_selection.json)、[全量内层验证](../fractional_motion_repair/results/revision/baseline_selected_validation.csv)和[清单](../fractional_motion_repair/results/revision/baseline_review_manifest.json)，待 Claude 复审。
   - 根据审查与执行记录，旧测试数值未被任何人查看。原始记录在实验机保留，论文与 G2 只使用未来按批准流程生成的最终主表。
   - F1（PR #22）与论文骨架 W1（PR #25）已合并。Gemini 下一步做 W2、W3。
 - **G0 已过（作者 2026-11-12 决定继续）**。新实验协议已冻结：[mathematics_revision_protocol.md](../fractional_motion_repair/protocols/mathematics_revision_protocol.md)。任何 T3.x 实验都必须按它执行；与修订计划第 6 节不一致的地方以协议为准。
