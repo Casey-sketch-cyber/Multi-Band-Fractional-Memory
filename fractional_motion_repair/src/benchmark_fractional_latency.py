@@ -132,9 +132,9 @@ def benchmark_revision(args: argparse.Namespace, device: torch.device) -> None:
             if fused:
                 motion, mask = synthetic_batch(batch_size, device, args.seed)
                 with torch.no_grad():
-                    with patch.object(memory, "_band_features", memory._reference_band_features):
-                        reference = model(motion, mask)
-                    optimized = model(motion, mask)
+                    reference = model(motion, mask)
+                    with patch.object(memory, "use_fused_inference", True):
+                        optimized = model(motion, mask)
                     torch.testing.assert_close(optimized, reference, rtol=2e-5, atol=2e-6)
                     maximum_error = float((optimized - reference).abs().max())
                 del motion, mask, reference, optimized
@@ -143,8 +143,8 @@ def benchmark_revision(args: argparse.Namespace, device: torch.device) -> None:
             cases = ("reference", "optimized") if fused else ("reference",)
             for implementation in cases:
                 context = (
-                    patch.object(memory, "_band_features", memory._reference_band_features)
-                    if fused and implementation == "reference" else nullcontext()
+                    patch.object(memory, "use_fused_inference", True)
+                    if implementation == "optimized" else nullcontext()
                 )
                 with context:
                     measurements = benchmark(
@@ -174,7 +174,7 @@ def main() -> None:
     parser.add_argument("--base-run", type=Path)
     parser.add_argument("--fractional-run", type=Path)
     parser.add_argument("--revision-freeze", type=Path, help="Benchmark the frozen B0 and K0–K7 checkpoints")
-    parser.add_argument("--d2", action="store_true", help="Run the registered T3.8 eleven-row efficiency benchmark")
+    parser.add_argument("--d2", action="store_true", help="Run the registered T3.8 benchmark in both cuDNN modes")
     parser.add_argument("--baseline-source", type=Path)
     parser.add_argument("--baseline-runs", type=Path)
     parser.add_argument("--baseline-selection", type=Path)

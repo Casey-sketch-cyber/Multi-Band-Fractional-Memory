@@ -13,7 +13,8 @@
 ## 待办
 
 - **待处理的 PR（执行智能体开工前先看）**：
-  - **PR #23（T2.8 基线，Codex）**：网格选择与 60 个入选运行已复审通过。**待补收敛检查**（DECISIONS 2026-12-08）：提交逐轮历史与 `baseline_convergence.csv`，按 1% 判据决定是否把四种神经基线改为 300 轮上限重训。**在 `fractional_motion_repair/protocols/approvals/T3.3_baseline_test.md` 出现在 `main` 之前，任何人不得冻结基线或读取测试集**；实验机队列只跑训练和内层验证。
+  - **PR #23（T2.8 基线，Codex）**：收敛检查已复核（Patch Transformer 1.454%、SAITS 1.377% 超过 1%），四种神经基线按 DECISIONS 2026-12-08 改为上限 300 轮重训，**现在就开始，不等 D2**。重训完成后提交历史、g 和审计清单交审。**在 `fractional_motion_repair/protocols/approvals/T3.3_baseline_test.md` 出现在 `main` 之前，任何人不得冻结基线或读取测试集**。
+  - **PR #37（D2 效率表，Codex）退回**：一致性验收通过；计时不可用，CT/ECB 每窗 65–92 ms，比按乘加数估算的合理值高约三个数量级，且同卡基线正常。要求：profiler 定位、所有方法在评估与部署两套 cuDNN 设置下各测一遍、加理论 GFLOP 列；缓存融合只有在两种批大小下都不更慢时才采用。重测放在 300 轮重训结束、机器空闲后。
   - F1（PR #22）与论文骨架 W1（PR #25）已合并。Gemini 下一步做 W2、W3。
 - **G0 已过（作者 2026-11-12 决定继续）**。新实验协议已冻结：[mathematics_revision_protocol.md](../fractional_motion_repair/protocols/mathematics_revision_protocol.md)。任何 T3.x 实验都必须按它执行；与修订计划第 6 节不一致的地方以协议为准。
 - T2.5 已生成并核对[两套五折清单](../fractional_motion_repair/results/revision/splits/)，清单已从服务器复制并核对 SHA-256。
@@ -71,6 +72,7 @@
 - **跨关节通路占主导（D5 在真实数据上成立）。** 两个桥的各带修正能量中，跨通道项占 95.01%–99.95%。
 - 修订计划里的解析结论（P1–P3）只在合成信号上做过数值核对；T0.3 的盲区比例与 P3 的预测一致。
 - T0.3 在旧验证集 `limb72` 上测得 9、33、97 抽头均匀窗的盲区分别为 79.55%、14.09%、0%。去除学习的混合、门控与投影后，97 抽头均匀窗的桥修正均方能量为同长度 GL 中带的 35.67%。公平核对照及 MPJPE 归因由后续消融检验。
+- **实验机在 Windows + WSL2 下运行（作者 2026-12-08 确认）。** 效率表的计时只在本机内部比较，论文写明 "RTX A6000，Windows + WSL2"，不与其他机器的计时比较。
 - 数据集只用能直接下载、不需要注册的：AIST++ 标注（GitHub 发布页，约 2 GB）和 LAFAN1（GitHub 仓库经 Git LFS，144 MB）。数据和缓存不进仓库。
 - "DanceRouter"没有发表过，新稿不用这个名称，也不引用。
 
@@ -79,11 +81,15 @@
 
 ## 工作记录
 
-### 2026-12-08 · Codex · D2 推理一致性与 A6000 效率测试
+### 2026-12-08 · Codex · 准备 D2 复测
 
-- 对同一个第 0 折、种子 20261201 的 ECB-TGL 检查点，比较固定 mixed 掩码下 150 条内层验证序列的全部 938 个窗口。FP32 最大输出绝对差为 0，序列等权 MPJPE 均为 0.086101。确定性的 CUDA 检查中六项梯度的最大差均为 0。[一致性记录](../fractional_motion_repair/results/revision/kernel_inner_parity.json)
-- 在分配的第 0 张 RTX A6000 上完成 11 项效率测试。ECB-TGL 缓存融合后，批大小 1 的中位延迟从 88.48 增至 92.13 ms/窗，批大小 32 从 65.69 降至 60.75 ms/窗，批 32 峰值分配显存从 46.14 增至 69.46 MiB。PCHIP 在 CPU 上计时。[效率表](../fractional_motion_repair/results/revision/efficiency.csv)
-- WSL 的进程查询会把同一 CUDA 进程报到两张卡上。按 UUID 在各方法计时前后抽查第 0 张卡，共 22 次均为 0% 利用率。已核对检查点、计时设置和产物哈希，D2 待 Claude 审查。[环境记录](../fractional_motion_repair/results/revision/efficiency_environment.json)
+- 保留 Claude 已验收的第 0 折、种子 20261201 的 ECB-TGL 一致性记录。固定 mixed 掩码覆盖 150 条内层验证序列的全部 938 个窗口，FP32 输出最大绝对差为 0，序列等权 MPJPE 均为 0.086101。[一致性记录](../fractional_motion_repair/results/revision/kernel_inner_parity.json)
+- 撤回初版计时表。缓存融合作为显式选项，默认推理沿用原始卷积。复测覆盖 CT 的 CUDA/CPU profiler、两套 cuDNN 模式及各 GPU 行的理论 GFLOP。
+- D1 优先完成 300 轮上限重训。D2 待 60 组完成审计且两张卡都空闲后在 Windows + WSL2 下运行。
+
+### 2026-12-08 · claude · D1 收敛检查复核、D2 退回
+
+- **完成**：独立重算 60 个入选运行的 g（与提交值最大差 8e-16），确认触发 300 轮重训。审查 PR #37：推理优化的一致性通过，延迟测量异常，退回。
 
 ### 2026-12-08 · claude · 实验收尾安排与写作规则
 

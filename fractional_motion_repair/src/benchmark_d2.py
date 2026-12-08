@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import importlib.metadata
 import importlib.util
 import json
@@ -12,14 +13,15 @@ import shutil
 import subprocess
 import sys
 import time
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 from functools import partial
 from pathlib import Path
 from unittest.mock import patch
 
 import torch
 
-from kernel_test import digest, read_json, source_hashes, verify_file, write_json
+from benchmark_d2_flops import GFLOP_ESTIMATION, estimate_gflops
+from kernel_test import digest, evaluation_runtime, read_json, source_hashes, verify_file, write_json
 from pilot import PilotConfig
 from raw_suite import predict
 from verify_kernel_inner_parity import FOLD, TRAINING_SEED, configure_runtime, load_router, revision_checkpoint_run
@@ -27,6 +29,8 @@ from verify_kernel_inner_parity import FOLD, TRAINING_SEED, configure_runtime, l
 
 WARMUP = 50
 REPETITIONS = 500
+MAX_IDLE_UTILIZATION = 10
+CUDNN_MODES = {"evaluation": (True, False), "deployment": (False, True)}
 NEURAL = ("bigru", "transformer", "patch_transformer", "saits")
 METHODS = (
     ("Linear", "linear", "standard"),
@@ -41,6 +45,18 @@ METHODS = (
     ("ECB-TGL", "B3_K5", "uncached_reference"),
     ("ECB-TGL", "B3_K5", "cached_fused"),
 )
+
+
+@contextmanager
+def cudnn_settings(mode: str):
+    deterministic, benchmark = CUDNN_MODES[mode]
+    cudnn = torch.backends.cudnn
+    previous = cudnn.deterministic, cudnn.benchmark
+    try:
+        cudnn.deterministic, cudnn.benchmark = deterministic, benchmark
+        yield
+    finally:
+        cudnn.deterministic, cudnn.benchmark = previous
 
 
 def load_source_module(name: str, path: Path):
@@ -92,6 +108,7 @@ def baseline_inputs(args, run: dict):
             "path": checkpoint_path,
             "sha256": checkpoint["sha256"],
             "receipt_sha256": digest(receipt_path),
+            "selected_epoch_cap": receipt["config"]["epochs"],
         }
     window = winners["hankel"]["hankel_window"]
     rank = winners["hankel"]["hankel_rank"]
@@ -149,104 +166,140 @@ def gpu_processes(nvidia: str, uuid: str) -> dict:
         return {"available": False, "reason": "compute_process_query_unavailable", "tool_exit_code": result.returncode}
     own_pid = os.getpid()
     own_devices = {gpu for gpu, pid in rows if int(pid) == own_pid}
-    if "microsoft" in platform.release().lower() and own_devices != {uuid}:
-        reason = "wsl_compute_pids_mirrored_across_devices" if len(own_devices) > 1 else "wsl_own_pid_unattributed"
-        return {"available": False, "reason": reason}
-    pids = {int(pid) for gpu, pid in rows if gpu == uuid}
-    return {"available": True, "own_pid_present": own_pid in pids, "foreign_process_count": len(pids - {own_pid})}
+    foreign_pids = {int(pid) for _, pid in rows} - {own_pid}
+    return {
+        "available": True,
+        "own_pid_present": bool(own_devices),
+        "own_pid_attributed_to_assigned_gpu_only": own_devices == {uuid},
+        "foreign_process_count": len(foreign_pids),
+    }
 
 
 def gpu_idle_snapshot(nvidia: str, uuid: str, name: str, when: str, device: torch.device) -> dict:
     torch.cuda.synchronize(device)
     snapshot = gpu_processes(nvidia, uuid)
     if snapshot.get("foreign_process_count", 0):
-        raise RuntimeError(f"GPU has a foreign compute process {when} {name}")
-    if not snapshot["available"]:
-        if "microsoft" not in platform.release().lower():
-            raise RuntimeError(f"GPU process attribution is unavailable {when} {name}")
-        # Wait outside the measured region for NVML's utilization sample to exclude our last forward.
-        time.sleep(1.5)
-        utilization = int(subprocess.check_output(
-            [nvidia, "--id", uuid, "--query-gpu=utilization.gpu", "--format=csv,noheader,nounits"],
-            text=True, timeout=15,
-        ).strip())
-        snapshot["assigned_gpu_utilization_percent"] = utilization
-        if utilization > 10:
-            raise RuntimeError(f"Assigned GPU utilization was {utilization}% {when} {name}")
+        raise RuntimeError(f"The workstation has a foreign GPU compute process {when} {name}")
+    if not snapshot["available"] and "microsoft" not in platform.release().lower():
+        raise RuntimeError(f"GPU process attribution is unavailable {when} {name}")
+    # NVML's utilization sample must exclude our most recent forward.
+    time.sleep(1.5)
+    output = subprocess.check_output(
+        [nvidia, "--query-gpu=uuid,utilization.gpu", "--format=csv,noheader,nounits"],
+        text=True, timeout=15,
+    )
+    utilization = {}
+    for device_uuid, value in csv.reader(output.splitlines(), skipinitialspace=True):
+        if not value.strip().isdecimal():
+            raise RuntimeError(f"GPU utilization is unavailable {when} {name}")
+        utilization[device_uuid.strip()] = int(value)
+    if len(utilization) != 2 or uuid not in utilization:
+        raise RuntimeError("D2 requires idle snapshots for both workstation GPUs")
+    if max(utilization.values()) > MAX_IDLE_UTILIZATION:
+        raise RuntimeError(f"The workstation GPU utilization was {utilization} {when} {name}")
+    snapshot["workstation_gpu_utilization_percent"] = utilization
     return snapshot
 
 
+def measure_method(spec, mode, args, device, run, baseline, config, checkpoints, measure, count_parameters):
+    name, method, implementation = spec
+    measured_device = torch.device("cpu") if method == "pchip" else device
+    checkpoint_sha = ""
+    short_sha = ""
+    memory = None
+    if method in ("linear", "hankel"):
+        model = partial(predict, method, config=config)
+    elif method == "pchip":
+        model = baseline.load_method(method, config, None, measured_device)
+    elif method in NEURAL:
+        checkpoint_sha = checkpoints[method]["sha256"]
+        model = baseline.load_method(method, config, checkpoints[method]["path"], measured_device)
+    else:
+        variant = "continued" if method == "B0" else method
+        model, memory = load_router(run, method, variant, measured_device)
+        checkpoint_sha = run["methods"][method]["checkpoint"]["sha256"]
+        short_sha = run["short_checkpoint"]["sha256"]
+
+    context = (
+        patch.object(memory, "use_fused_inference", True)
+        if implementation == "cached_fused" else nullcontext()
+    )
+    with context:
+        batch1 = measure(model, 1, WARMUP, REPETITIONS, measured_device, args.seed)
+        batch32 = measure(model, 32, WARMUP, REPETITIONS, measured_device, args.seed)
+    return {
+        "method": name, "implementation": implementation, "cudnn_mode": mode,
+        "device": torch.cuda.get_device_name(device) if measured_device.type == "cuda" else "CPU",
+        "device_type": measured_device.type, "fold": FOLD, "training_seed": TRAINING_SEED,
+        "estimated_gflop_per_window": estimate_gflops(model, method, memory, config),
+        "trainable_parameters": count_parameters(model, True) if isinstance(model, torch.nn.Module) else 0,
+        "total_parameters": count_parameters(model, False) if isinstance(model, torch.nn.Module) else 0,
+        "batch1_median_ms_per_window": batch1["median_ms_per_window"],
+        "batch1_iqr_ms_per_window": batch1["iqr_ms_per_window"],
+        "batch32_median_ms_per_window": batch32["median_ms_per_window"],
+        "batch32_iqr_ms_per_window": batch32["iqr_ms_per_window"],
+        "batch32_peak_allocated_mib": batch32["peak_allocated_mib"] if measured_device.type == "cuda" else None,
+        "warmup": WARMUP, "repetitions": REPETITIONS,
+        "checkpoint_sha256": checkpoint_sha, "short_checkpoint_sha256": short_sha,
+    }
+
+
+def compare_fused(rows: list[dict]) -> dict:
+    comparisons = {}
+    for mode in CUDNN_MODES:
+        reference, fused = [row for row in rows if row["cudnn_mode"] == mode and row["method"] == "ECB-TGL"]
+        fields = [f"batch{batch}_median_ms_per_window" for batch in (1, 32)]
+        comparisons[mode] = {
+            "fused_no_slower_at_both_batch_sizes": all(fused[field] <= reference[field] for field in fields),
+            "fused_to_reference_latency_ratio": {
+                str(batch): fused[field] / reference[field] for batch, field in zip((1, 32), fields)
+            },
+        }
+    return comparisons
+
+
 def benchmark_d2(args, device: torch.device, measure, count_parameters, write_csv) -> None:
-    runtime = configure_runtime(device, TRAINING_SEED)
+    configure_runtime(device, TRAINING_SEED)
     nvidia, gpu = gpu_identity(device)
-    del_probe = torch.zeros(1, device=device)
+    probe = torch.zeros(1, device=device)
     torch.cuda.synchronize(device)
-    del del_probe
+    del probe
     frozen = read_json(args.revision_freeze)
     run = revision_checkpoint_run(frozen)
     baseline, config, selection_sha, baseline_shas, checkpoints = baseline_inputs(args, run)
     args.out_dir.mkdir(parents=True, exist_ok=False)
-    checks = []
-    rows = []
-    for name, method, implementation in METHODS:
-        before = gpu_idle_snapshot(nvidia, gpu["uuid"], name, "before", device)
-        checks.append({"method": name, "implementation": implementation, "when": "before", **before})
-
-        measured_device = torch.device("cpu") if method == "pchip" else device
-        checkpoint_sha = ""
-        short_sha = ""
-        memory = None
-        if method in ("linear", "hankel"):
-            model = partial(predict, method, config=config)
-        elif method == "pchip":
-            model = baseline.load_method(method, config, None, measured_device)
-        elif method in NEURAL:
-            checkpoint_sha = checkpoints[method]["sha256"]
-            model = baseline.load_method(method, config, checkpoints[method]["path"], measured_device)
-        else:
-            variant = "continued" if method == "B0" else method
-            model, memory = load_router(run, method, variant, measured_device)
-            checkpoint_sha = run["methods"][method]["checkpoint"]["sha256"]
-            short_sha = run["short_checkpoint"]["sha256"]
-
-        context = (
-            patch.object(memory, "_band_features", memory._reference_band_features)
-            if implementation == "uncached_reference" else nullcontext()
-        )
-        with context:
-            batch1 = measure(model, 1, WARMUP, REPETITIONS, measured_device, args.seed)
-            batch32 = measure(model, 32, WARMUP, REPETITIONS, measured_device, args.seed)
-        row = {
-            "method": name, "implementation": implementation,
-            "device": runtime["device_name"] if measured_device.type == "cuda" else "CPU",
-            "device_type": measured_device.type, "fold": FOLD, "training_seed": TRAINING_SEED,
-            "trainable_parameters": count_parameters(model, True) if isinstance(model, torch.nn.Module) else 0,
-            "total_parameters": count_parameters(model, False) if isinstance(model, torch.nn.Module) else 0,
-            "batch1_median_ms_per_window": batch1["median_ms_per_window"],
-            "batch1_iqr_ms_per_window": batch1["iqr_ms_per_window"],
-            "batch32_median_ms_per_window": batch32["median_ms_per_window"],
-            "batch32_iqr_ms_per_window": batch32["iqr_ms_per_window"],
-            "batch32_peak_allocated_mib": batch32["peak_allocated_mib"] if measured_device.type == "cuda" else None,
-            "warmup": WARMUP, "repetitions": REPETITIONS,
-            "checkpoint_sha256": checkpoint_sha, "short_checkpoint_sha256": short_sha,
-        }
-        rows.append(row)
-        print(json.dumps(row, allow_nan=False), flush=True)
-        del model, memory, context
-        torch.cuda.empty_cache()
-        after = gpu_idle_snapshot(nvidia, gpu["uuid"], name, "after", device)
-        checks.append({"method": name, "implementation": implementation, "when": "after", **after})
+    checks, rows, runtime = [], [], {}
+    for mode in CUDNN_MODES:
+        with cudnn_settings(mode):
+            runtime[mode] = evaluation_runtime(device)
+            for spec in METHODS:
+                name, _, implementation = spec
+                identity = {"method": name, "implementation": implementation, "cudnn_mode": mode}
+                before = gpu_idle_snapshot(nvidia, gpu["uuid"], name, "before", device)
+                checks.append({**identity, "when": "before", **before})
+                row = measure_method(spec, mode, args, device, run, baseline, config, checkpoints, measure, count_parameters)
+                rows.append(row)
+                print(json.dumps(row, allow_nan=False), flush=True)
+                torch.cuda.empty_cache()
+                after = gpu_idle_snapshot(nvidia, gpu["uuid"], name, "after", device)
+                checks.append({**identity, "when": "after", **after})
     output = args.out_dir / "efficiency.csv"
     write_csv(output, rows)
     environment = {
-        "stage": "d2_synthetic_efficiency", "test_set_accessed": False,
-        "gpu": gpu, "runtime": runtime,
+        "stage": "d2_dual_cudnn_efficiency", "test_set_accessed": False,
+        "gpu": gpu, "runtime_by_cudnn_mode": runtime,
+        "platform": {
+            "host": "Windows + WSL2" if "wsl2" in platform.release().lower() else platform.system(),
+            "system": platform.system(), "kernel_release": platform.release(),
+        },
         "warmup": WARMUP, "repetitions": REPETITIONS, "batch_sizes": [1, 32],
         "input": {"kind": "synthetic_normal", "frames": 128, "joints": 17, "mask": "limb72", "seed": args.seed},
         "latency": "CUDA synchronize immediately before and after forward; divide batch time by batch size",
         "iqr": "75th percentile minus 25th percentile",
         "peak_memory": "torch.cuda.max_memory_allocated in MiB after reset following batch-32 warmup; includes live model and inputs",
         "trainable_parameters": "Parameters with requires_grad enabled in the evaluation model; total parameters reported separately",
+        "estimated_gflop_per_window": GFLOP_ESTIMATION,
+        "fused_comparison_by_cudnn_mode": compare_fused(rows),
         "pchip_note": "PCHIP uses resident CPU arrays and is timed as a CPU row; no GPU peak memory",
         "kernel_paths": {"uncached_reference": "original per-band convolution and coefficient calculation",
                          "cached_fused": "inference coefficient cache and grouped convolution after warmup"},
@@ -258,11 +311,17 @@ def benchmark_d2(args, device: torch.device, measure, count_parameters, write_cs
         },
         "hankel": {"window": config.hankel_window, "rank": config.hankel_rank},
         "checkpoint_freeze_sha256": digest(args.revision_freeze),
+        "split_sha256": hashlib.sha256(
+            json.dumps(run["split"], sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest(),
         "source_sha256": source_hashes(), "efficiency_csv_sha256": digest(output),
         "scipy_version": importlib.metadata.version("scipy"),
         "pypots_version": importlib.metadata.version("pypots"),
         "gpu_process_snapshots": checks,
-        "gpu_process_snapshots_available": all(item["available"] for item in checks),
-        "gpu_idle_fallback": "When WSL compute PID attribution is unavailable, sample utilization on the assigned GPU UUID outside timing and require at most 10 percent.",
+        "gpu_idle_checks": {
+            "max_utilization_percent": MAX_IDLE_UTILIZATION,
+            "scope": "Both workstation GPUs, before and after every method, outside timing",
+            "wsl_note": "WSL can mirror CUDA PIDs across GPUs; the process check counts unique foreign PIDs across the workstation.",
+        },
     }
     write_json(args.out_dir / "efficiency_environment.json", environment, exclusive=True)

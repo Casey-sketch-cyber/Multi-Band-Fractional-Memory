@@ -44,6 +44,8 @@ def check_outputs(device: torch.device) -> dict[str, float]:
                 model.double()
             model.eval()
             adapter = model.memory
+            assert not adapter.use_fused_inference
+            adapter.use_fused_inference = True
             if mode == "fractional":
                 # Exercise distinct orders for each joint, not just repeated K3 orders.
                 adapter.raw_orders.uniform_(-0.5, 0.5)
@@ -72,6 +74,7 @@ def check_outputs(device: torch.device) -> dict[str, float]:
 @torch.no_grad()
 def check_cache(device: torch.device) -> None:
     adapter = TemporalMemoryAdapter(12, "tempered").to(device).eval()
+    adapter.use_fused_inference = True
     signal = torch.randn(2, 12, 128, device=device)
     visibility = synthetic_mask(signal)
     before = adapter._band_features(signal, visibility)
@@ -110,6 +113,7 @@ def check_cache(device: torch.device) -> None:
 
     with torch.inference_mode():
         inferred = TemporalMemoryAdapter(12, "tempered").to(device).eval()
+        inferred.use_fused_inference = True
         assert_matches(
             inferred._band_features(signal, visibility),
             inferred._reference_band_features(signal, visibility),
@@ -118,6 +122,7 @@ def check_cache(device: torch.device) -> None:
 
 def check_gradients(device: torch.device) -> dict[str, float]:
     adapter = TemporalMemoryAdapter(12, "tempered").to(device).eval()
+    adapter.use_fused_inference = True
     with torch.no_grad():
         adapter.projection.weight.normal_(std=0.05)
     reference = deepcopy(adapter)

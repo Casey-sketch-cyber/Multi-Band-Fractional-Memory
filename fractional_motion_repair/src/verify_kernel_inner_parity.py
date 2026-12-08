@@ -106,9 +106,9 @@ def compare_condition(router, memory, loader, dataset, condition: str, seed: int
     for motion in loader:
         motion = motion.to(device, non_blocking=True)
         mask = make_mask(len(motion), FRAMES, motion.shape[2], condition, generator).to(device, non_blocking=True)
-        with patch.object(memory, "_band_features", memory._reference_band_features):
-            original = router(motion, mask)
-        optimized = router(motion, mask)
+        original = router(motion, mask)
+        with patch.object(memory, "use_fused_inference", True):
+            optimized = router(motion, mask)
         difference = float((optimized - original).abs().max())
         if not math.isfinite(difference):
             raise FloatingPointError("Nonfinite prediction difference in inner-validation comparison")

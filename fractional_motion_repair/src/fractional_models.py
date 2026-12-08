@@ -361,12 +361,18 @@ class TemporalMemoryAdapter(nn.Module):
             return self.kernel_logits.softmax(dim=-1)
         raise ValueError(f"{self.mode} does not use shared long-memory coefficients")
 
+    # Opt in only for the paired inference benchmark and numerical checks.
+    use_fused_inference = False
+
     def _band_features(
         self,
         signal: torch.Tensor,
         visibility: torch.Tensor,
     ) -> torch.Tensor:
-        if not self.training and not torch.is_grad_enabled() and self.mode not in {"instant", "integer"}:
+        if (
+            self.use_fused_inference and not self.training and not torch.is_grad_enabled()
+            and self.mode not in {"instant", "integer"}
+        ):
             return _grouped_bidirectional_bands(signal, visibility, self._inference_kernels(signal))
         return self._reference_band_features(signal, visibility)
 

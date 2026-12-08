@@ -269,22 +269,24 @@ aggregation and decision evidence. The author makes the G1 decision.
 
 ### D2 inference parity, latency, and memory
 
-Evaluation without autograd caches the prepared kernels for each model state,
-input dtype, device, and autocast mode. One depthwise grouped convolution
-processes the equal-width bands, the two temporal directions, and the
-visibility-weighted numerator and denominator. Training and gradient-enabled
-evaluation use the original operations. The unequal finite windows retain
-their individual widths.
+The default inference path uses the original per-band operations. An explicit
+opt-in caches the prepared kernels and uses one depthwise grouped convolution
+for equal-width bands, both temporal directions, and both terms of the masked
+average. Training, gradient-enabled evaluation, and unequal-width finite
+windows use the original operations.
 
-Expose one idle A6000 before running D2. The baseline source directory points
-to the archived T2.8 training snapshot, with its pinned external baseline
-dependencies and original selected checkpoints.
+Run the profiler and timing after D1 completes and both workstation GPUs are
+idle. Expose the chosen A6000 by its GPU UUID throughout D2. The baseline
+source directory points to the archived T2.8 snapshot and its reviewed
+100-epoch-cap checkpoints, with pinned dependencies.
 
 ```bash
 CUBLAS_WORKSPACE_CONFIG=:4096:8 python src/smoke_kernel_optimization.py --device cuda
 python src/verify_kernel_inner_parity.py \
   --revision-freeze runs/kernel_test/test_freeze.json --raw-cache-dir data/raw60 \
   --ignore-list data/downloads/ignore_list.txt --device cuda --out-dir runs/d2-parity
+python src/profile_ct_efficiency.py \
+  --revision-freeze runs/kernel_test/test_freeze.json --out-dir runs/d2-ct-profile
 python src/benchmark_fractional_latency.py --d2 \
   --revision-freeze runs/kernel_test/test_freeze.json --baseline-source "$baseline_source" \
   --baseline-runs "$baseline_runs" --baseline-selection "$baseline_selection" \
@@ -296,14 +298,18 @@ validation sequences under the protocol's mixed mask. It compares the same
 ECB-TGL checkpoint at seed 20261201 in float32 and verifies an absolute output
 difference of at most `1e-5` and identical MPJPE to six decimal places.
 
-The 11 timing rows use synthetic 128-frame limb72 inputs and the documented
-runtime settings. Each batch size uses 50 warmups and 500 measurements,
+The profiler records the top 20 operators and CUDA kernels for a warmed CT
+batch of 32 in each mode. The timing table has 22 rows covering 11 methods or
+implementations in evaluation mode (`deterministic=True`, `benchmark=False`)
+and deployment mode (`deterministic=False`, `benchmark=True`). Both modes use
+the same 128-frame synthetic limb72 inputs,
+FP32, and TF32 settings. Each batch size uses 50 warmups and 500 measurements,
 reporting median and interquartile range in milliseconds per window. The
-batch-32 CUDA peak includes live model parameters, inputs, cache where
-applicable, and inference tensors. PCHIP is timed on CPU. When WSL cannot
-attribute compute process IDs to individual GPUs, D2 checks utilization on
-the reserved GPU before and after each method, outside the measurement.
-The deterministic gradient smoke check uses its own runtime settings.
+batch-32 CUDA peak includes live parameters, inputs, and inference tensors,
+including the cache when enabled. PCHIP runs on CPU. The theoretical
+GFLOP/window estimates describe arithmetic rather than memory or launch costs.
+The environment record identifies Windows + WSL2 and records utilization
+checks on both GPU UUIDs before and after each method, outside the timing.
 
 ### Additional evaluation metrics
 
