@@ -267,6 +267,44 @@ margin. K0 equivalence is explicitly labelled exploratory G1 evidence.
 `kernel_ablation_summary.csv` and `kernel_inference_manifest.json` record
 aggregation and decision evidence. The author makes the G1 decision.
 
+### D2 inference parity, latency, and memory
+
+Evaluation without autograd caches the prepared kernels for each model state,
+input dtype, device, and autocast mode. One depthwise grouped convolution
+processes the equal-width bands, the two temporal directions, and the
+visibility-weighted numerator and denominator. Training and gradient-enabled
+evaluation use the original operations. The unequal finite windows retain
+their individual widths.
+
+Expose one idle A6000 before running D2. The baseline source directory points
+to the archived T2.8 training snapshot, with its pinned external baseline
+dependencies and original selected checkpoints.
+
+```bash
+CUBLAS_WORKSPACE_CONFIG=:4096:8 python src/smoke_kernel_optimization.py --device cuda
+python src/verify_kernel_inner_parity.py \
+  --revision-freeze runs/kernel_test/test_freeze.json --raw-cache-dir data/raw60 \
+  --ignore-list data/downloads/ignore_list.txt --device cuda --out-dir runs/d2-parity
+python src/benchmark_fractional_latency.py --d2 \
+  --revision-freeze runs/kernel_test/test_freeze.json --baseline-source "$baseline_source" \
+  --baseline-runs "$baseline_runs" --baseline-selection "$baseline_selection" \
+  --device cuda --out-dir runs/d2-timing
+```
+
+The parity check uses every fixed 128-frame window of the fold-0 inner
+validation sequences under the protocol's mixed mask. It compares the same
+ECB-TGL checkpoint at seed 20261201 in float32 and verifies an absolute output
+difference of at most `1e-5` and identical MPJPE to six decimal places.
+
+The 11 timing rows use synthetic 128-frame limb72 inputs and the documented
+runtime settings. Each batch size uses 50 warmups and 500 measurements,
+reporting median and interquartile range in milliseconds per window. The
+batch-32 CUDA peak includes live model parameters, inputs, cache where
+applicable, and inference tensors. PCHIP is timed on CPU. When WSL cannot
+attribute compute process IDs to individual GPUs, D2 checks utilization on
+the reserved GPU before and after each method, outside the measurement.
+The deterministic gradient smoke check uses its own runtime settings.
+
 ### Additional evaluation metrics
 
 `evaluate_detailed(..., extended_metrics=True)` computes the following fields

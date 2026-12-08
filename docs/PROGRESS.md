@@ -79,6 +79,12 @@
 
 ## 工作记录
 
+### 2026-12-08 · Codex · D2 推理一致性与 A6000 效率测试
+
+- 对同一个第 0 折、种子 20261201 的 ECB-TGL 检查点，比较固定 mixed 掩码下 150 条内层验证序列的全部 938 个窗口。FP32 最大输出绝对差为 0，序列等权 MPJPE 均为 0.086101。确定性的 CUDA 检查中六项梯度的最大差均为 0。[一致性记录](../fractional_motion_repair/results/revision/kernel_inner_parity.json)
+- 在分配的第 0 张 RTX A6000 上完成 11 项效率测试。ECB-TGL 缓存融合后，批大小 1 的中位延迟从 88.48 增至 92.13 ms/窗，批大小 32 从 65.69 降至 60.75 ms/窗，批 32 峰值分配显存从 46.14 增至 69.46 MiB。PCHIP 在 CPU 上计时。[效率表](../fractional_motion_repair/results/revision/efficiency.csv)
+- WSL 的进程查询会把同一 CUDA 进程报到两张卡上。按 UUID 在各方法计时前后抽查第 0 张卡，共 22 次均为 0% 利用率。已核对检查点、计时设置和产物哈希，D2 待 Claude 审查。[环境记录](../fractional_motion_repair/results/revision/efficiency_environment.json)
+
 ### 2026-12-08 · claude · 实验收尾安排与写作规则
 
 - **完成**：按作者决定保留效率测试，写 [实验收尾队列](revision/EXPERIMENT_QUEUE.md)（D1 收敛检查 → D1b 主表测试 → D2 提速与效率表 → D3 F7/F8；E 组按 LAFAN1、真实遮挡、ignore_list 敏感性、256 帧窗口、长记忆诊断排序，每项先交分析计划）。AGENTS.md 加第 9 条：论文写作一律按 paperwrite。Gemini 写作暂停到实验完成。
