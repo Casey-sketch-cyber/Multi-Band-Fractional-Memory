@@ -49,8 +49,8 @@
 - **G1 已定：S1 线（作者 2026-11-25 同意）。** 题目和主张见 DECISIONS 2026-11-25。
 - **T3.4 时长响应已完成。** [时长响应表](../fractional_motion_repair/results/revision/duration_response.csv)使用 PR #18 的冻结测试数据，列出 B3 的八种核在 24–96 帧七个单肢缺口上的相对 CT 增益。冻结协议第 9 节在测试前就把它列为探索性分析，所以标注为 `exploratory_prespecified`（预先指定的探索性分析），不是事后分析；供 F7 使用。
 - **分工与下一步（作者 2026-11-25 决定）**：
-  - **Codex**：先做里程碑 D（基线主表、时长响应 T3.4、提速与效率表），再做里程碑 E。训练间隙按 [作图任务书](revision/FIGURE_BRIEF.md) 画图，F1–F6 现在就能做，F7、F8 等里程碑 D。
-  - **Gemini**：按 [写作任务书](revision/WRITING_BRIEF.md) 第 8 节的顺序 W1→W7 写论文，一个任务一个 PR。依赖里程碑 D、E 的地方先写 `\todo{}`。
+  - **Codex（2026-12-08 起）**：按 [实验收尾队列](revision/EXPERIMENT_QUEUE.md) 做完里程碑 D、E 的全部实验，效率测试（T2.2、T3.8）保留。F1–F6 已合并，F7、F8 等 D1b。
+  - **Gemini：暂停（作者 2026-12-08 决定先做完实验）。** 恢复前 Claude 按 [paperwrite](https://github.com/Casey-sketch-cyber/paperwrite) 改写写作任务书为 `docs/PAPER_STORY.md`；之后所有写作按 paperwrite（AGENTS.md 第 9 条）。
   - **Claude**：审查合并所有 PR，核对数学命题和每个数字的出处。
   - 原"并行通道"里的 T1.1、T1.2、T5.1 分别并入写作任务 W2、作图 F2、写作任务 W1。
 - **F1 框架图初稿已完成，待 Claude 审查。** [图注与源文件](../fractional_motion_repair/figures/f1/)、[矢量 PDF](../submission_mathematics/figures/figure1_ecb_tgl.pdf)和[可编辑 PowerPoint](../submission_mathematics/figures/figure1_ecb_tgl.pptx)已备齐。FigGenie 检查无错误，已核对通栏尺寸、嵌入字体和预览。
@@ -78,6 +78,11 @@
 - **全文数据图的方法标记以 F4 为准**：CT 方块、ECB-K0 叉、ECB-U 圆、ECB-U′ 上三角、ECB-GL 下三角、ECB-Exp 加号、ECB-TGL 菱形（青色突出）、ECB-Free 六边形、ECB-TGL1 右三角。
 
 ## 工作记录
+
+### 2026-12-08 · claude · 实验收尾安排与写作规则
+
+- **完成**：按作者决定保留效率测试，写 [实验收尾队列](revision/EXPERIMENT_QUEUE.md)（D1 收敛检查 → D1b 主表测试 → D2 提速与效率表 → D3 F7/F8；E 组按 LAFAN1、真实遮挡、ignore_list 敏感性、256 帧窗口、长记忆诊断排序，每项先交分析计划）。AGENTS.md 加第 9 条：论文写作一律按 paperwrite。Gemini 写作暂停到实验完成。
+
 
 ### 2026-12-08 · claude · PR #23 全量内层验证复审
 
