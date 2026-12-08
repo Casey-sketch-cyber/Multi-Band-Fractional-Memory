@@ -13,7 +13,7 @@
 ## 待办
 
 - **待处理的 PR（执行智能体开工前先看）**：
-  - **PR #23（T2.8 基线，Codex）**：调参网格已通过审查。2026-11-25 那次未经批准的旧测试运行按 DECISIONS 2026-12-07 的裁定处理。**在 `fractional_motion_repair/protocols/approvals/T3.3_baseline_test.md` 出现在 `main` 之前，任何人不得冻结基线或读取测试集**；实验机队列只跑训练和内层验证。全量结果出来后在 PR #23 请求复审。
+  - **PR #23（T2.8 基线，Codex）**：网格选择与 60 个入选运行已复审通过。**待补收敛检查**（DECISIONS 2026-12-08）：提交逐轮历史与 `baseline_convergence.csv`，按 1% 判据决定是否把四种神经基线改为 300 轮上限重训。**在 `fractional_motion_repair/protocols/approvals/T3.3_baseline_test.md` 出现在 `main` 之前，任何人不得冻结基线或读取测试集**；实验机队列只跑训练和内层验证。
   - F1（PR #22）与论文骨架 W1（PR #25）已合并。Gemini 下一步做 W2、W3。
 - **G0 已过（作者 2026-11-12 决定继续）**。新实验协议已冻结：[mathematics_revision_protocol.md](../fractional_motion_repair/protocols/mathematics_revision_protocol.md)。任何 T3.x 实验都必须按它执行；与修订计划第 6 节不一致的地方以协议为准。
 - T2.5 已生成并核对[两套五折清单](../fractional_motion_repair/results/revision/splits/)，清单已从服务器复制并核对 SHA-256。
@@ -78,6 +78,12 @@
 - **全文数据图的方法标记以 F4 为准**：CT 方块、ECB-K0 叉、ECB-U 圆、ECB-U′ 上三角、ECB-GL 下三角、ECB-Exp 加号、ECB-TGL 菱形（青色突出）、ECB-Free 六边形、ECB-TGL1 右三角。
 
 ## 工作记录
+
+### 2026-12-08 · claude · PR #23 全量内层验证复审
+
+- **完成**：核对 20 个候选的选择（与入选文件一致）和 60 个入选运行（4 方法 × 5 折 × 3 种子，均未读测试集）。发现 51/60 跑满 100 轮上限，登记收敛检查规则（DECISIONS 2026-12-08），暂不提交测试批准文件。
+- **下一步**：Codex 补逐轮历史和收敛统计，按判据决定是否重训；之后 Claude 复审并提交批准文件。
+
 
 ### 2026-12-07 · claude · F5、F6 复审
 
