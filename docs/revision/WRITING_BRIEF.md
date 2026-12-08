@@ -1,5 +1,7 @@
 # 写作任务书（交 Gemini）
 
+> **2026-12-08 起暂停。** 作者决定先把实验做完再写。恢复写作前，Claude 会按 [paperwrite](https://github.com/Casey-sketch-cyber/paperwrite) 的方法和模板把本任务书改写为 `docs/PAPER_STORY.md`；之后一切写作以 paperwrite 为准（AGENTS.md 第 9 条）。
+
 - 起草：Claude，2026-11-25。依据：作者 2026-11-25 决定 G1 走 S1 线，论文由 Gemini 写、图由 Codex 画、Claude 审查合并。
 - 开工前先读 [AGENTS.md](../../AGENTS.md)、[PROGRESS.md](../PROGRESS.md)、[DECISIONS.md](../DECISIONS.md)、冻结协议 [mathematics_revision_protocol.md](../../fractional_motion_repair/protocols/mathematics_revision_protocol.md)、[修订计划](MATHEMATICS_REVISION_PLAN.md)第 4 节。
 - 图的要求见 [FIGURE_BRIEF.md](FIGURE_BRIEF.md)。正文里引用图时用那份清单里的编号和文件名。
