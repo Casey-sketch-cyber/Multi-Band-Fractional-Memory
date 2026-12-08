@@ -85,7 +85,8 @@
 
 - 保留 Claude 已验收的第 0 折、种子 20261201 的 ECB-TGL 一致性记录。固定 mixed 掩码覆盖 150 条内层验证序列的全部 938 个窗口，FP32 输出最大绝对差为 0，序列等权 MPJPE 均为 0.086101。[一致性记录](../fractional_motion_repair/results/revision/kernel_inner_parity.json)
 - 撤回初版计时表。缓存融合作为显式选项，默认推理沿用原始卷积。复测覆盖 CT 的 CUDA/CPU profiler、两套 cuDNN 模式及各 GPU 行的理论 GFLOP。
-- D1 优先完成 300 轮上限重训。D2 待 60 组完成审计且两张卡都空闲后在 Windows + WSL2 下运行。
+- 按复审要求在第 1 张 A6000 提前完成 CT 诊断。批大小 32 的独立 CUDA 事件分别测得评估模式 2,402.56 ms/批、部署模式 29.62 ms/批。评估模式的 10 次空洞卷积走 CUDA 的 `slow_conv_dilated2d`，逐样本逐通道填偏置，与 79,360 次 `fill_` 记录一致。[CT 诊断](../fractional_motion_repair/results/revision/ct_profile.json) · [PyTorch 选择卷积后端](https://github.com/pytorch/pytorch/blob/v2.6.0/aten/src/ATen/native/Convolution.cpp#L422-L429)
+- WSL2 的原生事件无法关联到算子，本次用 PyTorch 的 CUDA event 回退记录 CPU 和 CUDA 算子。正式 22 行计时等待 D1 的 60 组审计完成和两张卡空闲。
 
 ### 2026-12-08 · claude · D1 收敛检查复核、D2 退回
 

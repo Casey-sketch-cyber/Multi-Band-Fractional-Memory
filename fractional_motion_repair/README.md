@@ -275,8 +275,9 @@ for equal-width bands, both temporal directions, and both terms of the masked
 average. Training, gradient-enabled evaluation, and unequal-width finite
 windows use the original operations.
 
-Run the profiler and timing after D1 completes and both workstation GPUs are
-idle. Expose the chosen A6000 by its GPU UUID throughout D2. The baseline
+Run the CT diagnostic on an assigned A6000, with `--allow-other-gpu-work`
+when D1 occupies the other GPU. Run formal timing after D1 completes and both
+workstation GPUs are idle. Expose the chosen A6000 by its GPU UUID throughout D2. The baseline
 source directory points to the archived T2.8 snapshot and its reviewed
 100-epoch-cap checkpoints, with pinned dependencies.
 
@@ -298,8 +299,10 @@ validation sequences under the protocol's mixed mask. It compares the same
 ECB-TGL checkpoint at seed 20261201 in float32 and verifies an absolute output
 difference of at most `1e-5` and identical MPJPE to six decimal places.
 
-The profiler records the top 20 operators and CUDA kernels for a warmed CT
-batch of 32 in each mode. The timing table has 22 rows covering 11 methods or
+The profiler records the top 20 operators and their CPU and CUDA times for a
+warmed CT batch of 32 in each mode. It records CUDA kernel names when the
+activity trace provides them and uses CUDA-event operator timing if CUDA
+attribution is incomplete. The timing table has 22 rows covering 11 methods or
 implementations in evaluation mode (`deterministic=True`, `benchmark=False`)
 and deployment mode (`deterministic=False`, `benchmark=True`). Both modes use
 the same 128-frame synthetic limb72 inputs,
