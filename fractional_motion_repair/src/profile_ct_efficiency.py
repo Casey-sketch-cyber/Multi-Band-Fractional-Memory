@@ -75,8 +75,6 @@ def summarize_profile(trace) -> dict:
     kernels.sort(key=lambda row: row["cuda_total_us"], reverse=True)
     convolutions = [operator_row(event) for event in events if event.key.startswith(CONV_MARKER_PREFIX)]
     forward = next(event for event in events if event.key == FORWARD_MARKER)
-    if not kernels or not convolutions or forward.device_time_total <= 0:
-        raise RuntimeError("The profiler did not capture CUDA kernels and their CT convolution layers")
     return {
         "forward": operator_row(forward),
         "top_20_operators": operators[:TOP_COUNT],
@@ -85,20 +83,61 @@ def summarize_profile(trace) -> dict:
     }
 
 
+def has_cuda_operator_timings(result: dict) -> bool:
+    return (
+        len(result["top_20_operators"]) == TOP_COUNT
+        and any(row["cuda_total_us"] > 0 for row in result["top_20_operators"])
+        and any(row["cuda_total_us"] > 0 for row in result["convolution_layers"])
+    )
+
+
+def capture_forward(model, motion, mask, device: torch.device, profiler) -> dict:
+    start = torch.cuda.Event(enable_timing=True)
+    end = torch.cuda.Event(enable_timing=True)
+    with annotate_convolutions(model):
+        with profiler as trace:
+            start.record()
+            with record_function(FORWARD_MARKER):
+                prediction = model(motion, mask)
+            end.record()
+            torch.cuda.synchronize(device)
+    if prediction.device != device:
+        raise RuntimeError(f"CT produced its profile output on {prediction.device}")
+    return {"forward_cuda_event_ms": start.elapsed_time(end), **summarize_profile(trace)}
+
+
 @torch.no_grad()
 def profile_ct(model, motion, mask, device: torch.device, warmup: int) -> dict:
     require_cuda(model, motion, mask, device)
     for _ in range(warmup):
         model(motion, mask)
     torch.cuda.synchronize(device)
-    with annotate_convolutions(model):
-        with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA], record_shapes=True) as trace:
-            with record_function(FORWARD_MARKER):
-                prediction = model(motion, mask)
-            torch.cuda.synchronize(device)
-    if prediction.device != device:
-        raise RuntimeError(f"CT produced its profile output on {prediction.device}")
-    return summarize_profile(trace)
+    primary = capture_forward(
+        model, motion, mask, device,
+        profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA], record_shapes=True),
+    )
+    if has_cuda_operator_timings(primary):
+        backend = "kineto_cuda_kernels" if primary["top_20_cuda_kernels"] else "torch_profiler_cuda_events"
+        return {"profiler_backend": backend, "profiled_forwards": 1, **primary}
+    diagnostic = {
+        "forward_cuda_event_ms": primary["forward_cuda_event_ms"],
+        "forward_cuda_total_us": primary["forward"]["cuda_total_us"],
+        "cuda_kernels_captured": len(primary["top_20_cuda_kernels"]),
+        "ct_convolutions_with_cuda_time": sum(row["cuda_total_us"] > 0 for row in primary["convolution_layers"]),
+    }
+    print(f"CUDA activity trace lacked CT operator attribution: {diagnostic}. Retrying with CUDA events.", flush=True)
+    fallback = capture_forward(
+        model, motion, mask, device,
+        torch.autograd.profiler.profile(use_device="cuda", use_kineto=False, record_shapes=True),
+    )
+    if not has_cuda_operator_timings(fallback):
+        raise RuntimeError("Both profiler backends failed to record CT CUDA operator timings")
+    return {
+        "profiler_backend": "autograd_profiler_cuda_events",
+        "profiled_forwards": 2,
+        "activity_trace_diagnostic": diagnostic,
+        **fallback,
+    }
 
 
 def main() -> None:
@@ -147,7 +186,7 @@ def main() -> None:
         "test_set_accessed": False,
         "batch_size": BATCH_SIZE,
         "warmup_per_mode": args.warmup,
-        "profiled_forwards_per_mode": 1,
+        "reported_profiled_forwards_per_mode": 1,
         "other_gpu_work_allowed": args.allow_other_gpu_work,
         "input": {"kind": "synthetic_normal", "frames": 128, "joints": 17, "mask": "limb72", "seed": args.seed},
         "verified_tensor_device": str(device),
