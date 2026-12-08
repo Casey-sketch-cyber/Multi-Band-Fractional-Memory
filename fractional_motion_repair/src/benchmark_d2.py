@@ -175,10 +175,12 @@ def gpu_processes(nvidia: str, uuid: str) -> dict:
     }
 
 
-def gpu_idle_snapshot(nvidia: str, uuid: str, name: str, when: str, device: torch.device) -> dict:
+def gpu_idle_snapshot(
+    nvidia: str, uuid: str, name: str, when: str, device: torch.device, *, allow_other_gpu_work: bool = False,
+) -> dict:
     torch.cuda.synchronize(device)
     snapshot = gpu_processes(nvidia, uuid)
-    if snapshot.get("foreign_process_count", 0):
+    if snapshot.get("foreign_process_count", 0) and not allow_other_gpu_work:
         raise RuntimeError(f"The workstation has a foreign GPU compute process {when} {name}")
     if not snapshot["available"] and "microsoft" not in platform.release().lower():
         raise RuntimeError(f"GPU process attribution is unavailable {when} {name}")
@@ -195,7 +197,8 @@ def gpu_idle_snapshot(nvidia: str, uuid: str, name: str, when: str, device: torc
         utilization[device_uuid.strip()] = int(value)
     if len(utilization) != 2 or uuid not in utilization:
         raise RuntimeError("D2 requires idle snapshots for both workstation GPUs")
-    if max(utilization.values()) > MAX_IDLE_UTILIZATION:
+    relevant_utilization = utilization[uuid] if allow_other_gpu_work else max(utilization.values())
+    if relevant_utilization > MAX_IDLE_UTILIZATION:
         raise RuntimeError(f"The workstation GPU utilization was {utilization} {when} {name}")
     snapshot["workstation_gpu_utilization_percent"] = utilization
     return snapshot

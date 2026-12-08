@@ -107,6 +107,10 @@ def main() -> None:
     parser.add_argument("--out-dir", required=True, type=Path)
     parser.add_argument("--seed", type=int, default=20260829)
     parser.add_argument("--warmup", type=int, default=3)
+    parser.add_argument(
+        "--allow-other-gpu-work", action="store_true",
+        help="Use the assigned GPU to diagnose CT while another GPU is occupied.",
+    )
     args = parser.parse_args()
     if args.warmup < 1:
         parser.error("--warmup must be positive")
@@ -122,9 +126,15 @@ def main() -> None:
     profiles = {}
     for mode in CUDNN_MODES:
         with cudnn_settings(mode):
-            before = gpu_idle_snapshot(nvidia, gpu["uuid"], f"CT profile ({mode})", "before", device)
+            before = gpu_idle_snapshot(
+                nvidia, gpu["uuid"], f"CT profile ({mode})", "before", device,
+                allow_other_gpu_work=args.allow_other_gpu_work,
+            )
             summary = profile_ct(model, motion, mask, device, args.warmup)
-            after = gpu_idle_snapshot(nvidia, gpu["uuid"], f"CT profile ({mode})", "after", device)
+            after = gpu_idle_snapshot(
+                nvidia, gpu["uuid"], f"CT profile ({mode})", "after", device,
+                allow_other_gpu_work=args.allow_other_gpu_work,
+            )
             profiles[mode] = {
                 "runtime": evaluation_runtime(device),
                 "gpu_idle_snapshots": {"before": before, "after": after},
@@ -138,6 +148,7 @@ def main() -> None:
         "batch_size": BATCH_SIZE,
         "warmup_per_mode": args.warmup,
         "profiled_forwards_per_mode": 1,
+        "other_gpu_work_allowed": args.allow_other_gpu_work,
         "input": {"kind": "synthetic_normal", "frames": 128, "joints": 17, "mask": "limb72", "seed": args.seed},
         "verified_tensor_device": str(device),
         "checkpoint_freeze_sha256": digest(args.revision_freeze),
