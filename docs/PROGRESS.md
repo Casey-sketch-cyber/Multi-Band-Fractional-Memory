@@ -14,7 +14,7 @@
 
 - **待处理的 PR（执行智能体开工前先看）**：
   - **PR #23（D1 基线，Codex）**：300 轮上限重训完成 60/60 组，四种方法各 15 组。所有组均在上限前早停，四种方法的 g 中位数均为 0。已核对逐轮历史、检查点和训练配置，并提交入选检查点的点加权内层验证均值。D1b 等 Claude 在 `main` 提交 `fractional_motion_repair/protocols/approvals/T3.3_baseline_test.md` 后启动。[收敛表](../fractional_motion_repair/results/revision/baseline_convergence.csv) · [均值汇总](../fractional_motion_repair/results/revision/baseline_cap300_validation_summary.csv)
-  - **PR #37（D2 效率表，Codex）**：一致性通过；慢一千倍的原因已定位（PyTorch 2.6 确定性模式下空洞卷积走 `slow_conv_dilated2d`，与 WSL 无关）。按 DECISIONS 2026-12-08 的 cuDNN 规则，补部署一致性检查，D1 结束、两卡空闲后测正式 22 行。
+  - **PR #37（D2 效率表，Codex）**：部署一致性已通过，正式效率表的两套 cuDNN 模式各完成 11 行。ECB-TGL 缓存融合在两套模式和两个批大小上均通过延迟判据，批 32 峰值分配显存增加 50.5%。论文效率表取部署模式，评估模式计时供补充材料使用。[效率表](../fractional_motion_repair/results/revision/efficiency.csv) · [环境与采用判定](../fractional_motion_repair/results/revision/efficiency_environment.json)
   - F1（PR #22）与论文骨架 W1（PR #25）已合并。Gemini 下一步做 W2、W3。
 - **G0 已过（作者 2026-11-12 决定继续）**。新实验协议已冻结：[mathematics_revision_protocol.md](../fractional_motion_repair/protocols/mathematics_revision_protocol.md)。任何 T3.x 实验都必须按它执行；与修订计划第 6 节不一致的地方以协议为准。
 - T2.5 已生成并核对[两套五折清单](../fractional_motion_repair/results/revision/splits/)，清单已从服务器复制并核对 SHA-256。
@@ -81,15 +81,24 @@
 
 ## 工作记录
 
+### 2026-12-08 · Codex · 验证 D2 部署一致性
+
+- 第 0 折、种子 20261201 的固定 mixed 掩码覆盖 150 条内层验证序列的 938 个窗口。CT、ECB-U、ECB-TGL 在评估与部署设置间的 MPJPE 相对差分别为 0.000254%、0.000563% 和 0.000105%，三项均通过 0.01% 门槛。[部署一致性记录](../fractional_motion_repair/results/revision/deployment_parity.json)
+- 正式计时入口核验窗口、检查点、运行设置、源码和 MPJPE 相对差，并将通过的记录和 SHA-256 写入效率清单。正式计时等待 D1 审计通过及两张卡空闲。论文效率表取部署设置，补充材料保留评估设置的计时，准确率用评估设置。
+
 ### 2026-12-08 · claude · D2 诊断复核
 
 - **完成**：复核 CT profiler，确认慢路径来自确定性模式下的空洞卷积回退；定 cuDNN 设置分用途的规则（DECISIONS 2026-12-08），不需要换服务器。
 
+### 2026-12-08 · Codex · 准备 D2 复测
 
+- 保留 Claude 已验收的第 0 折、种子 20261201 的 ECB-TGL 一致性记录。固定 mixed 掩码覆盖 150 条内层验证序列的全部 938 个窗口，FP32 输出最大绝对差为 0，序列等权 MPJPE 均为 0.086101。[一致性记录](../fractional_motion_repair/results/revision/kernel_inner_parity.json)
+- 撤回初版计时表。缓存融合作为显式选项，默认推理沿用原始卷积。复测覆盖 CT 的 CUDA/CPU profiler、两套 cuDNN 模式及各 GPU 行的理论 GFLOP。
+- 按复审要求在第 1 张 A6000 提前完成 CT 诊断。批大小 32 的独立 CUDA 事件分别测得评估模式 2,402.56 ms/批、部署模式 29.62 ms/批。评估模式的 10 次空洞卷积走 CUDA 的 `slow_conv_dilated2d`，逐样本逐通道填偏置，与 79,360 次 `fill_` 记录一致。[CT 诊断](../fractional_motion_repair/results/revision/ct_profile.json) · [PyTorch 选择卷积后端](https://github.com/pytorch/pytorch/blob/v2.6.0/aten/src/ATen/native/Convolution.cpp#L422-L429)
+- WSL2 的原生事件无法关联到算子，本次用 PyTorch 的 CUDA event 回退记录 CPU 和 CUDA 算子。正式 22 行计时等待 D1 的 60 组审计完成和两张卡空闲。
 ### 2026-12-08 · claude · D1 收敛检查复核、D2 退回
 
 - **完成**：独立重算 60 个入选运行的 g（与提交值最大差 8e-16），确认触发 300 轮重训。审查 PR #37：推理优化的一致性通过，延迟测量异常，退回。
-
 
 ### 2026-12-08 · claude · 实验收尾安排与写作规则
 

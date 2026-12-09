@@ -188,6 +188,37 @@ def masked_bidirectional_context(
         return torch.where(denominator > 1e-6, estimate, signal)
 
 
+def _grouped_bidirectional_bands(
+    signal: torch.Tensor,
+    visibility: torch.Tensor,
+    weights: torch.Tensor,
+) -> torch.Tensor:
+    """Evaluate equal-width bands and both masked average terms in one convolution."""
+    batch, channels, frames = signal.shape
+    bands = weights.shape[0] // channels
+    with torch.autocast(device_type=signal.device.type, enabled=False):
+        original_signal = signal
+        signal = signal.to(dtype=weights.dtype)
+        visibility = visibility.to(dtype=weights.dtype)
+        weighted = signal * visibility
+        # Keep one input/output per group so the backend can use depthwise
+        # convolution for the packed bands. Sides and normalization terms
+        # are independent batch elements sharing the same weights.
+        inputs = torch.cat(
+            (weighted, visibility, weighted.flip(-1), visibility.flip(-1)),
+            dim=0,
+        )
+        padded = F.pad(inputs, (weights.shape[-1] - 1, 0)).repeat_interleave(bands, dim=1)
+        outputs = F.conv1d(padded, weights, groups=channels * bands)
+        outputs = outputs.reshape(4, batch, channels, bands, frames)
+        left_num, left_den, right_num, right_den = outputs.unbind(0)
+        numerator = left_num + right_num.flip(-1)
+        denominator = left_den + right_den.flip(-1)
+        estimate = numerator / denominator.clamp_min(1e-6)
+        average = torch.where(denominator > 1e-6, estimate, signal.unsqueeze(2))
+        return average - original_signal.unsqueeze(2)
+
+
 def endpoint_constrained_bridge(
     residual_increments: torch.Tensor,
     visibility: torch.Tensor,
@@ -263,6 +294,7 @@ class TemporalMemoryAdapter(nn.Module):
         self.mode = mode
         self.kernel_size = kernel_size
         self.finite_windows = finite_windows
+        self._inference_kernel_cache = None
         legacy_mode = mode in {"fractional", "integer"}
         bands = 1 if mode == "instant" else len(order_ranges)
         if legacy_mode:
@@ -329,7 +361,67 @@ class TemporalMemoryAdapter(nn.Module):
             return self.kernel_logits.softmax(dim=-1)
         raise ValueError(f"{self.mode} does not use shared long-memory coefficients")
 
+    # Opt in only for the paired inference benchmark and numerical checks.
+    use_fused_inference = False
+
     def _band_features(
+        self,
+        signal: torch.Tensor,
+        visibility: torch.Tensor,
+    ) -> torch.Tensor:
+        if (
+            self.use_fused_inference and not self.training and not torch.is_grad_enabled()
+            and self.mode not in {"instant", "integer"}
+        ):
+            return _grouped_bidirectional_bands(signal, visibility, self._inference_kernels(signal))
+        return self._reference_band_features(signal, visibility)
+
+    def _inference_kernels(self, signal: torch.Tensor) -> torch.Tensor:
+        if self.mode == "fractional":
+            sources = (self.raw_orders, self.order_lower, self.order_upper)
+        elif self.mode == "tempered":
+            sources = (self.raw_beta, self.raw_decay)
+        elif self.mode == "exponential":
+            sources = (self.exponential_decay,)
+        else:
+            sources = (self.kernel_logits,)
+
+        # Normal in-place updates, state loading and parameter replacement must
+        # invalidate the cache. Inference tensors have no version counters.
+        versioned = all(not tensor.is_inference() for tensor in sources)
+        if versioned:
+            autocast = torch.is_autocast_enabled(signal.device.type)
+            key = (
+                self.mode, self.kernel_size, signal.dtype, signal.device,
+                torch.get_autocast_dtype(signal.device.type) if autocast else None,
+                tuple(tensor._version for tensor in sources),
+            )
+            cached = self._inference_kernel_cache
+            if cached is not None:
+                cached_key, cached_sources, cached_weights = cached
+                if cached_key == key and all(a is b for a, b in zip(sources, cached_sources)):
+                    return cached_weights
+
+        if self.mode == "fractional":
+            orders = self.fractional_orders().repeat_interleave(self.coordinates_per_group, dim=0)
+            taps = torch.stack([
+                gl_integral_coefficients(orders[:, band], self.kernel_size).transpose(0, 1)
+                for band in range(orders.shape[1])
+            ], dim=1)
+        else:
+            taps = self.shared_kernel_coefficients().to(dtype=signal.dtype)
+            taps = taps.unsqueeze(0).expand(self.channels, -1, -1)
+        dtype = torch.float32 if signal.dtype in {torch.float16, torch.bfloat16} else signal.dtype
+        weights = taps.to(dtype=dtype).flip(-1).reshape(-1, 1, self.kernel_size).contiguous()
+        if versioned:
+            self._inference_kernel_cache = key, sources, weights
+        return weights
+
+    def _apply(self, fn, recurse=True):
+        self._inference_kernel_cache = None
+        return super()._apply(fn, recurse=recurse)
+
+    def _reference_band_features(
         self,
         signal: torch.Tensor,
         visibility: torch.Tensor,

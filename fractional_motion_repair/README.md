@@ -329,6 +329,65 @@ Run evaluation separately from the training queue. The approval digest and
 selection digest follow the new freeze into the main-table manifest.
 The previous automated run remains archived per DECISIONS.
 
+### D2 inference parity, latency, and memory
+
+The default inference path uses the original per-band operations. An explicit
+opt-in caches the prepared kernels and uses one depthwise grouped convolution
+for equal-width bands, both temporal directions, and both terms of the masked
+average. Training, gradient-enabled evaluation, and unequal-width finite
+windows use the original operations.
+
+Run the CT diagnostic on an assigned A6000, with `--allow-other-gpu-work`
+when D1 occupies the other GPU. Run formal timing after D1 completes and both
+workstation GPUs are idle. Expose the assigned A6000 by its GPU UUID. The
+baseline source directory points to the archived T2.8 snapshot, its reviewed
+100-epoch-cap checkpoints, and pinned dependencies.
+
+```bash
+CUBLAS_WORKSPACE_CONFIG=:4096:8 python src/smoke_kernel_optimization.py --device cuda
+python src/verify_kernel_inner_parity.py \
+  --revision-freeze runs/kernel_test/test_freeze.json --raw-cache-dir data/raw60 \
+  --ignore-list data/downloads/ignore_list.txt --device cuda --out-dir runs/d2-parity
+python src/profile_ct_efficiency.py \
+  --revision-freeze runs/kernel_test/test_freeze.json --out-dir runs/d2-ct-profile
+python src/verify_d2_deployment_parity.py \
+  --revision-freeze runs/kernel_test/test_freeze.json --raw-cache-dir data/raw60 \
+  --ignore-list data/downloads/ignore_list.txt --out-dir runs/d2-deployment-parity
+python src/benchmark_fractional_latency.py --d2 \
+  --revision-freeze runs/kernel_test/test_freeze.json --baseline-source "$baseline_source" \
+  --baseline-runs "$baseline_runs" --baseline-selection "$baseline_selection" \
+  --deployment-parity runs/d2-deployment-parity/deployment_parity.json \
+  --device cuda --out-dir runs/d2-timing
+```
+
+The parity check uses every fixed 128-frame window of the fold-0 inner
+validation sequences under the protocol's mixed mask. It compares the same
+ECB-TGL checkpoint at seed 20261201 in float32 and verifies an absolute output
+difference of at most `1e-5` and identical MPJPE to six decimal places.
+
+Deployment parity compares CT, ECB-U, and ECB-TGL under both cuDNN modes on
+the same 938 fixed mixed-mask inner-validation windows. It reports maximum
+absolute output difference and sequence-weighted MPJPE. The allowed relative
+MPJPE difference is 0.01%. Formal timing verifies the receipt and includes its
+measurements and checksum in the environment manifest.
+
+The profiler records the top 20 operators and their CPU and CUDA times for a
+warmed CT batch of 32 in each mode. It records CUDA kernel names when the
+activity trace provides them and uses CUDA-event operator timing if CUDA
+attribution is incomplete. The timing table has 22 rows covering 11 methods or
+implementations in evaluation mode (`deterministic=True`, `benchmark=False`)
+and deployment mode (`deterministic=False`, `benchmark=True`). Both modes use
+the same 128-frame synthetic limb72 inputs,
+FP32, and TF32 settings. Each batch size uses 50 warmups and 500 measurements,
+reporting median and interquartile range in milliseconds per window. The
+batch-32 CUDA peak includes live parameters, inputs, and inference tensors,
+including the cache when enabled. PCHIP runs on CPU. The theoretical
+GFLOP/window estimates describe arithmetic rather than memory or launch costs.
+The environment record identifies Windows + WSL2 and records utilization
+checks on both GPU UUIDs before and after each method, outside the timing.
+Use the deployment rows for the paper efficiency table and the evaluation
+rows for the supplement. Accuracy evaluation uses the evaluation settings.
+
 ### Additional evaluation metrics
 
 `evaluate_detailed(..., extended_metrics=True)` computes the following fields
