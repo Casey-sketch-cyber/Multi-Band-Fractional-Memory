@@ -13,7 +13,8 @@
 ## 待办
 
 - **待处理的 PR（执行智能体开工前先看）**：
-  - **PR #23（T2.8 基线，Codex）**：网格选择与 60 个入选运行已复审通过。**100 轮收敛检查已完成**。核验 [6,815 条逐轮记录](../fractional_motion_repair/results/revision/baseline_training_histories.csv)和 [60 条收敛统计](../fractional_motion_repair/results/revision/baseline_convergence.csv)。Patch Transformer 和 SAITS 的 g 中位数分别为 1.454% 和 1.377%，超过预登记的 1%，按规则四种神经基线全量转为 300 轮上限重训。**在 `fractional_motion_repair/protocols/approvals/T3.3_baseline_test.md` 出现在 `main` 之前，任何人不得冻结基线或读取测试集**；实验机队列只跑训练和内层验证。
+  - **PR #23（D1 基线，Codex）**：300 轮上限重训完成 60/60 组，四种方法各 15 组。所有组均在上限前早停，四种方法的 g 中位数均为 0。已核对逐轮历史、检查点和训练配置，并提交入选检查点的点加权内层验证均值。D1b 等 Claude 在 `main` 提交 `fractional_motion_repair/protocols/approvals/T3.3_baseline_test.md` 后启动。[收敛表](../fractional_motion_repair/results/revision/baseline_convergence.csv) · [均值汇总](../fractional_motion_repair/results/revision/baseline_cap300_validation_summary.csv)
+  - **PR #37（D2 效率表，Codex）**：一致性通过；慢一千倍的原因已定位（PyTorch 2.6 确定性模式下空洞卷积走 `slow_conv_dilated2d`，与 WSL 无关）。按 DECISIONS 2026-12-08 的 cuDNN 规则，补部署一致性检查，D1 结束、两卡空闲后测正式 22 行。
   - F1（PR #22）与论文骨架 W1（PR #25）已合并。Gemini 下一步做 W2、W3。
 - **G0 已过（作者 2026-11-12 决定继续）**。新实验协议已冻结：[mathematics_revision_protocol.md](../fractional_motion_repair/protocols/mathematics_revision_protocol.md)。任何 T3.x 实验都必须按它执行；与修订计划第 6 节不一致的地方以协议为准。
 - T2.5 已生成并核对[两套五折清单](../fractional_motion_repair/results/revision/splits/)，清单已从服务器复制并核对 SHA-256。
@@ -71,6 +72,7 @@
 - **跨关节通路占主导（D5 在真实数据上成立）。** 两个桥的各带修正能量中，跨通道项占 95.01%–99.95%。
 - 修订计划里的解析结论（P1–P3）只在合成信号上做过数值核对；T0.3 的盲区比例与 P3 的预测一致。
 - T0.3 在旧验证集 `limb72` 上测得 9、33、97 抽头均匀窗的盲区分别为 79.55%、14.09%、0%。去除学习的混合、门控与投影后，97 抽头均匀窗的桥修正均方能量为同长度 GL 中带的 35.67%。公平核对照及 MPJPE 归因由后续消融检验。
+- **实验机在 Windows + WSL2 下运行（作者 2026-12-08 确认）。** 效率表的计时只在本机内部比较，论文写明 "RTX A6000，Windows + WSL2"，不与其他机器的计时比较。
 - 数据集只用能直接下载、不需要注册的：AIST++ 标注（GitHub 发布页，约 2 GB）和 LAFAN1（GitHub 仓库经 Git LFS，144 MB）。数据和缓存不进仓库。
 - "DanceRouter"没有发表过，新稿不用这个名称，也不引用。
 
@@ -78,6 +80,16 @@
 - **全文数据图的方法标记以 F4 为准**：CT 方块、ECB-K0 叉、ECB-U 圆、ECB-U′ 上三角、ECB-GL 下三角、ECB-Exp 加号、ECB-TGL 菱形（青色突出）、ECB-Free 六边形、ECB-TGL1 右三角。
 
 ## 工作记录
+
+### 2026-12-08 · claude · D2 诊断复核
+
+- **完成**：复核 CT profiler，确认慢路径来自确定性模式下的空洞卷积回退；定 cuDNN 设置分用途的规则（DECISIONS 2026-12-08），不需要换服务器。
+
+
+### 2026-12-08 · claude · D1 收敛检查复核、D2 退回
+
+- **完成**：独立重算 60 个入选运行的 g（与提交值最大差 8e-16），确认触发 300 轮重训。审查 PR #37：推理优化的一致性通过，延迟测量异常，退回。
+
 
 ### 2026-12-08 · claude · 实验收尾安排与写作规则
 

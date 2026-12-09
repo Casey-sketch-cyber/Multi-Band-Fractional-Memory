@@ -1,0 +1,5 @@
+method,runs,epoch_cap,hit_cap_count,median_g,mean_selected_point_weighted_inner_val_mpjpe,learning_rate,patience,test_set_accessed
+bigru,15,300,0,0.0,0.0991903338129206,0.0003,10,false
+transformer,15,300,0,0.0,0.10202380117176363,0.0003,10,false
+patch_transformer,15,300,0,0.0,0.0888487541775949,0.0003,10,false
+saits,15,300,0,0.0,0.11792006039784715,0.0003,10,false
