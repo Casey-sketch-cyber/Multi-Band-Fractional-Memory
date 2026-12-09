@@ -14,7 +14,7 @@
 
 - **待处理的 PR（执行智能体开工前先看）**：
   - **PR #23（T2.8 基线，Codex）**：收敛检查已复核（Patch Transformer 1.454%、SAITS 1.377% 超过 1%），四种神经基线按 DECISIONS 2026-12-08 改为上限 300 轮重训，**现在就开始，不等 D2**。重训完成后提交历史、g 和审计清单交审。**在 `fractional_motion_repair/protocols/approvals/T3.3_baseline_test.md` 出现在 `main` 之前，任何人不得冻结基线或读取测试集**。
-  - **PR #37（D2 效率表，Codex）**：一致性通过；慢一千倍的原因已定位（PyTorch 2.6 确定性模式下空洞卷积走 `slow_conv_dilated2d`，与 WSL 无关）。按 DECISIONS 2026-12-08 的 cuDNN 规则，补部署一致性检查，D1 结束、两卡空闲后测正式 22 行。
+  - **PR #37（D2 效率表，Codex）**：部署一致性已通过，正式效率表的两套 cuDNN 模式各完成 11 行。ECB-TGL 缓存融合在两套模式和两个批大小上均通过延迟判据，批 32 峰值分配显存增加 50.5%。论文效率表取部署模式，评估模式计时供补充材料使用。[效率表](../fractional_motion_repair/results/revision/efficiency.csv) · [环境与采用判定](../fractional_motion_repair/results/revision/efficiency_environment.json)
   - F1（PR #22）与论文骨架 W1（PR #25）已合并。Gemini 下一步做 W2、W3。
 - **G0 已过（作者 2026-11-12 决定继续）**。新实验协议已冻结：[mathematics_revision_protocol.md](../fractional_motion_repair/protocols/mathematics_revision_protocol.md)。任何 T3.x 实验都必须按它执行；与修订计划第 6 节不一致的地方以协议为准。
 - T2.5 已生成并核对[两套五折清单](../fractional_motion_repair/results/revision/splits/)，清单已从服务器复制并核对 SHA-256。
