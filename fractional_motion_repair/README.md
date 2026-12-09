@@ -267,6 +267,68 @@ margin. K0 equivalence is explicitly labelled exploratory G1 evidence.
 `kernel_ablation_summary.csv` and `kernel_inference_manifest.json` record
 aggregation and decision evidence. The author makes the G1 decision.
 
+### Milestone D baseline comparison
+
+The T3.3 grid reuses the T3.2 test split, sequence order, 128-frame windows
+at stride 128, mask seeds, and evaluation runtime. It keeps B0 and B3_K5
+from the completed T3.2 results. Train the new methods on the inner
+training split and select checkpoints on the inner validation split.
+
+Use a separate environment with Python 3.12 and the same PyTorch/CUDA
+versions as T3.2, then install `../requirements-baselines.txt`. The SAITS
+adapter uses the [PyPOTS 1.5 backbone](https://github.com/WenjieDu/PyPOTS/blob/v1.5/README.md)
+at 128 steps and 51 features with its joint ORT/MIT objective. All neural
+baselines use the same motion masks and mixed inner-validation checkpoint
+selection. The registered PR #23 grid uses the same four budget and learning
+rate settings for each trainable method, with patience 10. PCHIP interpolates visible
+anchors and extends the nearest observed value at one-sided boundaries.
+
+The [registered rules](../docs/DECISIONS.md) fix the fold, masks, candidate
+order and winner criterion. The original 24-epoch SAITS pilot is recorded
+in [the per-epoch diagnostic](results/revision/saits_pilot_history.csv).
+Use new output directories for the registered experiments. Run the same
+grid command for each GPU, setting `gpu` to 0 or 1. Wait for both shards
+before collecting the grid. From the reproduction directory:
+
+```bash
+export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
+python -B src/smoke_external_baselines.py
+CUDA_VISIBLE_DEVICES="$gpu" python -B src/baseline_tuning.py grid \
+  --shard "$gpu" --shards 2 --decisions ../docs/DECISIONS.md \
+  --cache data/raw60 --ignore-list data/downloads/ignore_list.txt \
+  --out-dir runs/baseline_pr23_grid
+python -B src/baseline_tuning.py collect-grid \
+  --decisions ../docs/DECISIONS.md --out-dir runs/baseline_pr23_grid
+split=results/revision/splits/primary/fold0.json
+python -B src/select_baseline_grid.py --candidates runs/baseline_pr23_grid/baseline_grid.csv \
+  --split-manifest "$split" --out runs/baseline_pr23_grid/selection.json
+selection=runs/baseline_pr23_grid/selection.json
+selection_sha=$(sha256sum "$selection" | cut -d ' ' -f 1)
+CUDA_VISIBLE_DEVICES="$gpu" python -B src/baseline_tuning.py train-selected \
+  --shard "$gpu" --shards 2 --decisions ../docs/DECISIONS.md \
+  --cache data/raw60 --ignore-list data/downloads/ignore_list.txt \
+  --candidates runs/baseline_pr23_grid/baseline_grid.csv --split-manifest "$split" \
+  --selection "$selection" --selection-sha256 "$selection_sha" \
+  --out-dir runs/baseline_pr23_selected
+```
+
+Run selected training on both shards. Both phases read only training and
+inner-validation motion windows. Afterward, run
+`scripts/collect_baseline_review.py` with the immutable training source
+directory on `PYTHONPATH` and the original registration file passed as
+`--decisions`. The collector audits the 20 candidate and 60 selected
+training records and writes the inner-validation table and its manifests
+for PR #23 review.
+
+Formal test commands require a checked-out `main` commit from
+`origin/main` containing Claude's committed
+`fractional_motion_repair/protocols/approvals/T3.3_baseline_test.md`.
+After review, freeze in a fresh output directory using the verified
+selection, candidate table, fold-0 manifest and archived training source.
+Run evaluation separately from the training queue. The approval digest and
+selection digest follow the new freeze into the main-table manifest.
+The previous automated run remains archived per DECISIONS.
+
 ### D2 inference parity, latency, and memory
 
 The default inference path uses the original per-band operations. An explicit
