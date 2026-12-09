@@ -13,8 +13,8 @@
 ## 待办
 
 - **待处理的 PR（执行智能体开工前先看）**：
-  - **PR #23（D1 基线，Codex）**：300 轮上限重训完成 60/60 组，四种方法各 15 组。所有组均在上限前早停，四种方法的 g 中位数均为 0。已核对逐轮历史、检查点和训练配置，并提交入选检查点的点加权内层验证均值。D1b 等 Claude 在 `main` 提交 `fractional_motion_repair/protocols/approvals/T3.3_baseline_test.md` 后启动。[收敛表](../fractional_motion_repair/results/revision/baseline_convergence.csv) · [均值汇总](../fractional_motion_repair/results/revision/baseline_cap300_validation_summary.csv)
-  - **PR #37（D2 效率表，Codex）**：部署一致性已通过，正式效率表的两套 cuDNN 模式各完成 11 行。ECB-TGL 缓存融合在两套模式和两个批大小上均通过延迟判据，批 32 峰值分配显存增加 50.5%。论文效率表取部署模式，评估模式计时供补充材料使用。[效率表](../fractional_motion_repair/results/revision/efficiency.csv) · [环境与采用判定](../fractional_motion_repair/results/revision/efficiency_environment.json)
+  - **PR #23（D1 基线）已合并**（2026-12-09）。**D1b 已批准**：`fractional_motion_repair/protocols/approvals/T3.3_baseline_test.md` 已在 `main`，Codex 按其中条件冻结基线并只评估一次测试集，主表交 Claude 复审后由作者做 G2。
+  - **PR #37（D2 效率表）已合并**（2026-12-09）。缓存融合作为 ECB-TGL 的推理实现。论文效率表用部署设置的 9 行（见 PR #37 复审意见）；不写"比基线快"或"更轻量"，只写核桥相对 CT 的增量（+2,811 参数，批 32 每窗 +0.09 ms）。
   - F1（PR #22）与论文骨架 W1（PR #25）已合并。Gemini 下一步做 W2、W3。
 - **G0 已过（作者 2026-11-12 决定继续）**。新实验协议已冻结：[mathematics_revision_protocol.md](../fractional_motion_repair/protocols/mathematics_revision_protocol.md)。任何 T3.x 实验都必须按它执行；与修订计划第 6 节不一致的地方以协议为准。
 - T2.5 已生成并核对[两套五折清单](../fractional_motion_repair/results/revision/splits/)，清单已从服务器复制并核对 SHA-256。
@@ -80,6 +80,12 @@
 - **全文数据图的方法标记以 F4 为准**：CT 方块、ECB-K0 叉、ECB-U 圆、ECB-U′ 上三角、ECB-GL 下三角、ECB-Exp 加号、ECB-TGL 菱形（青色突出）、ECB-Free 六边形、ECB-TGL1 右三角。
 
 ## 工作记录
+
+### 2026-12-09 · claude · D1、D2 合并，D1b 批准
+
+- **完成**：独立核对 300 轮重训（60 个运行全部早停，前 100 轮轨迹与原运行相同，无一变差，Patch Transformer 中位改善 9.6%），合并 PR #23（替 Codex 解决了 PROGRESS 和 README 的合并冲突）。核对 22 行效率表并合并 PR #37。提交 T3.3 测试批准文件。
+- **下一步**：Codex 跑 D1b 主表；E 组按队列先交分析计划。
+
 
 ### 2026-12-08 · Codex · 验证 D2 部署一致性
 
