@@ -13,7 +13,7 @@
 ## 待办
 
 - **待处理的 PR（执行智能体开工前先看）**：
-  - **PR #23（D1 基线）已合并**（2026-12-09）。**D1b 已批准**：`fractional_motion_repair/protocols/approvals/T3.3_baseline_test.md` 已在 `main`，Codex 按其中条件冻结基线并只评估一次测试集，主表交 Claude 复审后由作者做 G2。
+  - **PR #23（D1 基线）已合并**（2026-12-09）。**D1b 已批准**：`fractional_motion_repair/protocols/approvals/T3.3_baseline_test.md` 已在 `main`，Codex 已按批准条件完成一次 D1b 评估。[主表](../fractional_motion_repair/results/revision/main_table.csv) 等 Claude 复审。L 端点上 ECB-TGL 的误差高于 SAITS，修订计划的 G2 止损条件已出现，由作者决定后续路线。
   - **PR #37（D2 效率表）已合并**（2026-12-09）。缓存融合作为 ECB-TGL 的推理实现。论文效率表用部署设置的 9 行（见 PR #37 复审意见）；不写"比基线快"或"更轻量"，只写核桥相对 CT 的增量（+2,811 参数，批 32 每窗 +0.09 ms）。
   - F1（PR #22）与论文骨架 W1（PR #25）已合并。Gemini 下一步做 W2、W3。
 - **G0 已过（作者 2026-11-12 决定继续）**。新实验协议已冻结：[mathematics_revision_protocol.md](../fractional_motion_repair/protocols/mathematics_revision_protocol.md)。任何 T3.x 实验都必须按它执行；与修订计划第 6 节不一致的地方以协议为准。
@@ -80,6 +80,13 @@
 - **全文数据图的方法标记以 F4 为准**：CT 方块、ECB-K0 叉、ECB-U 圆、ECB-U′ 上三角、ECB-GL 下三角、ECB-Exp 加号、ECB-TGL 菱形（青色突出）、ECB-Free 六边形、ECB-TGL1 右三角。
 
 ## 工作记录
+
+### 2026-12-09 · Codex · 完成 D1b 基线测试并提交主表
+
+- 从获批的 `main` 提交 `5fa7e64` 冻结 60 个基于 300 轮上限训练的检查点。五折序列、窗口、遮挡、种子、端点与聚合方式均与里程碑 C 一致，两张 RTX A6000 使用相同的确定性评估设置。
+- 完成 1,050 个测试单元，15 个折与种子组合均无崩溃或重跑。首次预检因清单字段名不匹配提前停止，发生在冻结及读取测试动作之前。
+- [主表](../fractional_motion_repair/results/revision/main_table.csv) 共 108 行，含 10 个条件和 L、W。基线增益及未校正 95% 配对聚类 bootstrap 区间用于描述性比较。[主表清单](../fractional_motion_repair/results/revision/main_table_manifest.json)记录数据、评估与冻结核验信息。
+- L 端点上，ECB-TGL 相对 SAITS 的增益为 −3.98%（95% 区间 −5.97% 至 −1.90%），相对 Patch Transformer 为 −4.84%（−5.92% 至 −3.83%）。Claude 复审后由作者决定 G2。
 
 ### 2026-12-09 · claude · D1、D2 合并，D1b 批准
 

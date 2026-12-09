@@ -1,0 +1,159 @@
+{
+  "stage": "revision_baseline_main_table",
+  "analysis_role": "descriptive_baseline_comparison",
+  "from_existing_frozen_test_results": true,
+  "baseline_freeze_sha256": "f7b002cf8b8252c711898c759eeefa3218b051fb027e415354373150a4f8e994",
+  "kernel_freeze_sha256": "bfae4b572501c6fd588993c6069ffa292db03bd40c51138afe6a06057972a010",
+  "baseline_selection_sha256": "46de236acdd71e57afc0b4fbebe8fee0bff7577c6f08164a9e633998d613ac81",
+  "baseline_test_approval_sha256": "af5f54db3e6b94fbfdd25a463ea5567d3f418c65956c6d5c5b8928fc5ff08a68",
+  "input_sha256": {
+    "kernel_test_manifest.json": "cedae980978f25c355a35cfd9f5673fea177bfd424f3024d8c5f3c0f2a6f00c7",
+    "kernel_ablation.csv": "735b4a14fe88b76905cbd3fa3f883ae94c233ab5d93f1d1c04b69d5e6c2d1404",
+    "kernel_sequence_results.csv": "453042029aabf743e38e43ac168b4a778ec1cfa63612e967541a6431a0ac20ea",
+    "baseline_test_manifest.json": "7c4aba19e703859fe1a20aff1948e972297797d2b055b356beabf379ae717eeb",
+    "baseline_test.csv": "1d6b7ea40559956e78ee1f88217214969ba028ae24321f7d652b29d7db8cc76c",
+    "baseline_sequence_results.csv": "3b0badfdb469c3ba0c7c27435dd20faf323b6f1e87ce7fe8b40e1b63112f5ba1"
+  },
+  "source_sha256": "8abacd4b9ae91e65ae1184a8a4ceefadbfc14dfd2dcaac4c8ff22c58850b8236",
+  "main_table_sha256": "f37f61470eccb68bf8a57440e30a9bd9207397ab2e95609cfca35151d78e800e",
+  "rows": 108,
+  "methods": [
+    "linear",
+    "pchip",
+    "hankel",
+    "bigru",
+    "transformer",
+    "patch_transformer",
+    "saits",
+    "B0",
+    "B3_K5"
+  ],
+  "conditions": [
+    "limb24",
+    "limb36",
+    "limb48",
+    "limb60",
+    "limb72",
+    "limb84",
+    "limb96",
+    "temporal32",
+    "temporal48",
+    "mixed"
+  ],
+  "reused_milestone_C_methods": [
+    "B0",
+    "B3_K5"
+  ],
+  "training_seeds": [
+    20261201,
+    20261202,
+    20261203
+  ],
+  "mask_seeds": {
+    "limb24": 20271101,
+    "limb36": 20271102,
+    "limb48": 20271103,
+    "limb60": 20271104,
+    "limb72": 20271105,
+    "limb84": 20271106,
+    "limb96": 20271107,
+    "temporal32": 20271108,
+    "temporal48": 20271109,
+    "mixed": 20271110
+  },
+  "test_sequences": 1363,
+  "choreography_groups": 197,
+  "pairing": "Same outer fold, sequence, windows, training seed, and mask seed across methods",
+  "endpoints": {
+    "L": [
+      "limb60",
+      "limb72",
+      "limb84",
+      "limb96"
+    ],
+    "W": [
+      "temporal32",
+      "temporal48"
+    ]
+  },
+  "estimand": "Equal sequence weighting after averaging seeds and constituent conditions within each sequence; primary sequence errors average windows",
+  "metric_coverage": "Each <metric>_sequences field counts sequences with a finite value for every constituent condition and seed; means use these complete sequences",
+  "gain_definition": "100 * (comparator MPJPE - proposed MPJPE) / comparator MPJPE",
+  "descriptive_gain_ci": {
+    "interval": "Unadjusted two-sided 95% percentile interval for paired L and W gains",
+    "bootstrap_unit": "Whole genre/choreography groups sampled with replacement",
+    "repetitions": 10000,
+    "seed": 20261114
+  },
+  "g2_evidence": {
+    "endpoint": "L",
+    "conditions": [
+      "limb60",
+      "limb72",
+      "limb84",
+      "limb96"
+    ],
+    "metric": "mpjpe_window_mean",
+    "proposed_method": "B3_K5",
+    "proposed_mpjpe_window_mean": 0.21182851913554265,
+    "plan_candidate_methods_evaluated": [
+      "saits",
+      "transformer"
+    ],
+    "plan_candidate_brits_evaluated": false,
+    "plan_strongest_method": "saits",
+    "plan_stop_condition_observed": true,
+    "extended_candidate_methods_evaluated": [
+      "saits",
+      "transformer",
+      "patch_transformer"
+    ],
+    "extended_strongest_method": "patch_transformer",
+    "proposed_underperforms_extended_strongest": true,
+    "candidate_results": {
+      "saits": {
+        "mpjpe_window_mean": 0.20371582483937026,
+        "proposed_gain_over_method_percent": -3.9823584164702215,
+        "proposed_gain_descriptive_ci95_low": -5.9652794686845105,
+        "proposed_gain_descriptive_ci95_high": -1.8985722858933396
+      },
+      "transformer": {
+        "mpjpe_window_mean": 0.21882020852941203,
+        "proposed_gain_over_method_percent": 3.195175363764271,
+        "proposed_gain_descriptive_ci95_low": 2.221522984779838,
+        "proposed_gain_descriptive_ci95_high": 4.142675582963304
+      },
+      "patch_transformer": {
+        "mpjpe_window_mean": 0.2020499888688715,
+        "proposed_gain_over_method_percent": -4.839658898975411,
+        "proposed_gain_descriptive_ci95_low": -5.9210342830730465,
+        "proposed_gain_descriptive_ci95_high": -3.826193231438607
+      }
+    },
+    "author_G2_decision_required": true
+  },
+  "reference_agreement_sha256": "c635d49420da1319b454b464c4a1e45ba1587336d63fccc23de2870922444d1c",
+  "baseline_evaluation_cells": {
+    "complete_pairs": 15,
+    "complete_cells": 1050,
+    "test_set_accessed": true,
+    "pair_manifest_sha256": {
+      "fold0/seed20261201/test_manifest.json": "173590e85677628d6d1d0ef0f35227761618f90b96dbee2a9800b1b17d0b824c",
+      "fold0/seed20261202/test_manifest.json": "f3fee0f1e58580d9df0c072ad42193a4d765157e1ddd1a6f0144b7f64741c69d",
+      "fold0/seed20261203/test_manifest.json": "43ff2ca79b2b81f0ad338a6175caddfad2fa00fca493774cbe4d8fce79f732b1",
+      "fold1/seed20261201/test_manifest.json": "7ae94a612384fb2ee2c371ee956cf89e1d5a3dd75ef1e9699ac82065b87396eb",
+      "fold1/seed20261202/test_manifest.json": "f90f672e4edd71a1f455805baa47c1f028d5466a2b82489834e429c1a555f319",
+      "fold1/seed20261203/test_manifest.json": "bec3a91dfe2aa95046f6080ae8e96f824dc79cd48f3605ca84fa8d896a163d6a",
+      "fold2/seed20261201/test_manifest.json": "cdd13761411ee81b80e715dd2efd845bfd894d2a0e3bd147a10111998d02f742",
+      "fold2/seed20261202/test_manifest.json": "1308c6fca04aca4ced6addab5c152850fad3000b810a44c8912fca4c78bb4288",
+      "fold2/seed20261203/test_manifest.json": "8a9128471dcd63b04f6743cc83eaef67b06bd69c1d279c88cca44994712cb7f1",
+      "fold3/seed20261201/test_manifest.json": "8360fe0ad0b54224dda46fca85c333ec49e989e717beb4dc84c69bc35790ce34",
+      "fold3/seed20261202/test_manifest.json": "2c6e02c3b125050bc18525ae3ebc8032a248c02f666ec12595426d7defab5bf7",
+      "fold3/seed20261203/test_manifest.json": "13e4595b9da4d168f0a67ce42de0c3aad8e3c329d3ea8a577726d891e7e7aaf5",
+      "fold4/seed20261201/test_manifest.json": "ccd4d0cc5e6a1bbf731658f3345e313467dc43b63a49f6e660ac9c00dfbcbb58",
+      "fold4/seed20261202/test_manifest.json": "5ef473aa2677ec4e156ac8546bdcd5dc37ec636e515ddca960965520c5b67233",
+      "fold4/seed20261203/test_manifest.json": "dab5899de0dd85a8bf7a34977a59706757ad6e7ce4342ddcb7fbb1b3be640875"
+    },
+    "crashes_or_retries": []
+  }
+}

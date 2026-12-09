@@ -1,0 +1,105 @@
+{
+  "stage": "d1b_milestone_c_reference_agreement",
+  "passed": true,
+  "test_motion_accessed": false,
+  "approval": {
+    "path": "fractional_motion_repair/protocols/approvals/T3.3_baseline_test.md",
+    "sha256": "af5f54db3e6b94fbfdd25a463ea5567d3f418c65956c6d5c5b8928fc5ff08a68",
+    "main_commit": "5fa7e6402678202092b286f2e59d8414bb34838b"
+  },
+  "approved_evidence_sha256": {
+    "baseline_grid.csv": "7fdb0d0a2a99fe2666a1a410671b2c34ac027e5d51edb2d8d1ea878f3349be52",
+    "baseline_selection.json": "46de236acdd71e57afc0b4fbebe8fee0bff7577c6f08164a9e633998d613ac81",
+    "baseline_training_histories.csv": "8c22c1403c11c2ee0fd592de9f2b202b3097f39aebca7b3a47fa871d50f5372d",
+    "baseline_convergence.csv": "c9ea0ade2587e403439ce15852ce6f030661bc57335aeae6d3bdda5c59261225",
+    "baseline_convergence_manifest.json": "ab87991a44964ca45a2d089258c87dadead110ddf4ae4dbf51e5b40aeed5e0a7",
+    "baseline_cap300_validation_summary.csv": "a37b1bd7e9b7a772192466acff6a85db79570458273639164cd6abd6ebb411e1"
+  },
+  "kernel_freeze_sha256": "bfae4b572501c6fd588993c6069ffa292db03bd40c51138afe6a06057972a010",
+  "kernel_test_manifest_sha256": "cedae980978f25c355a35cfd9f5673fea177bfd424f3024d8c5f3c0f2a6f00c7",
+  "kernel_aggregate_sha256": "735b4a14fe88b76905cbd3fa3f883ae94c233ab5d93f1d1c04b69d5e6c2d1404",
+  "kernel_sequence_summary_sha256": "453042029aabf743e38e43ac168b4a778ec1cfa63612e967541a6431a0ac20ea",
+  "kernel_inference_manifest_sha256": "e04bdf3eb730f8a900648f9e18c41aa9478d3d5fa33c63687072410de482ff71",
+  "folds": {
+    "0": {
+      "sequences": 273,
+      "windows": 1890,
+      "test_indices_sha256": "858f290b9ae793a89384467ad7e3cb12c2824032e0af9bdd7178006ce1454f0d",
+      "test_sequence_order_sha256": "bf73640ea4bc5366ead6102dfdff9406baa2dfaf31ea89181b5394ff965a417c",
+      "fixed_ordered_window_records_sha256": "4b520134662bc2fe312388a718035253d53ed8566bb86b6f4bb41f9b73e1b8bb",
+      "split_sha256": "4399f693e171e362255bf16853d2f1375addcedbadb79323ed442ace33562ba5"
+    },
+    "1": {
+      "sequences": 310,
+      "windows": 1950,
+      "test_indices_sha256": "751b6653ded03d120b4852236b7ab16c3a3694bf0421ba620b9384db4a80deb7",
+      "test_sequence_order_sha256": "1fd170ae25f0620917cb0465f656de34d18d90a4bb8cc1cfde6f97f58c16153a",
+      "fixed_ordered_window_records_sha256": "ec40e4f6b42dcc03058d8de81acb6ceefc8e6c0b4588c37aff0212d9b53cc70e",
+      "split_sha256": "f77b37c171960d89c0666df08f8636e2eaee7b898f34aeec818db4d4d330dbfc"
+    },
+    "2": {
+      "sequences": 213,
+      "windows": 1490,
+      "test_indices_sha256": "ccd834334e0d3415f8436c13c6bcf237576b7019ac33259f0ad21df7f62211fa",
+      "test_sequence_order_sha256": "440ccb29fad0e0c11c042ac9c63d48b2a2bf9aa1aec63e196bdf6d9ebf322a98",
+      "fixed_ordered_window_records_sha256": "ddb493609ab3024b044ea5e31c3be3c565e1b396dba6b91b42be231a8f6ba16e",
+      "split_sha256": "b56a6232fa2572aea5d9484e63f8cd53ca4ad0a5170bc958a82d1b60ea069ac5"
+    },
+    "3": {
+      "sequences": 295,
+      "windows": 1911,
+      "test_indices_sha256": "2e4e5fc654b2e2dfa233c7abf116fa6685110411bc4589dc5703137ebfc9846f",
+      "test_sequence_order_sha256": "17f81c1a75479fb8780b81dec3f5a360e1c557ed8cec19f9486c2f894c24a639",
+      "fixed_ordered_window_records_sha256": "d76d6a1b1a695703846a0def8544b7407eaf9654bd1449fc0b6d05712b3c9fed",
+      "split_sha256": "fd75157b35ed5705840f1e182020bbe8642746ea83ec24cdf10ae170eb9a6fed"
+    },
+    "4": {
+      "sequences": 272,
+      "windows": 1733,
+      "test_indices_sha256": "e5070898cc2e0e6d4f4c6c500f5850e72944eb1242449f547237773e6b5a0b7d",
+      "test_sequence_order_sha256": "7ece36021bdbd8a790ae4c38eb44391a7d50ec04469a9744c5bddd3c58ae74aa",
+      "fixed_ordered_window_records_sha256": "fd6847c09bf532148df9e054ae4c3843cf29ee85a057fa717522406afb83fd8b",
+      "split_sha256": "652db2bdb22aeca76bdcb7245ef76b701b9edcb9dd683077b0e7a586ea494d48"
+    }
+  },
+  "frames": 128,
+  "stride": 128,
+  "batch_size": 32,
+  "num_workers": 0,
+  "fixed_tail_aligned_window": true,
+  "training_seeds": [
+    20261201,
+    20261202,
+    20261203
+  ],
+  "mask_seeds": {
+    "limb24": 20271101,
+    "limb36": 20271102,
+    "limb48": 20271103,
+    "limb60": 20271104,
+    "limb72": 20271105,
+    "limb84": 20271106,
+    "limb96": 20271107,
+    "temporal32": 20271108,
+    "temporal48": 20271109,
+    "mixed": 20271110
+  },
+  "endpoints": {
+    "L": [
+      "limb60",
+      "limb72",
+      "limb84",
+      "limb96"
+    ],
+    "W": [
+      "temporal32",
+      "temporal48"
+    ]
+  },
+  "primary_metric": "mpjpe_window_mean",
+  "aggregation": "Average windows within sequence, average seeds and endpoint conditions within sequence, then equally weight sequences.",
+  "bootstrap_repetitions": 10000,
+  "bootstrap_seed": 20261114,
+  "bootstrap_unit": "genre/choreography cluster",
+  "audit_source_sha256": "a7ec6a646632a15288c4aa84d1aed72c12abb514eda595d60a08172c08a69e1c"
+}
