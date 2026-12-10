@@ -1,0 +1,1132 @@
+{
+  "stage": "G1_endpoint_velocity_jump",
+  "analysis_role": "post_hoc",
+  "plan": "docs/revision/analysis_plans/G1.md",
+  "plan_merge_commit": "466b3d95b96cff8c4e9c5ed4f5471f045556746d",
+  "approval": "https://github.com/Casey-sketch-cyber/Multi-Band-Fractional-Memory/pull/49#issuecomment-7580194587",
+  "execution_base_main_commit": "95210bbdd362af85a5183916915307fb04949af3",
+  "analysis_source_sha256": "f8cc119bb0a1fcd886fb4945f1d4b26554230e1537b3d22bd6959cfd686d7c62",
+  "pinned_provenance_sha256": {
+    "docs/revision/analysis_plans/G1.md": "77dbc9819324cdb6c4452538f0e1de8d009e0994c2a17732c54403147b6f1baf",
+    "fractional_motion_repair/results/revision/main_table_manifest.json": "d48e8ff50765a8bcc272eab32b55e2a1d332f3bbf26c441ce79ead44779d30bc",
+    "fractional_motion_repair/results/revision/main_table_freeze_evidence.json": "319baa4ec4c6db078d40b4de1c0bb46abc6e285bd126ba03f84132969ebc7ac3",
+    "fractional_motion_repair/results/revision/main_table_reference_audit.json": "c635d49420da1319b454b464c4a1e45ba1587336d63fccc23de2870922444d1c",
+    "fractional_motion_repair/results/revision/kernel_test_manifest.json": "cedae980978f25c355a35cfd9f5673fea177bfd424f3024d8c5f3c0f2a6f00c7",
+    "fractional_motion_repair/results/revision/baseline_test_manifest.json": "7c4aba19e703859fe1a20aff1948e972297797d2b055b356beabf379ae717eeb",
+    "fractional_motion_repair/src/kernel_inference.py": "f42c1bfd9f8c549fb129214a6fcfb33d94c7a0a34cb6e2856f35785c631e8d9e",
+    "fractional_motion_repair/src/pilot.py": "22378642a45fea3cac67829cb5aba62d023bd6108e7b5195f2315053431e8e26"
+  },
+  "inputs": {
+    "kernel": {
+      "test_manifest_sha256": "cedae980978f25c355a35cfd9f5673fea177bfd424f3024d8c5f3c0f2a6f00c7",
+      "freeze_sha256": "bfae4b572501c6fd588993c6069ffa292db03bd40c51138afe6a06057972a010",
+      "sequence_results_sha256": "453042029aabf743e38e43ac168b4a778ec1cfa63612e967541a6431a0ac20ea",
+      "stored_test_set_accessed": true,
+      "evaluation_source_sha256": {
+        "aggregate_fractional_gap_sweep.py": "927f5ce889b1b7f23eb53c134a586fd8fbc7ff7e4a4b8fb7c71b61a4a770dcf3",
+        "aggregate_fractional_test.py": "675f17c6582d7cf7eba23085f5d4965c08ce3c2ba8ecdc043af24553e6b76464",
+        "aggregate_fractional_validation.py": "270dd7f3c45bac5c15050997cce9a0518dacc56526aa5ff07b3782e623bb26da",
+        "aggregate_raw.py": "a59a4809ca739b5e527ec8f05b14ec19230054073057c9fb5632715df1ecc5a6",
+        "analyze_fractional_memory.py": "7987efc3e9053472a9ff50f1080862d5f8f52fecf6ec90d2618e34764f5796bf",
+        "benchmark_fractional_latency.py": "47dad16963256a9c9f1f9ef015d725969094e1f58105dc2a669e8ea82486f152",
+        "bridge_ablation.py": "408f67702dc3c2240c5a7c0b17356e186713a61fe17ea8edd466abb3cae9aa1d",
+        "bridge_stability.py": "aa70237861a7678630e9dd9f8b5468d8952581a7453827b863676e2a0cd69125",
+        "build_raw_cache.py": "4b440c037d9184796e4b819e71d10beec4b1c41dd520048a5445cfca439468e1",
+        "fractional_gap_sweep.py": "f3dcaba8b8247c3b8109a61d5b8ac444c621eb70caeaae4f4effc579628b1a02",
+        "fractional_models.py": "f9b168825dc85124b3881df14ee50d877c08f04f65a3aaf5ffd9875bba1dbca6",
+        "fractional_order_ablation.py": "d8a6d7f2788a34569588eb8cc2dd7dbc3ac3f8d5bf236de030539868f8de53d5",
+        "fractional_screen.py": "55c6773df577f0ab536d488a372e28ea65369e04051210f5ec485c66f43ab2be",
+        "fractional_test.py": "ff27c13e80c7f8efb151d7c7e6c065b9ba34d32c00069ee9b3e00f8d7cedcbb3",
+        "inspect_memory_checkpoint.py": "590b219814accb37613fb83170784331e3a4aacdcaf306de731e452c89255fed",
+        "kernel_diagnostics.py": "815099691e6285817e0438e3564da08adf48e6479ea4973852da6fd3535fb2c0",
+        "kernel_inference.py": "f42c1bfd9f8c549fb129214a6fcfb33d94c7a0a34cb6e2856f35785c631e8d9e",
+        "kernel_shapes.py": "d0231cf54d9f64fdae6b7935e7b428a366e91e6c424b07e36929236d20712369",
+        "kernel_test.py": "74963a674cfbd7a1f0d459f0d91b9cdb472299f52458101969b5905ab29dbd84",
+        "make_fractional_paper_figures.py": "89a8f7ab452e005f6fbe895ff3b32b005c5d713ed25c1f98344b3d74855917a7",
+        "pilot.py": "22378642a45fea3cac67829cb5aba62d023bd6108e7b5195f2315053431e8e26",
+        "raw_suite.py": "13f9cc1d43a8d47c25bab825f37b8c4037a194d4479c7dfeeb38db30eec84161",
+        "revision_metrics.py": "1b7a9ea6356c4031bc877c1be5b231746cc39b05b28259a02c82937a8d9ab393",
+        "revision_splits.py": "9a32920bb4e6430670a1ef02281ff51b34849b0e94f4e0512b24ced36ebaace6",
+        "run_suite.py": "be9a90fab7acb8b7bf79f2e833c93aeef403156ba915956f683956c387c72215",
+        "smoke_fractional.py": "94e52e8503eaaa5c767fd35cc1ff9d4cbe4a5554b355817eb6d9d4bfee180ada",
+        "smoke_kernel_inference.py": "55cf6001cd35c815f9529f87d547193375d46f7c9784df8412ea30dde2751d04",
+        "stage0_validation.py": "039c9685e26732ac101ca4563c2255ba2ece78b78f48a346638d250eea05075c",
+        "verify_raw_cache.py": "c1f4e878bcf8a18907974c301c98ce03be98e49647ddc62bd43abf778a6aa132"
+      },
+      "evaluation_runtime_by_run": [
+        {
+          "fold": 0,
+          "seed": 20261201,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 0,
+          "seed": 20261202,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 0,
+          "seed": 20261203,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 1,
+          "seed": 20261201,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 1,
+          "seed": 20261202,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 1,
+          "seed": 20261203,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 2,
+          "seed": 20261201,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 2,
+          "seed": 20261202,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 2,
+          "seed": 20261203,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 3,
+          "seed": 20261201,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 3,
+          "seed": 20261202,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 3,
+          "seed": 20261203,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 4,
+          "seed": 20261201,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 4,
+          "seed": 20261202,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 4,
+          "seed": 20261203,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        }
+      ],
+      "checkpoint_sha256_by_run": [
+        {
+          "fold": 0,
+          "seed": 20261201,
+          "method_sha256": {
+            "B0": "6c98b38130141b82eff3a9ca84b2143f45dc2df14cf708bf086636ef3ef9714e",
+            "B3_K0": "a7217727460ba4c350fc84bd2250d03edaeb9c599b1da3e5358e90d854fdaf9f",
+            "B3_K1": "83d56ddd48cb6ab37b72e86daf9f2c1e5a877323471af417696f38e1fe871536",
+            "B3_K2": "10d9d44fbdca8c080a01e584805ea65103e3c32158474f99ad4d1c2de2c352ce",
+            "B3_K3": "2928e032b9a9b3d090b1aaffb3e5dd61b616fe7ba5bc694ab4207746e805eb53",
+            "B3_K4": "59600c4ecc9623252c34a9c0c3c42bea7bbe06a2411159e7625d04f0740f7e53",
+            "B3_K5": "108f7e1a73ef362f6ce45ab7af2264f8b7d305722c5ff699fa205be02f7ff4fb",
+            "B3_K6": "63d1bf47a5319e1c9357fab4ce077c4c526e0b276ba7d4d9a11a75e83fc55488",
+            "B3_K7": "3d05ea81143c69c3bfbbf23ce0912dc0616365e965ffb302d0fca07db519b8a5"
+          },
+          "short_checkpoint_sha256": "10561e9d5de6e96c1f241e29f57c1f553dd3fd9a9f0841f22a440584a34ddcf0"
+        },
+        {
+          "fold": 0,
+          "seed": 20261202,
+          "method_sha256": {
+            "B0": "acd65b73c880e2b4112ae65831b47c31ce9abc99bcef284fb2668604a6024199",
+            "B3_K0": "7e4d8651aed53ab67d6f4c5fd5b6d8a994dff06720070226a1d84405cd73dae0",
+            "B3_K1": "a8b5026e757263b349087a6abfc65e5ae66a38805e56d9945d1d29f0267fe664",
+            "B3_K2": "1d1c528c396e874d1d6e26ab84eb2730c520bfd7c48578be1243da953b6acd34",
+            "B3_K3": "dd6d8df246509ae4c546c773ed2be502ebab1068243d547a365e90e872733d44",
+            "B3_K4": "7d8ed57f903b1c7b192b4f182115c735bb40b59de4a9195b3dd99219468aa5cd",
+            "B3_K5": "b012f57fd8a875dd42bec2ac99f4f76e9fe877c5f3a3688fdf32e30009f91079",
+            "B3_K6": "4f8833d5095ef13003c9ae90d5a67df8544f9ae0c245ce2eac9be07b1f6c3ab1",
+            "B3_K7": "5cfbbfb6fa24733bb32411d47ef236e5c0863d34abc4ca28c1f763ee116aa1eb"
+          },
+          "short_checkpoint_sha256": "c454589d41fcd553162f30aad41ab8e7cb17655831420efd9c39ee8b084a1ac9"
+        },
+        {
+          "fold": 0,
+          "seed": 20261203,
+          "method_sha256": {
+            "B0": "9f29cd67878573d00a43648829c39e27a320da595778148889a7fbe8386a88dc",
+            "B3_K0": "debd530ef9d0131c7621ced66da8aafadd31cc85ca6b7992bbd0541ce22fab33",
+            "B3_K1": "d96a445442d0ea55c56f6bef9a6f4bf8221d3406499ee0551eff872ffedbf9b9",
+            "B3_K2": "5c8033ce540f9baf82a70f7425a850a6915cfe0b0f9393693780e3049a053a88",
+            "B3_K3": "fae291dd8ff3a0ff8414219ab5cc085aef73ee35b3a95fd6369441db43af8b05",
+            "B3_K4": "b0ac49c83d38c5f2f35f1b4c59705224b627139f8bdf5c5d548ebdecf6bc3d76",
+            "B3_K5": "f7e604ab7d195e8cd5b8ac1ab3364cdd5067d69847b24c683549486dbfa4ac49",
+            "B3_K6": "ccf7f8eee948ba525d717d00c650f321f96d4a916f9aa17841e67067470fa1e1",
+            "B3_K7": "a96f83ffbaca1f6d7ce9d93bd30783fea1a5658c37859d932786ab64429f6286"
+          },
+          "short_checkpoint_sha256": "c82b749d0898c4692e4ae07209428f211935db045375bb6dc5d9c3ae9a166646"
+        },
+        {
+          "fold": 1,
+          "seed": 20261201,
+          "method_sha256": {
+            "B0": "819a9f36d42f09ccae7f354106d2b58f5da361302e325367baf2595761a1d24f",
+            "B3_K0": "4f173d9c9476953d3406f0c3d3df537aa8e81aa6b8b9d51d6dec79c095b50afc",
+            "B3_K1": "bc67c5c19e9e0e5edd25cb008febc226531c74286d76e0dc0cca4fe5e0e92157",
+            "B3_K2": "9dd6e5857d70dfebc483d9c4bed9e6dc6a17201f67e61226ee4367804303bfa0",
+            "B3_K3": "fb9ecb1853023ac38c2bbcbf7306baf9a6331a25234cc1b10ee72d498ccb91e5",
+            "B3_K4": "d8dd362544daefa1f6c50ffafd26d674d7bc19a234f81e3e52d31fcb5c249286",
+            "B3_K5": "f0f01b1277dfc1778b530368b1fdae87159fc195da8ac230a13f6ba4a98f67d5",
+            "B3_K6": "df6ee5c84a9603372f50960873af474b51e30f10cdad73fac0bffb7322ae3eaf",
+            "B3_K7": "704df4893f7647f2344d4ba12f4930cc5b050808bab3d86fdcf0c6b8e60481bc"
+          },
+          "short_checkpoint_sha256": "b6c8670f88d620e3f175268a60ad3b6870b05b5551e7f5f10b448949a1f8142f"
+        },
+        {
+          "fold": 1,
+          "seed": 20261202,
+          "method_sha256": {
+            "B0": "0fdc8aebdb8747abfd444df7ec71b85708601a312b58a3fa1e2bb322e2da796f",
+            "B3_K0": "e441727c472322fa27f62300c7c4ea39c143ba72d836c91ae93a795b3ffa2063",
+            "B3_K1": "30b381ed6220f82789f26ee792aef10a22d34992f9e25c216dc22077ce379900",
+            "B3_K2": "57fac1c5db5fd430ee8e09d743f189bb2b9e10d6b2d94a9eeda8a82fe8edf469",
+            "B3_K3": "865d8ca479b775d4db75af17b89b1039361678acf2d7c3335d83d32a92836af0",
+            "B3_K4": "b77d63c74dc9ae373560c386fb2eec7cb99319ce7e2fd7f7130b695e3cf8624b",
+            "B3_K5": "0e9bc3349547e135e66fbe99dfc367dcace80a3c8dfa9f02cc584072ea6e7401",
+            "B3_K6": "e922484e776442a964ae7bb55c85e5236968553b91f83c91d2a436c87916a310",
+            "B3_K7": "8d4749b76d3d9b913c0be29b850106ca07a95b06e418bdd1c66c6225a925dfe0"
+          },
+          "short_checkpoint_sha256": "a3fac1b70be2fedf8e38b8e80acd4660eb5073872e8704290f75ceb6f1a5965d"
+        },
+        {
+          "fold": 1,
+          "seed": 20261203,
+          "method_sha256": {
+            "B0": "75e7cebe14de1cadaa3e4a1b30fb8f8ffd9c93b379cde3f1ac78ef792798d12f",
+            "B3_K0": "cfefc4386aef4ad399460217578abbc4ac9b01bb5ce90e6bc84877cbc6093302",
+            "B3_K1": "20eb7b05c9b09a7e2896805f00e9df115b52bfab91deac63e90763672161d787",
+            "B3_K2": "a2512b31278884d6b3ef7b0cf86dc7b645ea0e40f36843bdd52137052a84efd1",
+            "B3_K3": "1121c3214fa6ea7fc34288e5a65ccc9868b4622a92c2079916fce32f47036e1b",
+            "B3_K4": "2f8242a00fb162f4d5a15cb778f373d7466af957a6e34830eb6232734e9a1434",
+            "B3_K5": "3fbb52af478ee7b8419bea6ec0ffcf97a0324833f081b872f27af6cec2bf643d",
+            "B3_K6": "2c65baf9b64f817870a1f1b45dd4d690ba9c2c40289151cbc53612282cb1693a",
+            "B3_K7": "73a40df7e053c080a22e775226d0f1cbe1c53f4516f03de45d9732260bf6bfeb"
+          },
+          "short_checkpoint_sha256": "bb55e099f0eb1c7c90c09d3b944d6b2088615a4d1d88192241097e9c7724f890"
+        },
+        {
+          "fold": 2,
+          "seed": 20261201,
+          "method_sha256": {
+            "B0": "d600af46ea4b5503a2d3ba29befc4a396c0963028b4eb60318a7494946e5432a",
+            "B3_K0": "f56189cfcf1c643f9c64f820946cd8aeb90317d73688d6285f4083f1d8827f1b",
+            "B3_K1": "22ebab0c186cfbe9688427c238a90d99f16e64f48f663b86ff785527b19cf4b8",
+            "B3_K2": "2961f924679e1717674e367f2f1536223f201e054b6233418678ced35b47498b",
+            "B3_K3": "855349083d449fc229fc8031af96f6ab88f5e774f9ba58567e1ec7b482778b2e",
+            "B3_K4": "6bbf1af5029eede6796e0ac0e425fdad98f6b3d0be7593182ef5499c0f7c2ce6",
+            "B3_K5": "6efa3c564ce981087a1f8e8ff7187ae21ac3365b28723a376972d45e8af801d1",
+            "B3_K6": "a75dc29c94bf8715c1f686c03ef091fc9711e0f774b7db581d450925bf00dc84",
+            "B3_K7": "18cf7e99f61ab65351b6c72d03f9d030c50978342c2bf91db77cc4bad02eb02f"
+          },
+          "short_checkpoint_sha256": "f1a90f113a03a8fe4b1cc60d0d67010be144ecac92b9029b6b0c297771275f99"
+        },
+        {
+          "fold": 2,
+          "seed": 20261202,
+          "method_sha256": {
+            "B0": "b981b8c6b6b7fb7577b020e23a11a60e346eb642fcfbc542ab18fa69f2ec94a1",
+            "B3_K0": "a5701188a9acb91a3e63dffd99843044b13a7dedcabc75f36b5b24ca2e45754c",
+            "B3_K1": "f554cb6b384ddced67f55620026f9526f4d70553e498051d13435fc9d437224f",
+            "B3_K2": "f36e2b58c0318e5e2dea9f0c41bbaf253f050e4845e9549a35bc9655ef8b1070",
+            "B3_K3": "c6fed8014fd6c2722e1bdf565b2110b2378c925c22be5e93e467ca1571f9e895",
+            "B3_K4": "67b9f751aa47fe7747cb17fea4070db251e5ce1aaa25cc17a33924116b9c1566",
+            "B3_K5": "f40e13af982914303650b49c7a5cb6db39ffe9f384b1156d63fa15f91ade8fc8",
+            "B3_K6": "ea7fa26548e63a661838edfb47bfb0a3ed043bc5630e20813f76b204243fc823",
+            "B3_K7": "2204145be03f9fd4cad6c6eaa60ac65067b048e7c7bcc9f370441a1bea1a5ab4"
+          },
+          "short_checkpoint_sha256": "a87fb7cbfa6d0dd6dd2c65a68e1a6eda008b5f70e395ce3515e7239b3bc40261"
+        },
+        {
+          "fold": 2,
+          "seed": 20261203,
+          "method_sha256": {
+            "B0": "68eeaaaa3de9795894ab249e089f289c1e48d5cc81f8b8d01cb0a3e9842b19d0",
+            "B3_K0": "d26ddd22b2bcd2b7f529389aebcdd64fb7b55ce9063f61fcd4f94f492faee578",
+            "B3_K1": "733b6ac2adc14d42a624ccf8e54d7ddf1127320e8db7fd041a185153b762c2a5",
+            "B3_K2": "105dbaa069218e498129f989ef8e1a8a3b651c59d4f67eead181ae706a754a76",
+            "B3_K3": "f5d8f1dddc2a4b086bffb2689bb9f0eee99ff5d9f6c64effe442d6e9ee35bc90",
+            "B3_K4": "d09a641b93b6b704dbdd6339e7eba8b9c0ac5005fbc8bfef11b6ead8ccdc83ff",
+            "B3_K5": "d55ec2c23d7ded1639f68653c12ac46889f937e5296bd8f38ab6074c95d5d0ab",
+            "B3_K6": "ed2f2ec671a507ea564c67cbfea4786c6c3e802c6698dc0d06b99058b8e7be53",
+            "B3_K7": "6ed71d5e6734c8c40ca41e55ff0806d1bc20bbd45b722a8c73a6068308344226"
+          },
+          "short_checkpoint_sha256": "de8c4463f084f39e5d231d4c015a4eb4a66d963a140eed6804d11c195bcda759"
+        },
+        {
+          "fold": 3,
+          "seed": 20261201,
+          "method_sha256": {
+            "B0": "2ff9ceef6e1af7d3ed2f0085c7d444fa1d30cf7f82d9f85fe2ba16c55e60bb2c",
+            "B3_K0": "4305c93746d06ff5f4b6c6f4742f70bef10e23214c111ad9eb629ce31547b887",
+            "B3_K1": "78e35a328f9cb4df089ea97bd8a7527e98ab7222b788612271e2f748b888a081",
+            "B3_K2": "b87045714f973f8d53fd8ccf803343f12b0af6c93c54e10d1b08adec7246d252",
+            "B3_K3": "aa97e47cc41d65cdd8fe771fac16340a95eec6fd511a6439fc45b60109d7bfd8",
+            "B3_K4": "bd0875819eec484a94196f1140ae04bcbc24d8adc3a5c359ca25f9ce28571d97",
+            "B3_K5": "460b0e4a9b9d263bb02339ff2d6e938d20f3d6fa234fadf95a57ccdb85839a5a",
+            "B3_K6": "5e7b45f2929988f79b84225469995363a1feb1455089891202f12a03451ea2c9",
+            "B3_K7": "916bf932edb35edb731a61af43de810c4d268df28d2b8ac3f7587442a0dad58c"
+          },
+          "short_checkpoint_sha256": "f1212fbf5e4842b8e172c010df5800368bdc179aa87f089954361ad7d5b5ff03"
+        },
+        {
+          "fold": 3,
+          "seed": 20261202,
+          "method_sha256": {
+            "B0": "12e5af05154c10861c051fbc01c518579c43db260dac952541a40cd95de55ae3",
+            "B3_K0": "48ef241796f7ff0824207d9c6989c2ed74bd6edd5523880a6afd1470163c2eb1",
+            "B3_K1": "7d6a091237d2070ea103473c21851ed5063c8939be5537c70659c226f2f62b28",
+            "B3_K2": "cdfae713841e4d0edab630f1fc4ec17bfb9437b2fe22794b4635436befca8dfc",
+            "B3_K3": "2724c9a869723e38dd120ba79f58cd0c6eaf2becb85777ee6487c489dc2f55b7",
+            "B3_K4": "64c691e204e83b6706707559980562224ff17877c62a1ac5b8a3b5ec1a862f91",
+            "B3_K5": "c2892558162a019bc69c22f7c7455390c500b430a7420cf8945873822c41a203",
+            "B3_K6": "ba6f3cf8a9829db498d0c6aa3166548370c344dcd5cf8a2628c92c7300bdc719",
+            "B3_K7": "fe6af7075b2f3873d377bfd831bde41d39b5f65949ad7ddc934a5f52a02a103a"
+          },
+          "short_checkpoint_sha256": "fe89349551ce4a70fba4ab2829c86a246abac444b01ea0f34eb26a5649cc0c22"
+        },
+        {
+          "fold": 3,
+          "seed": 20261203,
+          "method_sha256": {
+            "B0": "918fcd895ea867fb8a98d871a77d3a409b354ee2a6fdaafda7663eb98f5c63e0",
+            "B3_K0": "61438b4c8db7b0dc97daba92d8c84e55145f0350d5b3d74bb4080834ae03009a",
+            "B3_K1": "f6e978e8ac9440aa193ecc2d483ea43119a01d4d3138e7e5221f7bfc3abaa016",
+            "B3_K2": "ca3fd88b2def213d8c565327e235de516e08ea66697c431ccd3ed31811670f82",
+            "B3_K3": "92b482ab29ec4c1080e0338834e9f3bfa34ebc54d14c6c8b40e9d872cfcdec12",
+            "B3_K4": "ac6c64422d4bfa7f05cd9dc786f59a4ae41828a4a12b3e1c97ef0cc37a4d809a",
+            "B3_K5": "713cabe8637695ba03dcf0dbb152070573698b0539cf8c36017ed5d31089d51d",
+            "B3_K6": "815211b4c430f8dd607698c8da2837d720171019f998edb99e94468efd725bf4",
+            "B3_K7": "5535d8238b1d2a438588259714fb3c3225b33e8926c14380fa098a92dd523da3"
+          },
+          "short_checkpoint_sha256": "a2f10a48b8d63dafcad542320e04e51f0fd474cc568551e86f8f622fe545278b"
+        },
+        {
+          "fold": 4,
+          "seed": 20261201,
+          "method_sha256": {
+            "B0": "b7d1132911d75dde89ce30ef97e4566925e5a63b1c7bdd2eeaed1c3e5f5655d8",
+            "B3_K0": "fa04b6cbd59620e232eb9cb89daa8468aa3e014043a6f68f5fa245c4b1041f67",
+            "B3_K1": "a679cd5fa36abaefce15d0cb4e02ef9016d648674ba15616eefb35aed5d71f18",
+            "B3_K2": "04c0ef65aa3fbe6b8e9624b973593282bf66d0964a15a37d9b618167c4f821ed",
+            "B3_K3": "a3982e7cff44580d14334160ea18383c114aea1b4990480473b54adc66134b2c",
+            "B3_K4": "c3b0308d0ec963799c804c54c4a3da4fdc92fb15f86386c70bfe5dda7cb66cb9",
+            "B3_K5": "ac9882cb33a6f78fc4c7a5384cec62f0e487b49069f1b990e090012c0fa3d56d",
+            "B3_K6": "4483af972bc3a85b37b801a7167179242ed9c503a45ee201887ae842fd4f05cd",
+            "B3_K7": "f00ce433c6a78a74ddd32f09f9262932272f20f66a883c66c4b7a69fe3626a2f"
+          },
+          "short_checkpoint_sha256": "7273cbe16aa1bc7889774b3d31ebeea572b30f21116105acb4cfd390d64210ae"
+        },
+        {
+          "fold": 4,
+          "seed": 20261202,
+          "method_sha256": {
+            "B0": "85cf6d2e5b6b7bb2e83edb0d41a8ea8547caf426e8bf1caa2d3ed40dbd5e98c3",
+            "B3_K0": "25b47db22f2b5f8c7275f58cb18df0c785d1d39c5694abcd1470ec81dd4105f8",
+            "B3_K1": "f3d6311b7536e8ad0871f2dbeaf31851166fbe3ac1ef13c0b867b8bcf856759b",
+            "B3_K2": "66e555ba9fa3e1d78a45c76673603d6056d51f9bedf5416e59a3681a2799c4e8",
+            "B3_K3": "c0ec5c36faf1a8f992c3194c76090a5b71b4ae7926a13c0a3d0b1bffb49a4531",
+            "B3_K4": "76a9719410ce218a4a2aa6e25418f5c7b39bf712d136477b16c48e2c55922821",
+            "B3_K5": "09cc62cbe1ba125883894a2c1827bb84f30b7b54f8a8e86536941c7ebe7a189e",
+            "B3_K6": "5c4ffa000ff612c4277e6f6ae0d4bf61034e3d329681835e0c99ac4de78c1a44",
+            "B3_K7": "b272b0f208ea9ff7dddd17164f7d9bfccc8dce6cf0a058a2df2f18a46894151a"
+          },
+          "short_checkpoint_sha256": "44b8e327913a7e6a9e966f1266bd746ca24613b395f75e789b008b34f37f54bd"
+        },
+        {
+          "fold": 4,
+          "seed": 20261203,
+          "method_sha256": {
+            "B0": "2536361bdad42e26316e59614f696495705cb59ed9d339f8674fdf77d4f57be6",
+            "B3_K0": "a3a875cc23639c1d28af4592c7e2524c05437f26ac2f73da06e6e5d9155726a7",
+            "B3_K1": "fb162a9481bc21cf98e3e8a8d891583163ab0b6989050c0a887b0207d0b8d990",
+            "B3_K2": "e756a4368e37f41dd339b20efbf84d46d40397ec0912e164be325e4c8027bc0a",
+            "B3_K3": "631bbe20f82d9f8ac51a431dabc292b0becce792870cf2e4e29536db2f8a2e79",
+            "B3_K4": "c1c4c91bf8b52dbf54396a136da1a22943aa90f2f9cfb3575ff2faae3a31cede",
+            "B3_K5": "0d29a2f842846e8a457ccdd7a86176fd8d0d59e0b22bf6fb11858f016cbcad14",
+            "B3_K6": "ba5d140c7c336ed03af3c877077f7e92a0c1bfa205805f1679456327616974f1",
+            "B3_K7": "7e2a5b45b76aaeef17b60df85fda61137f138be0592f2bf205e579a77e661ea3"
+          },
+          "short_checkpoint_sha256": "95c23c9611589d402404f5514f0d517034bb45873cfe1be147ff4b06df320769"
+        }
+      ]
+    },
+    "baseline": {
+      "test_manifest_sha256": "7c4aba19e703859fe1a20aff1948e972297797d2b055b356beabf379ae717eeb",
+      "freeze_sha256": "f7b002cf8b8252c711898c759eeefa3218b051fb027e415354373150a4f8e994",
+      "sequence_results_sha256": "3b0badfdb469c3ba0c7c27435dd20faf323b6f1e87ce7fe8b40e1b63112f5ba1",
+      "stored_test_set_accessed": true,
+      "evaluation_source_sha256": {
+        "aggregate_duration_response.py": "fae73bf39bf0fa34e7d48c0d61251d59dc1de64b5a0b8533de02d80c925c9bc0",
+        "aggregate_fractional_gap_sweep.py": "927f5ce889b1b7f23eb53c134a586fd8fbc7ff7e4a4b8fb7c71b61a4a770dcf3",
+        "aggregate_fractional_test.py": "675f17c6582d7cf7eba23085f5d4965c08ce3c2ba8ecdc043af24553e6b76464",
+        "aggregate_fractional_validation.py": "270dd7f3c45bac5c15050997cce9a0518dacc56526aa5ff07b3782e623bb26da",
+        "aggregate_main_table.py": "8abacd4b9ae91e65ae1184a8a4ceefadbfc14dfd2dcaac4c8ff22c58850b8236",
+        "aggregate_raw.py": "a59a4809ca739b5e527ec8f05b14ec19230054073057c9fb5632715df1ecc5a6",
+        "analyze_fractional_memory.py": "7987efc3e9053472a9ff50f1080862d5f8f52fecf6ec90d2618e34764f5796bf",
+        "baseline_approval.py": "83c99d89e4ef8965c72eada879fdccdc74c908d5e5ba768b38a87d27b89b09f7",
+        "baseline_convergence_gate.py": "8a2088202d6a831f7b19c32abc502ac7d2f4c2452c8ce13bc3e431a3fd8eed07",
+        "baseline_test.py": "1d5ac23273f7c96106a36c2524dfb1edd7473ae3dd566e3c30b1b9be4ebf0fb5",
+        "baseline_train.py": "90a282c8ff7a166acb2d17f00d49b9f36921e311cbe4fb399e47a2f37ea9bb57",
+        "baseline_tuning.py": "8b141cdd53ffff761ea4aaa8f0a0cd9cdcd61ff3d0f1b51f0f9e033382fdc8f6",
+        "benchmark_d2.py": "a59bed2a135425848a214ca24bda491873f4b6b5c4c1e1bda171037680c08ca0",
+        "benchmark_d2_flops.py": "b500d9fd7e7021a998d39a4daffb996a43757f79e259d436a8043785913b9bcf",
+        "benchmark_fractional_latency.py": "7f959498310b05bf25a7d0530b21b1c66d14964e834c8f7ea68b3c21020de8a0",
+        "bridge_ablation.py": "408f67702dc3c2240c5a7c0b17356e186713a61fe17ea8edd466abb3cae9aa1d",
+        "bridge_stability.py": "aa70237861a7678630e9dd9f8b5468d8952581a7453827b863676e2a0cd69125",
+        "build_raw_cache.py": "4b440c037d9184796e4b819e71d10beec4b1c41dd520048a5445cfca439468e1",
+        "external_baselines.py": "f5fe2f6612562ebb37d6681661b60e8a849abbc1494f436ef649f001df834c00",
+        "fractional_gap_sweep.py": "f3dcaba8b8247c3b8109a61d5b8ac444c621eb70caeaae4f4effc579628b1a02",
+        "fractional_models.py": "1075e8a1d5c09708d5338686dee412df33ed497c8e88b076b9d06bfbf05a674b",
+        "fractional_order_ablation.py": "d8a6d7f2788a34569588eb8cc2dd7dbc3ac3f8d5bf236de030539868f8de53d5",
+        "fractional_screen.py": "55c6773df577f0ab536d488a372e28ea65369e04051210f5ec485c66f43ab2be",
+        "fractional_test.py": "ff27c13e80c7f8efb151d7c7e6c065b9ba34d32c00069ee9b3e00f8d7cedcbb3",
+        "inspect_memory_checkpoint.py": "590b219814accb37613fb83170784331e3a4aacdcaf306de731e452c89255fed",
+        "kernel_diagnostics.py": "815099691e6285817e0438e3564da08adf48e6479ea4973852da6fd3535fb2c0",
+        "kernel_inference.py": "f42c1bfd9f8c549fb129214a6fcfb33d94c7a0a34cb6e2856f35785c631e8d9e",
+        "kernel_shapes.py": "d0231cf54d9f64fdae6b7935e7b428a366e91e6c424b07e36929236d20712369",
+        "kernel_test.py": "74963a674cfbd7a1f0d459f0d91b9cdb472299f52458101969b5905ab29dbd84",
+        "make_fractional_paper_figures.py": "89a8f7ab452e005f6fbe895ff3b32b005c5d713ed25c1f98344b3d74855917a7",
+        "pilot.py": "22378642a45fea3cac67829cb5aba62d023bd6108e7b5195f2315053431e8e26",
+        "profile_ct_efficiency.py": "1b0ce89071344e93f64ad2cd1cdb29a701567e6d3df57a0674c3995b2b9adf0b",
+        "raw_suite.py": "13f9cc1d43a8d47c25bab825f37b8c4037a194d4479c7dfeeb38db30eec84161",
+        "revision_metrics.py": "1b7a9ea6356c4031bc877c1be5b231746cc39b05b28259a02c82937a8d9ab393",
+        "revision_splits.py": "9a32920bb4e6430670a1ef02281ff51b34849b0e94f4e0512b24ced36ebaace6",
+        "run_suite.py": "be9a90fab7acb8b7bf79f2e833c93aeef403156ba915956f683956c387c72215",
+        "select_baseline_grid.py": "4166b56e89e720572ad370e12f0a4b11470edbb58aa74d3c7edddfab1bda29dc",
+        "smoke_external_baselines.py": "40ffb8af1400bc29cf32b1b687589968573bfd3f7a13d0e9d4184f33551139eb",
+        "smoke_fractional.py": "94e52e8503eaaa5c767fd35cc1ff9d4cbe4a5554b355817eb6d9d4bfee180ada",
+        "smoke_kernel_inference.py": "55cf6001cd35c815f9529f87d547193375d46f7c9784df8412ea30dde2751d04",
+        "smoke_kernel_optimization.py": "0cadc06e8358e2d17c37fac47386217a2a33ddaacce1c916f7343eaa1ab4b290",
+        "stage0_validation.py": "039c9685e26732ac101ca4563c2255ba2ece78b78f48a346638d250eea05075c",
+        "verify_d2_deployment_parity.py": "f4e97193ffbacbd532e758668f2d8fd49f340e7f11566b2df8fefb1e40a876f7",
+        "verify_kernel_inner_parity.py": "a52573020209485bd171902679cd6fb9487ef26569c836a7506f4574cd5cdd2a",
+        "verify_raw_cache.py": "c1f4e878bcf8a18907974c301c98ce03be98e49647ddc62bd43abf778a6aa132"
+      },
+      "evaluation_runtime_by_run": [
+        {
+          "fold": 0,
+          "seed": 20261201,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 0,
+          "seed": 20261202,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 0,
+          "seed": 20261203,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 1,
+          "seed": 20261201,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 1,
+          "seed": 20261202,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 1,
+          "seed": 20261203,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 2,
+          "seed": 20261201,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 2,
+          "seed": 20261202,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 2,
+          "seed": 20261203,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 3,
+          "seed": 20261201,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 3,
+          "seed": 20261202,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 3,
+          "seed": 20261203,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 4,
+          "seed": 20261201,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 4,
+          "seed": 20261202,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        },
+        {
+          "fold": 4,
+          "seed": 20261203,
+          "device_type": "cuda",
+          "device_name": "NVIDIA RTX A6000",
+          "pytorch": "2.6.0+cu124",
+          "cuda": "12.4",
+          "cudnn": 90100,
+          "default_dtype": "torch.float32",
+          "autocast_enabled": false,
+          "matmul_allow_tf32": false,
+          "cudnn_allow_tf32": true,
+          "cudnn_deterministic": true,
+          "cudnn_benchmark": false,
+          "cpu_threads": 2
+        }
+      ],
+      "checkpoint_sha256_by_run": [
+        {
+          "fold": 0,
+          "seed": 20261201,
+          "method_sha256": {
+            "linear": null,
+            "pchip": null,
+            "hankel": null,
+            "bigru": "6a1b588c77be8ef572e5a7b168af22890dfbfa3a23b2e142d8d0e1e463aa96a5",
+            "transformer": "605c207ff0c17ca2525e9e811428b53a75747177f7b9d3417f2eedad1e84eabb",
+            "patch_transformer": "bd41179d2242761205ae870e37c87e70b03db9cd1f0c7cd0d81ef5588ae27ab5",
+            "saits": "cae2067e0a4760dc5e214c4720abc913757d20e6472b2e9932f65a8b9fc77e40"
+          }
+        },
+        {
+          "fold": 0,
+          "seed": 20261202,
+          "method_sha256": {
+            "linear": null,
+            "pchip": null,
+            "hankel": null,
+            "bigru": "f8a22fa3a18f639e85d790b1722869365c9a547ad2faeb9b948b79d880a646c4",
+            "transformer": "87507276d34a1506dd831268be86a1338b7a8441621e56221664ddb8aded01dc",
+            "patch_transformer": "65775509e6ad12545628acdbe78fd3d6eae988f1c6bdec32b5877efd0381b604",
+            "saits": "f7b6ae7137b1bab50bbbae63ca5b4ab9294d0db4973f42c633953a2f9e64c1d5"
+          }
+        },
+        {
+          "fold": 0,
+          "seed": 20261203,
+          "method_sha256": {
+            "linear": null,
+            "pchip": null,
+            "hankel": null,
+            "bigru": "e77cb8be850695b16a611f8d209b9c55969f4fb5f64640b0e5d0cf1c2074af46",
+            "transformer": "e0849c116b00fdec1c439472bce9b43671cc336f0bb7ca802ce544fe1dc94a86",
+            "patch_transformer": "f7e3106d24f28ba378a717cad6224803975276211a27c5eba3e38fa4e30acec0",
+            "saits": "e4a0b48d103484594ee0ce968c2d717d4c0e730403c1ed1f23c46d08e94cafc2"
+          }
+        },
+        {
+          "fold": 1,
+          "seed": 20261201,
+          "method_sha256": {
+            "linear": null,
+            "pchip": null,
+            "hankel": null,
+            "bigru": "e35cf8fecb93f324cec4e2e429d2bea6499462f903e43d3f756e9305f11fb2bd",
+            "transformer": "0fb88304181576054056590592a078bb36400355428cc38f3161ae5d4924b449",
+            "patch_transformer": "f367e8ff01a6e24ab00cd74edbfc5d5862cc6c4dcc315461123bd612a699b453",
+            "saits": "ef1cc6f199c47a4eea6d0934625502d3c505753610a5ca9a51d798552acdd300"
+          }
+        },
+        {
+          "fold": 1,
+          "seed": 20261202,
+          "method_sha256": {
+            "linear": null,
+            "pchip": null,
+            "hankel": null,
+            "bigru": "1b70fd2417226e39ab55d5418809a1587c83b76928e1a47fe2ee354500433bdb",
+            "transformer": "85f2585a6c521404f39d715a9a7dd658bea5aaba0cf662542944cfb9b51b0e8a",
+            "patch_transformer": "e36fad84adfd62613cb9f96ec0c9f49853246cafe47b555d11ad57fd1fb0b8c0",
+            "saits": "f2dc0d5a13ba2a109258635b8df0d62f0e9a2745fc2b4559e29edf322618b5fb"
+          }
+        },
+        {
+          "fold": 1,
+          "seed": 20261203,
+          "method_sha256": {
+            "linear": null,
+            "pchip": null,
+            "hankel": null,
+            "bigru": "c38dcf478f5cc9659d4c2477676fff3561af38405b3f359536e128a69e5d11b4",
+            "transformer": "1a1a7c9f818a17d6a218867a97d1a231987f747052b914f3b6d351109a8e9574",
+            "patch_transformer": "ab1a6a908ed63c2ebe0186995f2a81c193b028fb386257b14abdd8647ae7a6cd",
+            "saits": "a111755efd52b562c84c49c39b3a065a129acc53de18414832dd31a2244b1107"
+          }
+        },
+        {
+          "fold": 2,
+          "seed": 20261201,
+          "method_sha256": {
+            "linear": null,
+            "pchip": null,
+            "hankel": null,
+            "bigru": "62ad38862f554ede6c7c2a127d5636dddcf227811937b2a87b398ab09f719bb7",
+            "transformer": "8d9076210dc19119106591f217eab0fec11f329134b5f5566e973401b2e729aa",
+            "patch_transformer": "bbbdd634ad207097c3fb631f4b2dba8d886c304db5c5a464978616fb845e0558",
+            "saits": "791af8162d8948f0f1ac160dafee169e3862c63940246f0b7518a3c1383d4567"
+          }
+        },
+        {
+          "fold": 2,
+          "seed": 20261202,
+          "method_sha256": {
+            "linear": null,
+            "pchip": null,
+            "hankel": null,
+            "bigru": "d9162fd294c924ca95b6c7b0f436dae6cc82d6c72c83c52236202bb82873222f",
+            "transformer": "bd9ad40df805ff1c092f47596aa46a5ae33dca3f24ddf260011994d033204cd8",
+            "patch_transformer": "9cd5536cc904d79d4ba39bf7379ff702c19a31445e9877ab667c11ce99ce3bf5",
+            "saits": "1f17e8f1e2f533ffa0aa601035f2332716840a961d8726027e97f658b03dac30"
+          }
+        },
+        {
+          "fold": 2,
+          "seed": 20261203,
+          "method_sha256": {
+            "linear": null,
+            "pchip": null,
+            "hankel": null,
+            "bigru": "186e376dcafddaa3502d8e45159d2d9f72a8375b8ed15855677dbf2eb3c5011d",
+            "transformer": "ffd532d7eb20cfea083155ff97ac9a862386bddae477635fa73e2ba51fcc936e",
+            "patch_transformer": "6c4703da69a6a42ff64fb5fb48348fd1b7f3addb3dfa88ec11b6c68eab2376d2",
+            "saits": "66b3a627689036b1785ba4ca89993fe252b3f2584f656f5db620645de1fa05eb"
+          }
+        },
+        {
+          "fold": 3,
+          "seed": 20261201,
+          "method_sha256": {
+            "linear": null,
+            "pchip": null,
+            "hankel": null,
+            "bigru": "97fb96b7894b88c1ec9601bb825496504351b6f55157f6460abe15f18ffe1cc9",
+            "transformer": "1067fae2ceacddc82b59ae658fc74e35569a50f8b4657d9a217900ba93fa626e",
+            "patch_transformer": "cf503f0ca1c3a55df596eee29006cdc5481b36b447d04431e478a004acc5369b",
+            "saits": "940dd6cdbdecab738cdfa5b5f0386b63c31453a7593e36cbf864fa0bc24b21a6"
+          }
+        },
+        {
+          "fold": 3,
+          "seed": 20261202,
+          "method_sha256": {
+            "linear": null,
+            "pchip": null,
+            "hankel": null,
+            "bigru": "be461c0d8af6dd2d4f7f84867fc16ddf0076585acc921b4160480cf7ea02ee62",
+            "transformer": "f411c64f596488f5a6429b5b2c1875a0e20a81a68f5ba90e57f94008a36c0c32",
+            "patch_transformer": "d47a98c744955fcacb65bc96ca45f9b32f8cbf1c1e4d3c1ad0f5fcfb53d5771e",
+            "saits": "7e2825e33e1c43ef4b99eacbfe14c540874099ed485be921c1a598628cdb64d4"
+          }
+        },
+        {
+          "fold": 3,
+          "seed": 20261203,
+          "method_sha256": {
+            "linear": null,
+            "pchip": null,
+            "hankel": null,
+            "bigru": "29b5a0725c83f75ec4b20ffe2b8f9db246b676b156d83e97f7ee2a4e684012d0",
+            "transformer": "8d65b82e58d829b65d5a2077e5f926fdda2d29f25f6ae2f5022b252275dbd5aa",
+            "patch_transformer": "2af692cc244e3ad6bb75851568811662cd0fcd82b338586442ad2de6d33ac899",
+            "saits": "cae7a2079be13443b39176cb6eef2a9915ca21809a0666f93887d4f9181c41d1"
+          }
+        },
+        {
+          "fold": 4,
+          "seed": 20261201,
+          "method_sha256": {
+            "linear": null,
+            "pchip": null,
+            "hankel": null,
+            "bigru": "caa879b7e6787a697030ca96663bdc25d5cb5f204f6b2d01d1e61129b434b84b",
+            "transformer": "3cf3a9f6277cfb30f2a21bad52436975a627ef6a2ca5815af2c436e491d397b7",
+            "patch_transformer": "7cc16b3785f156c7decd4d8a78f3d6cedefba7b1cc687496ebb49100e086b564",
+            "saits": "0e566ea62bb952f98d3f4a4479c61aa00603487197f18db168e2cd07cfceea18"
+          }
+        },
+        {
+          "fold": 4,
+          "seed": 20261202,
+          "method_sha256": {
+            "linear": null,
+            "pchip": null,
+            "hankel": null,
+            "bigru": "ba8df1a917a1b471bf1c5afa659ea7f913a3f1e5f3063517a2ef8eb231b68064",
+            "transformer": "620c8ec544ce06e82dcbbab04d0bdf9f93b38af594cc6c6da359b6219846e50b",
+            "patch_transformer": "ad04f9f9c509b416cf31125b151c95a9139fb5b00f74eba9aba132f176b09b60",
+            "saits": "41e5ad7bc6eeded8e072f562e4b91d85d0514a5dccb18a4682fc7b5917f41cb2"
+          }
+        },
+        {
+          "fold": 4,
+          "seed": 20261203,
+          "method_sha256": {
+            "linear": null,
+            "pchip": null,
+            "hankel": null,
+            "bigru": "9a348e880072e453603763a38cd214a63ad7283df7574ccfed8139d300263590",
+            "transformer": "22bc1830212e230255365a20e1ad969bdd22a8bc2969ff2113217315b14e8a9e",
+            "patch_transformer": "f2543257ceaeef91c243ff3d7316879fc499670c7f569a63a292da7ff10beca2",
+            "saits": "0a2ab7bdf4650c4793c062f2b088c8c0731af18fe377d758631f08e4386dc43c"
+          }
+        }
+      ]
+    }
+  },
+  "folds": {
+    "0": {
+      "sequences": 273,
+      "windows": 1890,
+      "test_indices_sha256": "858f290b9ae793a89384467ad7e3cb12c2824032e0af9bdd7178006ce1454f0d",
+      "test_sequence_order_sha256": "bf73640ea4bc5366ead6102dfdff9406baa2dfaf31ea89181b5394ff965a417c",
+      "fixed_ordered_window_records_sha256": "4b520134662bc2fe312388a718035253d53ed8566bb86b6f4bb41f9b73e1b8bb",
+      "split_sha256": "4399f693e171e362255bf16853d2f1375addcedbadb79323ed442ace33562ba5"
+    },
+    "1": {
+      "sequences": 310,
+      "windows": 1950,
+      "test_indices_sha256": "751b6653ded03d120b4852236b7ab16c3a3694bf0421ba620b9384db4a80deb7",
+      "test_sequence_order_sha256": "1fd170ae25f0620917cb0465f656de34d18d90a4bb8cc1cfde6f97f58c16153a",
+      "fixed_ordered_window_records_sha256": "ec40e4f6b42dcc03058d8de81acb6ceefc8e6c0b4588c37aff0212d9b53cc70e",
+      "split_sha256": "f77b37c171960d89c0666df08f8636e2eaee7b898f34aeec818db4d4d330dbfc"
+    },
+    "2": {
+      "sequences": 213,
+      "windows": 1490,
+      "test_indices_sha256": "ccd834334e0d3415f8436c13c6bcf237576b7019ac33259f0ad21df7f62211fa",
+      "test_sequence_order_sha256": "440ccb29fad0e0c11c042ac9c63d48b2a2bf9aa1aec63e196bdf6d9ebf322a98",
+      "fixed_ordered_window_records_sha256": "ddb493609ab3024b044ea5e31c3be3c565e1b396dba6b91b42be231a8f6ba16e",
+      "split_sha256": "b56a6232fa2572aea5d9484e63f8cd53ca4ad0a5170bc958a82d1b60ea069ac5"
+    },
+    "3": {
+      "sequences": 295,
+      "windows": 1911,
+      "test_indices_sha256": "2e4e5fc654b2e2dfa233c7abf116fa6685110411bc4589dc5703137ebfc9846f",
+      "test_sequence_order_sha256": "17f81c1a75479fb8780b81dec3f5a360e1c557ed8cec19f9486c2f894c24a639",
+      "fixed_ordered_window_records_sha256": "d76d6a1b1a695703846a0def8544b7407eaf9654bd1449fc0b6d05712b3c9fed",
+      "split_sha256": "fd75157b35ed5705840f1e182020bbe8642746ea83ec24cdf10ae170eb9a6fed"
+    },
+    "4": {
+      "sequences": 272,
+      "windows": 1733,
+      "test_indices_sha256": "e5070898cc2e0e6d4f4c6c500f5850e72944eb1242449f547237773e6b5a0b7d",
+      "test_sequence_order_sha256": "7ece36021bdbd8a790ae4c38eb44391a7d50ec04469a9744c5bddd3c58ae74aa",
+      "fixed_ordered_window_records_sha256": "fd6847c09bf532148df9e054ae4c3843cf29ee85a057fa717522406afb83fd8b",
+      "split_sha256": "652db2bdb22aeca76bdcb7245ef76b701b9edcb9dd683077b0e7a586ea494d48"
+    }
+  },
+  "test_set_accessed": false,
+  "stored_test_sequence_results_read": true,
+  "test_predictions_recomputed": 0,
+  "training_runs": 0,
+  "validated_archive_rows": {
+    "kernel": 368010,
+    "baseline": 286230
+  },
+  "windows_stride_frames": 128,
+  "window_frames": 128,
+  "training_seeds": [
+    20261201,
+    20261202,
+    20261203
+  ],
+  "mask_seeds": {
+    "limb24": 20271101,
+    "limb36": 20271102,
+    "limb48": 20271103,
+    "limb60": 20271104,
+    "limb72": 20271105,
+    "limb84": 20271106,
+    "limb96": 20271107,
+    "temporal32": 20271108,
+    "temporal48": 20271109,
+    "mixed": 20271110
+  },
+  "endpoints": {
+    "L": [
+      "limb60",
+      "limb72",
+      "limb84",
+      "limb96"
+    ],
+    "W": [
+      "temporal32",
+      "temporal48"
+    ]
+  },
+  "evj_field": "endpoint_velocity_jump_error",
+  "support_field": "endpoint_velocity_jump_points",
+  "estimate": "Comparator - ECB-TGL, equal paired-sequence weights",
+  "support_validation": "Complete frozen grid; index, window, mask and point support matched across seeds and methods",
+  "endpoint_eligibility": "Positive mask-support points for every constituent condition; shared across methods",
+  "bootstrap": {
+    "repetitions": 10000,
+    "seed": 20261114,
+    "unique_eligible_draw_sets": 1,
+    "unit": "Genre/choreography clusters, sampled with replacement",
+    "interval": "Descriptive 2.5th and 97.5th sample percentiles"
+  },
+  "numpy_version": "2.5.4",
+  "python_version": "3.12.3",
+  "analysis_device": "cpu",
+  "rows": 180,
+  "table_sha256": "2a6b3bc0a9261bc7ab29c3fbaa6388cd1b0ee795086a43c9a7ebaba5351cefd3"
+}
