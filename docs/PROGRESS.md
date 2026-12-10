@@ -14,7 +14,7 @@
 
 - **待处理的 PR（执行智能体开工前先看）**：
   - **D1b 主表已合并（PR #42，2026-12-10）。G2 已触发**：Patch Transformer 在 7 个单肢条件和 mixed 上都优于 ECB-TGL（L −4.84% [−5.92, −3.83]，W −0.61% [−1.85, +0.55]）；SAITS 在 limb60–96 上更优（L −3.98%），W 明显更差。**等作者做 G2 决定，在此之前不开始任何新实验（E 组也暂停）。**
-  - **G2 定位讨论进行中（作者 2026-12-10 要求，按"先想、后看、再较真"）**：Gemini 按 `docs/opinions/G2/REQUEST.md` 先提交阶段一，再读 Claude 的方案做阶段二。Claude 的阶段一在 `docs/opinions/G2/claude.md`，阶段二在读完 Gemini 阶段一后追加。最后 Claude 合成，分歧交作者。
+  - **G2 定位讨论：等作者决定。** Gemini 两个阶段已合并（PR #46），Claude 阶段二与合成稿见 `docs/opinions/G2/SYNTHESIS.md`：两处分歧（正文是否放跨架构对比；效率怎么写），以及一组待批准的事后实验。作者决定前不开始新实验。
   - **PR #37（D2 效率表）已合并**（2026-12-09）。缓存融合作为 ECB-TGL 的推理实现。论文效率表用部署设置的 9 行（见 PR #37 复审意见）；不写"比基线快"或"更轻量"，只写核桥相对 CT 的增量（+2,811 参数，批 32 每窗 +0.09 ms）。
   - F1（PR #22）与论文骨架 W1（PR #25）已合并。Gemini 下一步做 W2、W3。
 - **G0 已过（作者 2026-11-12 决定继续）**。新实验协议已冻结：[mathematics_revision_protocol.md](../fractional_motion_repair/protocols/mathematics_revision_protocol.md)。任何 T3.x 实验都必须按它执行；与修订计划第 6 节不一致的地方以协议为准。
@@ -81,6 +81,11 @@
 - **全文数据图的方法标记以 F4 为准**：CT 方块、ECB-K0 叉、ECB-U 圆、ECB-U′ 上三角、ECB-GL 下三角、ECB-Exp 加号、ECB-TGL 菱形（青色突出）、ECB-Free 六边形、ECB-TGL1 右三角。
 
 ## 工作记录
+
+### 2026-12-10 · claude · G2 阶段二与合成
+
+- **完成**：核对 Gemini 的数字（全部一致）并合并 PR #46；写 Claude 阶段二（采纳 6 条，反对 6 条，新增"零训练投影套到四个基线"）和合成稿。
+
 
 ### 2026-12-10 · claude · G2 意见与独立意见流程
 
