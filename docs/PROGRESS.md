@@ -10,7 +10,7 @@
 
 **合并规则**：执行智能体开 PR，Claude 审查通过后直接合并，作者不需要操作。详见 `AGENTS.md` 第 7 条。
 
-G4 已在独立分支实现并通过四个基线的 CPU 合成检查。实验机在 G4 前置分配时出现 CUDA 错误，已登记一次顺序复试，等待 G3 队列结束和同型号 GPU 空闲。G4 验证和测试各完成 0/600 个单元。
+**G4 已完整执行，结果待审。** A6000 顺序复试成功，完成 600 个验证单元和 600 个测试单元。测试原版 MPJPE、EVJ 各 163,560 条逐序列复核，最大相对差均为 0。[配对汇总](../fractional_motion_repair/results/revision/g4_projection_summary_post_hoc.csv) · [清单](../fractional_motion_repair/results/revision/g4_projection_manifest_post_hoc.json)
 
 ## 待办
 
@@ -84,6 +84,12 @@ G4 已在独立分支实现并通过四个基线的 CPU 合成检查。实验机
 - **全文数据图的方法标记以 F4 为准**：CT 方块、ECB-K0 叉、ECB-U 圆、ECB-U′ 上三角、ECB-GL 下三角、ECB-Exp 加号、ECB-TGL 菱形（青色突出）、ECB-Free 六边形、ECB-TGL1 右三角。
 
 ## 工作记录
+
+### 2026-12-10 · Codex · 完成 G4 零训练端点投影分析
+
+- G3 释放显卡后，G4 顺序复试通过。全部验证单元通过后完成冻结，随后完成全部测试单元，异常事务为零。
+- D1b 两项原版指标各核对 163,560 条逐序列值，最大相对差均为 0。复核了发布表的哈希、1,200 行配对单元与 192 行汇总。
+- 测试 L/W 上，SAITS 的 MPJPE 降低 6.34%/8.99%，EVJ 降低 62.73%/46.61%。Patch Transformer 的 MPJPE 上升 3.86%/8.07%。按批准边界解释其未受直接监督的端点输出。
 
 ### 2026-12-10 · Codex · G4 验证就绪并排队
 
