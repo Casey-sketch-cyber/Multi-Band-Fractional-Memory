@@ -4,6 +4,7 @@
 
 | 日期 | 决策 | 原因 | 放弃的方案 | 记录者 |
 |---|---|---|---|---|
+| 2026-12-10 | **G2：先做实验，看结果再定写法（作者决定）。** 批准 G 组事后实验：P0 包括 EVJ 区间、P3 真实数据统计、可学习 λ 指数核、零训练投影套四个神经基线；P1 包括真实遮挡、`ignore_list` 零重训推理。P2（Patch Transformer 加完整核桥、LAFAN1、长记忆诊断）看 P0 结果再定。不做 256 帧窗口和 `ignore_list` 全量重训。正文是否放跨架构对比、效率怎么写，暂缓到结果出来后决定。所有 G 组结果标为 `post_hoc`。 | 主表触发 G2；Claude 与 Gemini 的方案见 `docs/opinions/G2/`，作者要先看实验结果。 | 立即定写法；按原 E 组执行。 | 作者 |
 | 2026-12-09 | **效率结论的口径。** 论文效率表取部署设置下 Linear、PCHIP（CPU）、Hankel、BiGRU、Transformer、Patch Transformer、SAITS、CT、ECB-TGL（缓存融合）9 行，其余进补充材料。只写核桥相对 CT 骨干的增量（+2,811 个可训练参数；部署设置下批 32 每窗 0.278→0.367 ms，批 1 9.19→12.04 ms），不写比基线快或更轻量。 | 正式计时显示 ECB-TGL 批 1 比所有神经基线慢，批 32 与 Patch Transformer 相当，总参数 3.0M 也多于基线。 | 声称效率优势；不报效率。 | claude |
 | 2026-12-08 | **cuDNN 设置分用途。** 准确率评估一律用评估设置（`deterministic=True`、`benchmark=False`，与里程碑 C 一致）；论文效率表用部署设置（`deterministic=False`、`benchmark=True`），评估设置的计时只进补充材料；部署与评估设置在第 0 折内层验证上的 MPJPE 相对差须 ≤ 0.01%。E 组新训练可用部署设置，但同一分析内所有方法一致，并在分析计划和清单里记录 `cudnn_mode`；D1 的 300 轮重训不改。 | PR #37 的 profiler 显示，PyTorch 2.6 在确定性模式下让空洞卷积回退到逐样本、逐通道的 `slow_conv_dilated2d`，CT 批大小 32 从 29.6 ms 变成 2402.6 ms，与 WSL 无关。 | 效率表用评估设置（会把我们的方法误报为慢几百倍）；全部训练改为部署设置（会改变已冻结的结果口径）。 | claude |
 | 2026-12-08 | **先做完实验再写论文；保留效率测试；论文写作一律按 paperwrite（作者决定）。** 实验按 `docs/revision/EXPERIMENT_QUEUE.md` 执行；E 组探索性分析每项先交分析计划、批准后才产生评估数字。Gemini 写作暂停，恢复前把写作任务书改写为 `docs/PAPER_STORY.md`。 | 效率表成本低，可回应计算代价的质疑并展示比 Transformer/SAITS 轻的优势；实验结论定了再写，可避免反复改稿。 | 删去效率测试；写作与实验并行。 | claude |
