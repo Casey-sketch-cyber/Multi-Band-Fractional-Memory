@@ -15,7 +15,8 @@
 - **待处理的 PR（执行智能体开工前先看）**：
   - **D1b 主表已合并（PR #42，2026-12-10）。G2 已触发**：Patch Transformer 在 7 个单肢条件和 mixed 上都优于 ECB-TGL（L −4.84% [−5.92, −3.83]，W −0.61% [−1.85, +0.55]）；SAITS 在 limb60–96 上更优（L −3.98%），W 明显更差。作者已决定先做 G 组实验。
   - **G2：作者 2026-12-10 决定先做实验，看结果再定写法。** 两处写法分歧（正文是否放跨架构对比；效率怎么写）暂缓。Codex 按 [实验收尾队列](revision/EXPERIMENT_QUEUE.md) 的 G 组执行：P0 包括 G1 EVJ 区间、G2a P3 真实数据统计、G3 可学习 λ 指数核、G4 零训练投影套四个基线；P1 包括 G5 真实遮挡、G6 `ignore_list` 零重训推理。P0 的 G1、G2a、G3、G4 分别提交分析计划，逐项等待 Claude 批准并合并到 main。P0 结果交完后进入 P1。
-  - **G1 EVJ 事后分析已交审（2026-12-10）**。PR #49 批准后复用 C 和 D1b 封存的逐序列结果，完成 180 项配对比较，12 个范围均覆盖 1,363 条序列和 197 个编舞组。逐折核对支持量，并用已发布主表核对汇总。未重读测试动作或重算预测。[结果](../fractional_motion_repair/results/revision/g1_evj_intervals_post_hoc.csv) · [清单](../fractional_motion_repair/results/revision/g1_evj_manifest_post_hoc.json)
+  - **G1、G2a 的事后结果已合并（2026-12-10）**。G1 的 180 项 EVJ 配对比较见 [PR #53](https://github.com/Casey-sketch-cyber/Multi-Band-Fractional-Memory/pull/53)，G2a 的 P3 掩码几何结果见 [PR #54](https://github.com/Casey-sketch-cyber/Multi-Band-Fractional-Memory/pull/54)。
+  - **G4 结果已合并（PR #55，2026-12-10）**。600 个验证单元和 600 个测试单元完成，测试原版 MPJPE、EVJ 与 D1b 逐序列复核的最大相对差均为 0。测试 L/W：SAITS 投影后 MPJPE −6.34%/−8.99%、EVJ −62.73%/−46.61%；BiGRU、Transformer 的 EVJ 降低（L 28.49%/10.08%），MPJPE 变化在 ±1% 内；Patch Transformer 的 MPJPE 上升 3.86%/8.07%、EVJ 上升 74.05%/94.72%。验证集方向一致。[配对汇总](../fractional_motion_repair/results/revision/g4_projection_summary_post_hoc.csv) · [清单](../fractional_motion_repair/results/revision/g4_projection_manifest_post_hoc.json)
   - **PR #37（D2 效率表）已合并**（2026-12-09）。缓存融合作为 ECB-TGL 的推理实现。论文效率表用部署设置的 9 行（见 PR #37 复审意见）；不写"比基线快"或"更轻量"，只写核桥相对 CT 的增量（+2,811 参数，批 32 每窗 +0.09 ms）。
   - F1（PR #22）与论文骨架 W1（PR #25）已合并。Gemini 下一步做 W2、W3。
 - **G0 已过（作者 2026-11-12 决定继续）**。新实验协议已冻结：[mathematics_revision_protocol.md](../fractional_motion_repair/protocols/mathematics_revision_protocol.md)。任何 T3.x 实验都必须按它执行；与修订计划第 6 节不一致的地方以协议为准。
@@ -82,6 +83,19 @@
 - **全文数据图的方法标记以 F4 为准**：CT 方块、ECB-K0 叉、ECB-U 圆、ECB-U′ 上三角、ECB-GL 下三角、ECB-Exp 加号、ECB-TGL 菱形（青色突出）、ECB-Free 六边形、ECB-TGL1 右三角。
 
 ## 工作记录
+
+### 2026-12-10 · Codex · 完成 G4 零训练端点投影分析
+
+- G3 释放显卡后，G4 顺序复试通过。全部验证单元通过后完成冻结，随后完成全部测试单元，异常事务为零。
+- D1b 两项原版指标各核对 163,560 条逐序列值，最大相对差均为 0。复核了发布表的哈希、1,200 行配对单元与 192 行汇总。
+- 测试 L/W 上，SAITS 的 MPJPE 降低 6.34%/8.99%，EVJ 降低 62.73%/46.61%。Patch Transformer 的 MPJPE 上升 3.86%/8.07%，EVJ 上升 74.05%/94.72%。BiGRU、Transformer 的 EVJ 在 L 上降低 28.49%/10.08%，MPJPE 变化在 ±1% 内。按批准边界解释三者未受直接监督的端点输出。
+
+### 2026-12-10 · Codex · G4 验证就绪并排队
+
+- 按 [G4 分析计划](revision/analysis_plans/G4.md)实现单次前向的端点投影、端点诊断、D1b 原版逐序列复核、单次测试读取记录和配对汇总。运行源码提交为 `68e8c65`。
+- 核对 D1b 冻结档案、逐序列评分摘要、分组清单和 60 个检查点。CPU 合成检查通过，覆盖双端、单端、无端、单帧缺口及掩码隔离。四种模型的人造 `limb96` 和 `mixed` 窗口，原版 MPJPE 与 EVJ 均和原评估器逐序列相同。
+- 两次前置 GPU 尝试均在写入验证或测试事务前失败。新 CUDA 分配在显存仍有余量时报告 OOM，另一次初始化进程异常退出。验证集和测试集均未打开。
+- 已登记一次顺序复试，实验机项目日志位于 `tmp/g-p0-20261210/g4/logs/run-serial.log`。G3 退出且空闲检查通过后，先在 D1b 环境分配并同步一个合成张量，成功后依次运行验证、冻结和测试。若分配失败，保留日志并停止。若测试原版逐序列核对失败，保留事务并交审。
 
 ### 2026-12-09 · Codex · 提交 P0 分析计划
 

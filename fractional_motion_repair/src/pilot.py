@@ -484,12 +484,16 @@ class BiGRUCompletion(nn.Module):
         nn.init.zeros_(self.output.weight)
         nn.init.zeros_(self.output.bias)
 
-    def forward(self, motion: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
+    def forward(
+        self, motion: torch.Tensor, mask: torch.Tensor, *, return_uncovered: bool = False,
+    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
         initial = linear_interpolate(motion, mask)
         features = self.embedding(torch.cat((initial, mask), dim=-1).flatten(2))
         hidden, _ = self.recurrent(features)
         residual = self.output(hidden).reshape_as(initial)
-        return torch.where(mask.bool(), motion, initial + residual)
+        uncovered = initial + residual
+        covered = torch.where(mask.bool(), motion, uncovered)
+        return (covered, uncovered) if return_uncovered else covered
 
 
 class TransformerCompletion(nn.Module):
@@ -514,11 +518,15 @@ class TransformerCompletion(nn.Module):
         nn.init.zeros_(self.output.weight)
         nn.init.zeros_(self.output.bias)
 
-    def forward(self, motion: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
+    def forward(
+        self, motion: torch.Tensor, mask: torch.Tensor, *, return_uncovered: bool = False,
+    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
         initial = linear_interpolate(motion, mask)
         features = self.embedding(torch.cat((initial, mask), dim=-1).flatten(2)) + self.position
         residual = self.output(self.temporal(features)).reshape_as(initial)
-        return torch.where(mask.bool(), motion, initial + residual)
+        uncovered = initial + residual
+        covered = torch.where(mask.bool(), motion, uncovered)
+        return (covered, uncovered) if return_uncovered else covered
 
 
 class PatchTransformerCompletion(nn.Module):
@@ -559,7 +567,9 @@ class PatchTransformerCompletion(nn.Module):
             nn.init.zeros_(head.weight)
             nn.init.zeros_(head.bias)
 
-    def forward(self, motion: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
+    def forward(
+        self, motion: torch.Tensor, mask: torch.Tensor, *, return_uncovered: bool = False,
+    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
         initial = linear_interpolate(motion, mask)
         batch, frames, _, _ = initial.shape
         part_tokens: list[torch.Tensor] = []
@@ -584,7 +594,9 @@ class PatchTransformerCompletion(nn.Module):
         for part_index, (part, head) in enumerate(zip(BODY_PARTS, self.output_heads, strict=True)):
             values = head(encoded[:, :, part_index]).reshape(batch, frames, len(part), 3)
             residual[:, :, list(part)] = values.to(residual.dtype)
-        return torch.where(mask.bool(), motion, initial + residual)
+        uncovered = initial + residual
+        covered = torch.where(mask.bool(), motion, uncovered)
+        return (covered, uncovered) if return_uncovered else covered
 
 
 class DanceFillNet(nn.Module):
