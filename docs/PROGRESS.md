@@ -14,6 +14,7 @@
 
 - **待处理的 PR（执行智能体开工前先看）**：
   - **D1b 主表已合并（PR #42，2026-12-10）。G2 已触发**：Patch Transformer 在 7 个单肢条件和 mixed 上都优于 ECB-TGL（L −4.84% [−5.92, −3.83]，W −0.61% [−1.85, +0.55]）；SAITS 在 limb60–96 上更优（L −3.98%），W 明显更差。**等作者做 G2 决定，在此之前不开始任何新实验（E 组也暂停）。**
+  - **G2 独立意见进行中（作者 2026-12-10 要求）**：Gemini 按 `docs/opinions/G2/REQUEST.md` 开新会话独立提出看法，只读其中列出的材料。Claude 的意见在 `docs/opinions/G2/claude.md`。各方意见并列交作者决定。
   - **PR #37（D2 效率表）已合并**（2026-12-09）。缓存融合作为 ECB-TGL 的推理实现。论文效率表用部署设置的 9 行（见 PR #37 复审意见）；不写"比基线快"或"更轻量"，只写核桥相对 CT 的增量（+2,811 参数，批 32 每窗 +0.09 ms）。
   - F1（PR #22）与论文骨架 W1（PR #25）已合并。Gemini 下一步做 W2、W3。
 - **G0 已过（作者 2026-11-12 决定继续）**。新实验协议已冻结：[mathematics_revision_protocol.md](../fractional_motion_repair/protocols/mathematics_revision_protocol.md)。任何 T3.x 实验都必须按它执行；与修订计划第 6 节不一致的地方以协议为准。
@@ -80,6 +81,11 @@
 - **全文数据图的方法标记以 F4 为准**：CT 方块、ECB-K0 叉、ECB-U 圆、ECB-U′ 上三角、ECB-GL 下三角、ECB-Exp 加号、ECB-TGL 菱形（青色突出）、ECB-Free 六边形、ECB-TGL1 右三角。
 
 ## 工作记录
+
+### 2026-12-10 · claude · G2 意见与独立意见流程
+
+- **完成**：提交 Claude 对 G2 之后定位的意见（`docs/opinions/G2/claude.md`）和给 Gemini 的中性请求（`docs/opinions/G2/REQUEST.md`）。按作者要求把"独立意见"写进 ai-workflow 底层原则（ai-workflow PR #4、#5），本项目 AGENTS.md 加第 10 条。
+
 
 ### 2026-12-10 · claude · D1b 复审，G2 触发
 
