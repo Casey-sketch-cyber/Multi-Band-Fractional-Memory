@@ -1,0 +1,533 @@
+{
+  "analysis_role": "post_hoc",
+  "test_set_accessed": true,
+  "test_set_access_scope": "frozen test-window indices and protocol visibility masks only",
+  "test_motion_accessed": false,
+  "predictions_accessed": false,
+  "checkpoints_used": false,
+  "started_at_utc": "2026-12-10T08:46:53.921322+00:00",
+  "finished_at_utc": "2026-12-10T08:47:30.243334+00:00",
+  "approval": "https://github.com/Casey-sketch-cyber/Multi-Band-Fractional-Memory/pull/51#issuecomment-7580194921",
+  "approved_plan_commit": "95210bbdd362af85a5183916915307fb04949af3",
+  "execution_source_base_commit": "95210bbdd362af85a5183916915307fb04949af3",
+  "execution_source_base_note": "Approved Git snapshot plus separately fingerprinted mask-only statistics script",
+  "protocol_sha256": "54b79dc32045f580898063e5b304c4ccd88f95ebdafb96ba6e6a2daf9a85d501",
+  "frozen_test_freeze_sha256": "bfae4b572501c6fd588993c6069ffa292db03bd40c51138afe6a06057972a010",
+  "frozen_metadata_sha256": "51a1bb4bc97bde9b612a23b818dce3a514fc730ec846edfcc25a95faab52e04f",
+  "approved_plan_sha256": "e51378f4f790c36646688be02683ca516fe4ef6a65bdff0237cd52a93c79acb1",
+  "primary_fold_sha256": {
+    "fold0.json": "6dd3f6d8d50d1efb251983ca70b48500e16b02e87d28d17fcf8ff2f05ec2f09f",
+    "fold1.json": "9aa2794242335dcf47beca353bcb19ced98ac14a336eee984270f61c72d0e98a",
+    "fold2.json": "3310df894171786e9cd6ae5e0b2cb2c20b7e1d5074f58feb836f6466267eb0a0",
+    "fold3.json": "1fbfede54715b7fc06346793b31ba8518cfe4bc080085e8d084796c88affb1a8",
+    "fold4.json": "6feeab402d67386db88bf63014d85290154f78c99c0ef7dd178397148af12c41"
+  },
+  "source_sha256": {
+    "pilot.py": "22378642a45fea3cac67829cb5aba62d023bd6108e7b5195f2315053431e8e26",
+    "raw_suite.py": "13f9cc1d43a8d47c25bab825f37b8c4037a194d4479c7dfeeb38db30eec84161",
+    "stage0_validation.py": "039c9685e26732ac101ca4563c2255ba2ece78b78f48a346638d250eea05075c",
+    "g2a_p3_geometry.py": "5dbbca0be4b4d7fd4d8aafead6c285fd04ca8a6500ab6286b557d6fce9d9272d"
+  },
+  "excluded_short_sequences_count": 0,
+  "checkpoint_provenance": "not_applicable",
+  "runtime": {
+    "device": "CPU",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "python": "3.12.3",
+    "pytorch": "2.6.0+cu124",
+    "numpy": "2.5.4",
+    "torch_threads": 2
+  },
+  "frames": 128,
+  "stride": 128,
+  "joints": 17,
+  "batch_size": 32,
+  "sequences": 1363,
+  "choreography_groups": 197,
+  "windows": 8974,
+  "condition_windows": 89740,
+  "mask_stream_digest_format": "Raw uint8 C-order bytes in batch/sequence window order [window,frame,joint]",
+  "mask_streams": [
+    {
+      "fold": 0,
+      "condition": "limb24",
+      "mask_seed": 20271101,
+      "windows": 1890,
+      "sequences": 273,
+      "mask_sha256": "0bfeefd1389881c28deed5bd29b779552f618be66349d05fe83b3da452967ce9"
+    },
+    {
+      "fold": 0,
+      "condition": "limb36",
+      "mask_seed": 20271102,
+      "windows": 1890,
+      "sequences": 273,
+      "mask_sha256": "2d483da2c79ce8afbbb6ee2ba9a9584aa633662c28e4590205d987dbde88b957"
+    },
+    {
+      "fold": 0,
+      "condition": "limb48",
+      "mask_seed": 20271103,
+      "windows": 1890,
+      "sequences": 273,
+      "mask_sha256": "a853bc98db9bfdc521de31b45310ec59b81423f413c11fe47aa99d2f2ae6b829"
+    },
+    {
+      "fold": 0,
+      "condition": "limb60",
+      "mask_seed": 20271104,
+      "windows": 1890,
+      "sequences": 273,
+      "mask_sha256": "83e3a54781e1c7532d69cd33b37e30bd4e6d97b398b9a528470b0c2f0a083135"
+    },
+    {
+      "fold": 0,
+      "condition": "limb72",
+      "mask_seed": 20271105,
+      "windows": 1890,
+      "sequences": 273,
+      "mask_sha256": "ded1997b0d3926657a34ee8404c3ad7e717c30ac4d7bb9da2eacd1523ca5be2e"
+    },
+    {
+      "fold": 0,
+      "condition": "limb84",
+      "mask_seed": 20271106,
+      "windows": 1890,
+      "sequences": 273,
+      "mask_sha256": "9a52528b01e56a49d333703eef93c49a7b57ecd651e1a0856c48345a4b410231"
+    },
+    {
+      "fold": 0,
+      "condition": "limb96",
+      "mask_seed": 20271107,
+      "windows": 1890,
+      "sequences": 273,
+      "mask_sha256": "2820b8872f584a95b021ca991b77c8b33b542ed6bd8b87e47a9733a2d4fe227c"
+    },
+    {
+      "fold": 0,
+      "condition": "temporal32",
+      "mask_seed": 20271108,
+      "windows": 1890,
+      "sequences": 273,
+      "mask_sha256": "27605a15672cf41c5a5f1dc7632b23f34923e91e09e70418a00b5d5c69fc02c5"
+    },
+    {
+      "fold": 0,
+      "condition": "temporal48",
+      "mask_seed": 20271109,
+      "windows": 1890,
+      "sequences": 273,
+      "mask_sha256": "b9fbb088837cab5000702842595786923a22fb82d056797fcf053c83c0d4978d"
+    },
+    {
+      "fold": 0,
+      "condition": "mixed",
+      "mask_seed": 20271110,
+      "windows": 1890,
+      "sequences": 273,
+      "mask_sha256": "d3bc203459a001b2e48f10992518b4936f55093bc19204770bfa93fb30e6b8e0"
+    },
+    {
+      "fold": 1,
+      "condition": "limb24",
+      "mask_seed": 20271101,
+      "windows": 1950,
+      "sequences": 310,
+      "mask_sha256": "825079a063717d83195d7c2ab4ff8375b8d4ba6748030b5bb8b5fa39031f322f"
+    },
+    {
+      "fold": 1,
+      "condition": "limb36",
+      "mask_seed": 20271102,
+      "windows": 1950,
+      "sequences": 310,
+      "mask_sha256": "b143f042bd8a0747b9d47766d99b18e493d821a86bd93a518b2b37925a9ba772"
+    },
+    {
+      "fold": 1,
+      "condition": "limb48",
+      "mask_seed": 20271103,
+      "windows": 1950,
+      "sequences": 310,
+      "mask_sha256": "b4594262d256b928a35a65bdfe89d861d8563c1771ee924249b2544a485fdf0a"
+    },
+    {
+      "fold": 1,
+      "condition": "limb60",
+      "mask_seed": 20271104,
+      "windows": 1950,
+      "sequences": 310,
+      "mask_sha256": "2d56ff1fcb6a0b1c26be7a37ca4a12aff32fa71e2c68a74711cd496b1e8f6a06"
+    },
+    {
+      "fold": 1,
+      "condition": "limb72",
+      "mask_seed": 20271105,
+      "windows": 1950,
+      "sequences": 310,
+      "mask_sha256": "f053c47fa0c5049432cad802631586ff374f7ad76bdba54f1d60b0dcc1ff5062"
+    },
+    {
+      "fold": 1,
+      "condition": "limb84",
+      "mask_seed": 20271106,
+      "windows": 1950,
+      "sequences": 310,
+      "mask_sha256": "b01f026ada1f078761f03e5d33278b6c681caf921a20a77cfa93fee9b9984d4c"
+    },
+    {
+      "fold": 1,
+      "condition": "limb96",
+      "mask_seed": 20271107,
+      "windows": 1950,
+      "sequences": 310,
+      "mask_sha256": "502445b8fa9fdaec1ac70521cedd3cadb2d69d9aef56845b721a6f8eafa354c1"
+    },
+    {
+      "fold": 1,
+      "condition": "temporal32",
+      "mask_seed": 20271108,
+      "windows": 1950,
+      "sequences": 310,
+      "mask_sha256": "2b899dc47bfe11405196e749fa159dc2e450861b5833db74d12076188928a9e2"
+    },
+    {
+      "fold": 1,
+      "condition": "temporal48",
+      "mask_seed": 20271109,
+      "windows": 1950,
+      "sequences": 310,
+      "mask_sha256": "c7f75a64fc9aade217987830a52e8179712c7075865f94ab1aed59595f0b4f03"
+    },
+    {
+      "fold": 1,
+      "condition": "mixed",
+      "mask_seed": 20271110,
+      "windows": 1950,
+      "sequences": 310,
+      "mask_sha256": "a7972750a47a7430025df8845d5470fbf278458dfa21f31b7431e0855ba2ced4"
+    },
+    {
+      "fold": 2,
+      "condition": "limb24",
+      "mask_seed": 20271101,
+      "windows": 1490,
+      "sequences": 213,
+      "mask_sha256": "cd047582aeddef82846cba2ed377a83f80fb9cc54312ded7583fde4c89e9425d"
+    },
+    {
+      "fold": 2,
+      "condition": "limb36",
+      "mask_seed": 20271102,
+      "windows": 1490,
+      "sequences": 213,
+      "mask_sha256": "6b099cfe6af842a5c43730538802aab878f85bd3559dd1360f45fafbb6aa7d65"
+    },
+    {
+      "fold": 2,
+      "condition": "limb48",
+      "mask_seed": 20271103,
+      "windows": 1490,
+      "sequences": 213,
+      "mask_sha256": "477be73ab3dfb87ae9ba4cfd5eb70cf0ce664f7f4decad784445fbdbfe9ca0ea"
+    },
+    {
+      "fold": 2,
+      "condition": "limb60",
+      "mask_seed": 20271104,
+      "windows": 1490,
+      "sequences": 213,
+      "mask_sha256": "39bf9936e23ecd1e1a9930535c6cb29468d8ce331d3264d028f13b7da05f343e"
+    },
+    {
+      "fold": 2,
+      "condition": "limb72",
+      "mask_seed": 20271105,
+      "windows": 1490,
+      "sequences": 213,
+      "mask_sha256": "c215660b01fbbdee276853d8ee686fad474d3597036d07a8e9d4883c2c8c5995"
+    },
+    {
+      "fold": 2,
+      "condition": "limb84",
+      "mask_seed": 20271106,
+      "windows": 1490,
+      "sequences": 213,
+      "mask_sha256": "97349ad516715dce15c04dc5f49231382301c6e0a8885926dd1b3eb78ade51bc"
+    },
+    {
+      "fold": 2,
+      "condition": "limb96",
+      "mask_seed": 20271107,
+      "windows": 1490,
+      "sequences": 213,
+      "mask_sha256": "72d8d4a9f05864c395a4d84ebf8cab69c3ad2272c9341b3c25f2fe3c60150b7e"
+    },
+    {
+      "fold": 2,
+      "condition": "temporal32",
+      "mask_seed": 20271108,
+      "windows": 1490,
+      "sequences": 213,
+      "mask_sha256": "9261552b193be55af88ac54b56316ce8e0d944a51859047f260b676697f00904"
+    },
+    {
+      "fold": 2,
+      "condition": "temporal48",
+      "mask_seed": 20271109,
+      "windows": 1490,
+      "sequences": 213,
+      "mask_sha256": "67102e0662e6e73cf082bb5abb5e44fcc83ae4487543d212df9b986690498978"
+    },
+    {
+      "fold": 2,
+      "condition": "mixed",
+      "mask_seed": 20271110,
+      "windows": 1490,
+      "sequences": 213,
+      "mask_sha256": "8be04a54411146e43d299d4407562e464199f00862b8e7ee91eb5c707df73324"
+    },
+    {
+      "fold": 3,
+      "condition": "limb24",
+      "mask_seed": 20271101,
+      "windows": 1911,
+      "sequences": 295,
+      "mask_sha256": "e3d35ca868b92922d69208b2b8539bc3023c9fb67c4ebd6a732ccb3e861267cd"
+    },
+    {
+      "fold": 3,
+      "condition": "limb36",
+      "mask_seed": 20271102,
+      "windows": 1911,
+      "sequences": 295,
+      "mask_sha256": "1f39261b55fd28c50d5fece615cf8a4e3db3ddc0f0ebd5effaa87b5ca47da59b"
+    },
+    {
+      "fold": 3,
+      "condition": "limb48",
+      "mask_seed": 20271103,
+      "windows": 1911,
+      "sequences": 295,
+      "mask_sha256": "56d95e03f1f649b8a273e3be3338b177b3aa0dc11ce45c689282851760b164c3"
+    },
+    {
+      "fold": 3,
+      "condition": "limb60",
+      "mask_seed": 20271104,
+      "windows": 1911,
+      "sequences": 295,
+      "mask_sha256": "cc9440bb2aea95d1a70c69ec21a85f53e0683b1f75834bc534f0a95213be952e"
+    },
+    {
+      "fold": 3,
+      "condition": "limb72",
+      "mask_seed": 20271105,
+      "windows": 1911,
+      "sequences": 295,
+      "mask_sha256": "6fd2b645e13ed6a99109fe1eb3189c4b52b35d51e4c2389d9201552862a780d0"
+    },
+    {
+      "fold": 3,
+      "condition": "limb84",
+      "mask_seed": 20271106,
+      "windows": 1911,
+      "sequences": 295,
+      "mask_sha256": "3092d2690a0dccccdab60bbb5c1635e8c0e2ef4542f9b65765b1aea6091cb661"
+    },
+    {
+      "fold": 3,
+      "condition": "limb96",
+      "mask_seed": 20271107,
+      "windows": 1911,
+      "sequences": 295,
+      "mask_sha256": "bd9d0c91d49c3747bc33c06994531cb58fe565c30e0bf6c6e9a10b54f6f2832d"
+    },
+    {
+      "fold": 3,
+      "condition": "temporal32",
+      "mask_seed": 20271108,
+      "windows": 1911,
+      "sequences": 295,
+      "mask_sha256": "f2f331ced72e31a02e060085aebeb5e628226397b93c50c4c1acc5a287d691e2"
+    },
+    {
+      "fold": 3,
+      "condition": "temporal48",
+      "mask_seed": 20271109,
+      "windows": 1911,
+      "sequences": 295,
+      "mask_sha256": "f22fdd7085a618fd7abfa11adefb6a0c39c9993af650d36220f9ec97fc212c0e"
+    },
+    {
+      "fold": 3,
+      "condition": "mixed",
+      "mask_seed": 20271110,
+      "windows": 1911,
+      "sequences": 295,
+      "mask_sha256": "d6ba6df812ca86cb79ee5f163aa753365faeac8a20fa993b0778fcd7903d2d33"
+    },
+    {
+      "fold": 4,
+      "condition": "limb24",
+      "mask_seed": 20271101,
+      "windows": 1733,
+      "sequences": 272,
+      "mask_sha256": "b9dd603dc5dc1f2430b503fe2c69233f51c4c455ed95b9954c1d9735fb09dade"
+    },
+    {
+      "fold": 4,
+      "condition": "limb36",
+      "mask_seed": 20271102,
+      "windows": 1733,
+      "sequences": 272,
+      "mask_sha256": "e773faae65b811995cb56439bdd4efdff1cf08d74816ed84a976ae5b3bc08949"
+    },
+    {
+      "fold": 4,
+      "condition": "limb48",
+      "mask_seed": 20271103,
+      "windows": 1733,
+      "sequences": 272,
+      "mask_sha256": "13a1899ee7c1921a666dd6e91e0ce9cd6e2804f9e2b47aadf8799a218a7a7add"
+    },
+    {
+      "fold": 4,
+      "condition": "limb60",
+      "mask_seed": 20271104,
+      "windows": 1733,
+      "sequences": 272,
+      "mask_sha256": "43702cb5c227273091f8f5f735636659b95ada73acb75cb150316bbae9d19ead"
+    },
+    {
+      "fold": 4,
+      "condition": "limb72",
+      "mask_seed": 20271105,
+      "windows": 1733,
+      "sequences": 272,
+      "mask_sha256": "604116c02742d007f3a50a0adb3a06f52b8fba1fad5b4918181460a26b96dd09"
+    },
+    {
+      "fold": 4,
+      "condition": "limb84",
+      "mask_seed": 20271106,
+      "windows": 1733,
+      "sequences": 272,
+      "mask_sha256": "1df24500a38cd8b57f50d5d625d3824a83a673f6b95e4e558a7bbbc98d720cfe"
+    },
+    {
+      "fold": 4,
+      "condition": "limb96",
+      "mask_seed": 20271107,
+      "windows": 1733,
+      "sequences": 272,
+      "mask_sha256": "3429031da3417c82765411fbfb8d701d055a7b15a13bd368c85ee985624ccd38"
+    },
+    {
+      "fold": 4,
+      "condition": "temporal32",
+      "mask_seed": 20271108,
+      "windows": 1733,
+      "sequences": 272,
+      "mask_sha256": "e73d75c27b323014b8a585e4f050f8e434518268f8e031142248a3a883376f2e"
+    },
+    {
+      "fold": 4,
+      "condition": "temporal48",
+      "mask_seed": 20271109,
+      "windows": 1733,
+      "sequences": 272,
+      "mask_sha256": "6e2c0995e3f9584719067ce83acf0dcb6d6fb5e52a4f0b04faa9188c777dc04b"
+    },
+    {
+      "fold": 4,
+      "condition": "mixed",
+      "mask_seed": 20271110,
+      "windows": 1733,
+      "sequences": 272,
+      "mask_sha256": "396fe8cda02b40685c5a79eda82a66b3a378445ab46ed6e864614a1586734f29"
+    }
+  ],
+  "widths": [
+    9,
+    33,
+    97
+  ],
+  "endpoints": {
+    "limb24": [
+      "limb24"
+    ],
+    "limb36": [
+      "limb36"
+    ],
+    "limb48": [
+      "limb48"
+    ],
+    "limb60": [
+      "limb60"
+    ],
+    "limb72": [
+      "limb72"
+    ],
+    "limb84": [
+      "limb84"
+    ],
+    "limb96": [
+      "limb96"
+    ],
+    "temporal32": [
+      "temporal32"
+    ],
+    "temporal48": [
+      "temporal48"
+    ],
+    "mixed": [
+      "mixed"
+    ],
+    "L": [
+      "limb60",
+      "limb72",
+      "limb84",
+      "limb96"
+    ],
+    "W": [
+      "temporal32",
+      "temporal48"
+    ]
+  },
+  "synthetic_checks_passed": [
+    "adjacent-endpoint P3 formula",
+    "mixed multiple gaps",
+    "window boundaries",
+    "no endpoint",
+    "all-blind fallback",
+    "nonempty constant support",
+    "right-endpoint distinguishing local and whole-gap",
+    "independent explicit-set reference",
+    "T0.3 max-pool agreement",
+    "multi-joint orientation"
+  ],
+  "bootstrap": {
+    "unit": "genre + choreography; sorted pooled groups sampled with replacement",
+    "repetitions": 10000,
+    "seed": 20261114,
+    "interval_percentiles": [
+      2.5,
+      97.5
+    ],
+    "shared_draw_counts_sha256": "31667b3905ddb236c18730f0a11dbd7dcad2c8b0932b3a2481dbb54001d57be4",
+    "draw_counts_digest_format": "little-endian signed 64-bit C-order counts"
+  },
+  "window_weighting": "equal eligible windows per sequence, then equal conditions within L/W and equal sequences",
+  "pooled_counts": "sum counts over included sequences and conditions; point estimate only",
+  "rows": {
+    "g2a_p3_geometry_post_hoc.csv": 132,
+    "g2a_p3_contrasts_post_hoc.csv": 36
+  },
+  "output_sha256": {
+    "g2a_p3_geometry_post_hoc.csv": "ba9e823096c89dea393cf7401e22a8cdef2c1febbca83626ba046eba9d1b4749",
+    "g2a_p3_contrasts_post_hoc.csv": "46635583324a6afa7b637fa8eb055aa9f446412d3820758ff2bb00bf295d9906"
+  }
+}

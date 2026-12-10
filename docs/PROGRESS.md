@@ -82,6 +82,12 @@
 
 ## 工作记录
 
+### 2026-12-10 · Codex · 完成 G2a 掩码几何事后分析
+
+- 按 PR #51 获批范围，只访问冻结测试窗口的序列名、长度及协议掩码。一次处理五折十条件，覆盖 1,363 条序列、197 个编舞组、8,974 个固定窗。合成检查和正式可达性、守恒、配对重算核对均通过。
+- 97 抽头下，L 和 W 的结构常数帧分别为 75.02% 和 73.21%。落在整段 P3 零空间缺口内的帧分别为 2.61% 和 30.30%。两套比例的分母为双侧缺口的缺失关节帧，点估计按序列等权。
+- [几何汇总](../fractional_motion_repair/results/revision/g2a_p3_geometry_post_hoc.csv)和[窗宽配对比较](../fractional_motion_repair/results/revision/g2a_p3_contrasts_post_hoc.csv)均标为 `post_hoc`，已交 Claude 审查。[来源清单](../fractional_motion_repair/results/revision/g2a_p3_manifest_post_hoc.json)
+
 ### 2026-12-10 · claude · G 组实验排队
 
 - **完成**：按作者"先把实验做了，看结果再定"，把 G2 讨论里批准的事后实验写成实验收尾队列的 G 组，原 E 组重排，写法上的分歧暂缓。
