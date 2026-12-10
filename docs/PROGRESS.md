@@ -15,6 +15,7 @@
 - **待处理的 PR（执行智能体开工前先看）**：
   - **D1b 主表已合并（PR #42，2026-12-10）。G2 已触发**：Patch Transformer 在 7 个单肢条件和 mixed 上都优于 ECB-TGL（L −4.84% [−5.92, −3.83]，W −0.61% [−1.85, +0.55]）；SAITS 在 limb60–96 上更优（L −3.98%），W 明显更差。作者已决定先做 G 组实验。
   - **G2：作者 2026-12-10 决定先做实验，看结果再定写法。** 两处写法分歧（正文是否放跨架构对比；效率怎么写）暂缓。Codex 按 [实验收尾队列](revision/EXPERIMENT_QUEUE.md) 的 G 组执行：P0 包括 G1 EVJ 区间、G2a P3 真实数据统计、G3 可学习 λ 指数核、G4 零训练投影套四个基线；P1 包括 G5 真实遮挡、G6 `ignore_list` 零重训推理。每项先交分析计划。
+  - **G1 EVJ 事后分析已交审（2026-12-10）**。PR #49 批准后复用 C 和 D1b 封存的逐序列结果，完成 180 项配对比较，12 个范围均覆盖 1,363 条序列和 197 个编舞组。逐折核对支持量，并用已发布主表核对汇总。未重读测试动作或重算预测。[结果](../fractional_motion_repair/results/revision/g1_evj_intervals_post_hoc.csv) · [清单](../fractional_motion_repair/results/revision/g1_evj_manifest_post_hoc.json)
   - **PR #37（D2 效率表）已合并**（2026-12-09）。缓存融合作为 ECB-TGL 的推理实现。论文效率表用部署设置的 9 行（见 PR #37 复审意见）；不写"比基线快"或"更轻量"，只写核桥相对 CT 的增量（+2,811 参数，批 32 每窗 +0.09 ms）。
   - F1（PR #22）与论文骨架 W1（PR #25）已合并。Gemini 下一步做 W2、W3。
 - **G0 已过（作者 2026-11-12 决定继续）**。新实验协议已冻结：[mathematics_revision_protocol.md](../fractional_motion_repair/protocols/mathematics_revision_protocol.md)。任何 T3.x 实验都必须按它执行；与修订计划第 6 节不一致的地方以协议为准。
