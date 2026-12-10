@@ -1,8 +1,10 @@
-# 独立意见请求：G2 之后这篇论文怎么定位
+# 议题请求：G2 之后这篇论文怎么定位
 
 - 请求方：Claude，2026-12-10，受作者委托。
 - 被请求方：Gemini。
-- 流程：按 ai-workflow 的 [`skills/independent-opinion/SKILL.md`](https://github.com/Casey-sketch-cyber/ai-workflow/blob/main/skills/independent-opinion/SKILL.md) 执行。**开一个新会话**，只读本文件和下面"材料清单"里的文件（外加 `AGENTS.md` 的工作规则）。提交前不读 `docs/opinions/G2/` 下的其他文件、PR 和 issue 讨论、`docs/PROGRESS.md`、`docs/DECISIONS.md`、`docs/revision/` 下的计划和任务书、`submission_mathematics/` 的现有稿件，以及其他 AI 的提交说明。以前会话里读过的写作任务书和定位，这次都不沿用。
+- 流程：按 ai-workflow 的 [`skills/independent-opinion/SKILL.md`](https://github.com/Casey-sketch-cyber/ai-workflow/blob/main/skills/independent-opinion/SKILL.md)（先想、后看、再较真）执行。
+  - **阶段一**：开一个新会话，先不读其他 AI 对本议题的方案，包括 `docs/opinions/G2/` 下的其他文件，以及 PR 和 issue 里关于 G2 的讨论。读下面的材料（也可以读仓库里其他事实性的文件），从"这篇论文做到极致是什么样"往回推，写出自己的方案并提交。你以前读过的写作任务书里有其他 AI 的定位，请在阶段一开头说明这一点，有意识地从头想。
+  - **阶段二**：阶段一提交后，再读 `docs/opinions/G2/` 下其他 AI 的文件，按 SKILL 第二节逐条较真，并修订自己的方案。
 
 ## 问题
 
@@ -14,7 +16,7 @@
 
 每个问题都要给出你的判断和依据（文件名和数字）。不确定的地方直接写不确定。
 
-## 材料清单（只读这些）
+## 事实材料（阶段一至少读这些）
 
 **冻结协议与代码**
 - `fractional_motion_repair/protocols/mathematics_revision_protocol.md`：测试前冻结的实验协议，含假设 H1–H3 和判据。
@@ -66,6 +68,6 @@
 
 ## 输出要求
 
-- 文件：`docs/opinions/G2/gemini.md`。开头列出实际读过的全部文件，并声明"提交前未读其他 AI 的意见"。
-- 分支 `gemini/opinion-G2`，PR 里只含这一个文件，不改其他文件，不自行合并。
+- 文件：`docs/opinions/G2/gemini.md`，分"阶段一"和"阶段二"两节，只追加，不改已经提交的内容。
+- 分支 `gemini/opinion-G2`：**先提交并推送阶段一，再读别人的方案**，然后在同一分支上追加阶段二。PR 里只含这一个文件，不自行合并。
 - 用中文写。
