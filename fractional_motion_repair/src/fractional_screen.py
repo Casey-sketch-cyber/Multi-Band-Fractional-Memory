@@ -141,9 +141,10 @@ def load_checkpoint(module: nn.Module, path: Path) -> dict[str, list[str]]:
     return {"missing": missing, "unexpected": unexpected}
 
 
-def build_short_expert(checkpoint: Path, device: torch.device) -> nn.Module:
+def build_short_expert(checkpoint: Path, device: torch.device, *, joints: int = 17) -> nn.Module:
     model = TemporalConvNet(
         frames=128,
+        joints=joints,
         width=248,
         dilations=(1, 2, 4, 8, 16, 32),
     )
@@ -155,25 +156,27 @@ def build_short_expert(checkpoint: Path, device: torch.device) -> nn.Module:
     return model
 
 
-def build_long_expert(variant: str) -> tuple[nn.Module, float]:
+def build_long_expert(variant: str, *, joints: int = 17) -> tuple[nn.Module, float]:
     if variant in {"continued", "fractional_loss"}:
         backbone: nn.Module = TemporalConvNet(
             frames=128,
+            joints=joints,
             width=248,
             dilations=(1, 2, 4, 8, 16, 32),
         )
     elif variant == "integer_memory":
-        backbone = MemoryTemporalConvNet(frames=128, mode="integer")
+        backbone = MemoryTemporalConvNet(frames=128, joints=joints, mode="integer")
     elif variant in {"fractional_memory", "fractional_memory_loss"}:
-        backbone = MemoryTemporalConvNet(frames=128, mode="fractional")
+        backbone = MemoryTemporalConvNet(frames=128, joints=joints, mode="fractional")
     elif variant in {"fractional_fixed", "fractional_fixed_loss"}:
         backbone = MemoryTemporalConvNet(
             frames=128,
+            joints=joints,
             mode="fractional",
             learn_orders=False,
         )
     elif variant in REVISION_KERNEL_VARIANTS:
-        backbone = MemoryTemporalConvNet(frames=128, **REVISION_KERNEL_VARIANTS[variant])
+        backbone = MemoryTemporalConvNet(frames=128, joints=joints, **REVISION_KERNEL_VARIANTS[variant])
     else:
         raise ValueError(f"Unknown variant: {variant}")
     model = GapAdaptiveResidualCompletion(
