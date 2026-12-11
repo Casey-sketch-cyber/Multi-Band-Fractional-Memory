@@ -112,9 +112,13 @@ class SaitsCompletion(nn.Module):
         )
         return (first, second, final), observed
 
-    def forward(self, motion: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
+    def forward(
+        self, motion: torch.Tensor, mask: torch.Tensor, *, return_uncovered: bool = False,
+    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
         (_, _, estimate), _ = self._reconstruct(motion, mask)
-        return torch.where(mask.bool(), motion, estimate.reshape_as(motion))
+        uncovered = estimate.reshape_as(motion)
+        covered = torch.where(mask.bool(), motion, uncovered)
+        return (covered, uncovered) if return_uncovered else covered
 
     def training_loss(self, motion: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
         reconstructions, observed = self._reconstruct(motion, mask)
