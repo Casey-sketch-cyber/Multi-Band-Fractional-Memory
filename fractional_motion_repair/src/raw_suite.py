@@ -17,7 +17,6 @@ from torch.utils.data import DataLoader, Dataset
 
 from pilot import (
     AdaptiveKinematicCompletion,
-    BODY_EDGES,
     DurationAwareExpertRouter,
     FixedKinematicCompletion,
     PilotConfig,
@@ -30,7 +29,6 @@ from pilot import (
     train_model,
 )
 from revision_metrics import (
-    COCO_JOINTS,
     diagnostic_fields,
     mean_or_none,
     window_diagnostic_totals,
@@ -42,6 +40,7 @@ from revision_splits import (
     training_split,
 )
 from run_suite import DEFAULT_CONDITIONS, build_model
+from skeleton_config import AIST_SKELETON, skeleton_for_joints
 
 
 class RawWindowDataset(Dataset[torch.Tensor]):
@@ -240,9 +239,13 @@ def evaluate_detailed(
     elapsed = 0.0
     timed_windows = 0
 
-    left = torch.as_tensor([edge[0] for edge in BODY_EDGES], device=device)
-    right = torch.as_tensor([edge[1] for edge in BODY_EDGES], device=device)
+    joint_count = AIST_SKELETON.joint_count
     for batch_index, target in enumerate(loader):
+        if batch_index == 0:
+            joint_count = target.shape[2]
+            edges = skeleton_for_joints(joint_count).edges
+            left = torch.as_tensor([edge[0] for edge in edges], device=device)
+            right = torch.as_tensor([edge[1] for edge in edges], device=device)
         target = target.to(device, non_blocking=True)
         batch_size = len(target)
         sequence_indices = [dataset.records[cursor + offset][0] for offset in range(batch_size)]
@@ -318,7 +321,7 @@ def evaluate_detailed(
     window_means: list[float] = []
     raw_means: list[float] = []
     mm_means: list[float] = []
-    diagnostic_totals = np.zeros((2 + COCO_JOINTS, 2), dtype=np.float64)
+    diagnostic_totals = np.zeros((2 + joint_count, 2), dtype=np.float64)
     for sequence_index, values in sorted(per_sequence.items()):
         name = dataset.names[sequence_index]
         row: dict[str, object] = {

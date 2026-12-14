@@ -57,20 +57,21 @@ DEFAULT_CONDITIONS = (
 )
 
 
-def build_model(name: str, config: PilotConfig) -> tuple[nn.Module, PilotConfig]:
+def build_model(name: str, config: PilotConfig, *, joints: int = 17) -> tuple[nn.Module, PilotConfig]:
     if name == "bigru":
-        return BiGRUCompletion(config.frames), config
+        return BiGRUCompletion(config.frames, joints=joints), config
     if name == "transformer":
-        return TransformerCompletion(config.frames), config
+        return TransformerCompletion(config.frames, joints=joints), config
     if name == "patch_transformer":
-        return PatchTransformerCompletion(config.frames), config
+        return PatchTransformerCompletion(config.frames, joints=joints), config
     if name == "tcn":
-        return TemporalConvNet(config.frames), config
+        return TemporalConvNet(config.frames, joints=joints), config
     if name == "wide_tcn":
-        return TemporalConvNet(config.frames, width=320), config
+        return TemporalConvNet(config.frames, joints=joints, width=320), config
     if name == "matched_tcn":
         return TemporalConvNet(
             config.frames,
+            joints=joints,
             width=248,
             dilations=(1, 2, 4, 8, 16, 32),
         ), config
@@ -78,6 +79,7 @@ def build_model(name: str, config: PilotConfig) -> tuple[nn.Module, PilotConfig]
         return GapAdaptiveResidualCompletion(
             TemporalConvNet(
                 config.frames,
+                joints=joints,
                 width=248,
                 dilations=(1, 2, 4, 8, 16, 32),
             ),
@@ -85,31 +87,32 @@ def build_model(name: str, config: PilotConfig) -> tuple[nn.Module, PilotConfig]
             full_from=8,
         ), config
     if name == "dancefill_gate":
-        return DanceFillGatedNet(config.frames), config
+        return DanceFillGatedNet(config.frames, joints=joints), config
     if name == "gate_fixed":
         return DanceFillGatedNet(
             config.frames,
+            joints=joints,
             learn_gate=False,
             use_severity_prior=False,
         ), config
     if name == "gate_prior_only":
-        return DanceFillGatedNet(config.frames, learn_gate=False), config
+        return DanceFillGatedNet(config.frames, joints=joints, learn_gate=False), config
     if name == "gate_no_graph":
-        return DanceFillGatedNet(config.frames, use_graph=False), config
+        return DanceFillGatedNet(config.frames, joints=joints, use_graph=False), config
     if name == "gate_no_velocity":
-        return DanceFillGatedNet(config.frames, use_velocity=False), config
+        return DanceFillGatedNet(config.frames, joints=joints, use_velocity=False), config
     if name == "gate_short_only":
-        return DanceFillGatedNet(config.frames, branch_mode="short"), config
+        return DanceFillGatedNet(config.frames, joints=joints, branch_mode="short"), config
     if name == "gate_long_only":
-        return DanceFillGatedNet(config.frames, branch_mode="long"), config
+        return DanceFillGatedNet(config.frames, joints=joints, branch_mode="long"), config
     if name == "dancefill_reliability":
-        return DanceFillReliabilityNet(config.frames), config
+        return DanceFillReliabilityNet(config.frames, joints=joints), config
     if name == "reliability_unweighted":
-        return DanceFillReliabilityNet(config.frames, reliability_aware=False), config
+        return DanceFillReliabilityNet(config.frames, joints=joints, reliability_aware=False), config
     if name == "reliability_no_graph":
-        return DanceFillReliabilityNet(config.frames, use_graph=False), config
+        return DanceFillReliabilityNet(config.frames, joints=joints, use_graph=False), config
     if name == "reliability_no_velocity":
-        return DanceFillReliabilityNet(config.frames, use_velocity=False), config
+        return DanceFillReliabilityNet(config.frames, joints=joints, use_velocity=False), config
 
     kwargs: dict[str, object] = {}
     model_config = config
@@ -130,6 +133,7 @@ def build_model(name: str, config: PilotConfig) -> tuple[nn.Module, PilotConfig]
             config.frames,
             config.hankel_window,
             config.hankel_rank,
+            joints=joints,
             **kwargs,
         ),
         model_config,

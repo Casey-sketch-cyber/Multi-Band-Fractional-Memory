@@ -9,6 +9,8 @@ from pathlib import Path
 
 import numpy as np
 
+from skeleton_config import AIST_SKELETON
+
 
 def load_keypoints3d(path: Path) -> np.ndarray:
     with path.open("rb") as handle:
@@ -18,14 +20,16 @@ def load_keypoints3d(path: Path) -> np.ndarray:
     else:
         values = payload
     array = np.asarray(values, dtype=np.float32)
-    if array.ndim != 3 or array.shape[1:] != (17, 3):
-        raise ValueError(f"Expected (T,17,3), got {array.shape} for {path}")
+    if array.ndim != 3 or array.shape[1:] != (AIST_SKELETON.joint_count, 3):
+        raise ValueError(f"Expected (T,{AIST_SKELETON.joint_count},3), got {array.shape} for {path}")
     return array
 
 
 def normalize_pose(keypoints: np.ndarray) -> tuple[np.ndarray, float]:
-    pelvis = (keypoints[:, 11] + keypoints[:, 12]) / 2.0
-    shoulders = (keypoints[:, 5] + keypoints[:, 6]) / 2.0
+    left_hip, right_hip = AIST_SKELETON.center_joints
+    left_shoulder, right_shoulder = AIST_SKELETON.scale_joints
+    pelvis = (keypoints[:, left_hip] + keypoints[:, right_hip]) / 2.0
+    shoulders = (keypoints[:, left_shoulder] + keypoints[:, right_shoulder]) / 2.0
     torso = np.linalg.norm(shoulders - pelvis, axis=1)
     valid = torso[np.isfinite(torso) & (torso > 1e-6)]
     scale = float(np.median(valid)) if len(valid) else 1.0
@@ -43,8 +47,8 @@ def load_confidence(
         payload = pickle.load(handle)
     values = payload.get("keypoints2d") if isinstance(payload, dict) else payload
     array = np.asarray(values)
-    if array.ndim != 4 or array.shape[0] != 9 or array.shape[2:] != (17, 3):
-        raise ValueError(f"Expected (9,T,17,3), got {array.shape} for {member}")
+    if array.ndim != 4 or array.shape[0] != 9 or array.shape[2:] != (AIST_SKELETON.joint_count, 3):
+        raise ValueError(f"Expected (9,T,{AIST_SKELETON.joint_count},3), got {array.shape} for {member}")
     confidence = np.nan_to_num(
         array[..., 2], nan=0.0, posinf=1.0, neginf=0.0
     )
@@ -103,13 +107,13 @@ def main() -> None:
         motion_tmp,
         mode="w+",
         dtype=np.float32,
-        shape=(total_frames, 17, 3),
+        shape=(total_frames, AIST_SKELETON.joint_count, 3),
     )
     confidences = np.lib.format.open_memmap(
         confidence_tmp,
         mode="w+",
         dtype=np.float16,
-        shape=(total_frames, 9, 17),
+        shape=(total_frames, 9, AIST_SKELETON.joint_count),
     )
     scales = np.empty(len(paths), dtype=np.float32)
     confidence_resampled: list[str] = []

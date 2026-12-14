@@ -19,40 +19,12 @@ from torch.nn import functional as F
 from torch.utils.data import DataLoader, Dataset
 
 
-BODY_EDGES = (
-    (5, 6),
-    (5, 7),
-    (7, 9),
-    (6, 8),
-    (8, 10),
-    (5, 11),
-    (6, 12),
-    (11, 12),
-    (11, 13),
-    (13, 15),
-    (12, 14),
-    (14, 16),
-    (0, 5),
-    (0, 6),
-)
+from skeleton_config import AIST_SKELETON, skeleton_for_joints
 
-LIMB_GROUPS = (
-    (5, 7, 9),
-    (6, 8, 10),
-    (11, 13, 15),
-    (12, 14, 16),
-    (5, 6, 7, 8, 9, 10),
-    (11, 12, 13, 14, 15, 16),
-)
 
-BODY_PARTS = (
-    (0, 1, 2, 3, 4),
-    (5, 6, 11, 12),
-    (7, 9),
-    (8, 10),
-    (13, 15),
-    (14, 16),
-)
+BODY_EDGES = AIST_SKELETON.edges
+LIMB_GROUPS = AIST_SKELETON.limb_groups
+BODY_PARTS = AIST_SKELETON.body_parts
 
 REVISION_FOLDS = 5
 
@@ -169,7 +141,7 @@ def load_cache(path: Path, frames: int) -> tuple[np.ndarray, np.ndarray]:
 
 def make_graph_adjacency(joints: int = 17) -> torch.Tensor:
     adjacency = torch.eye(joints, dtype=torch.float32)
-    for left, right in BODY_EDGES:
+    for left, right in skeleton_for_joints(joints).edges:
         adjacency[left, right] = 1.0
         adjacency[right, left] = 1.0
     degree = adjacency.sum(dim=1).clamp_min(1.0)
@@ -184,6 +156,7 @@ def make_mask(
     condition: str,
     generator: torch.Generator,
 ) -> torch.Tensor:
+    limb_groups = skeleton_for_joints(joints).limb_groups
     mask = torch.ones((batch, frames, joints, 1), dtype=torch.float32)
     for item in range(batch):
         current = condition
@@ -212,7 +185,7 @@ def make_mask(
             gap = int(current.removeprefix("limb")) if current.startswith("limb") else 48
             gap = min(max(gap, 1), frames - 1)
             start = int(torch.randint(0, frames - gap + 1, (1,), generator=generator))
-            limb = LIMB_GROUPS[int(torch.randint(len(LIMB_GROUPS), (1,), generator=generator))]
+            limb = limb_groups[int(torch.randint(len(limb_groups), (1,), generator=generator))]
             mask[item, start : start + gap, list(limb), 0] = 0.0
 
     return mask
@@ -534,10 +507,11 @@ class PatchTransformerCompletion(nn.Module):
         super().__init__()
         self.frames = frames
         self.joints = joints
-        self.max_part_joints = max(len(part) for part in BODY_PARTS)
+        self.body_parts = skeleton_for_joints(joints).body_parts
+        self.max_part_joints = max(len(part) for part in self.body_parts)
         self.embedding = nn.Linear(self.max_part_joints * 4, width)
         self.time_position = nn.Parameter(torch.zeros(1, frames, 1, width))
-        self.part_position = nn.Parameter(torch.zeros(1, 1, len(BODY_PARTS), width))
+        self.part_position = nn.Parameter(torch.zeros(1, 1, len(self.body_parts), width))
         spatial_layer = nn.TransformerEncoderLayer(
             d_model=width,
             nhead=4,
@@ -559,7 +533,7 @@ class PatchTransformerCompletion(nn.Module):
         self.spatial_encoder = nn.TransformerEncoder(spatial_layer, num_layers=2)
         self.temporal_encoder = nn.TransformerEncoder(temporal_layer, num_layers=3)
         self.output_heads = nn.ModuleList(
-            [nn.Linear(width, len(part) * 3) for part in BODY_PARTS]
+            [nn.Linear(width, len(part) * 3) for part in self.body_parts]
         )
         nn.init.trunc_normal_(self.time_position, std=0.02)
         nn.init.trunc_normal_(self.part_position, std=0.02)
@@ -574,7 +548,7 @@ class PatchTransformerCompletion(nn.Module):
         batch, frames, _, _ = initial.shape
         part_tokens: list[torch.Tensor] = []
         combined = torch.cat((initial, mask), dim=-1)
-        for part in BODY_PARTS:
+        for part in self.body_parts:
             values = combined[:, :, list(part)]
             padded = torch.zeros(
                 (batch, frames, self.max_part_joints, 4),
@@ -585,13 +559,13 @@ class PatchTransformerCompletion(nn.Module):
             part_tokens.append(self.embedding(padded.flatten(2)))
         tokens = torch.stack(part_tokens, dim=2)
         tokens = tokens + self.time_position + self.part_position
-        parts = len(BODY_PARTS)
+        parts = len(self.body_parts)
         encoded = self.spatial_encoder(tokens.reshape(batch * frames, parts, -1))
         encoded = encoded.reshape(batch, frames, parts, -1).permute(0, 2, 1, 3)
         encoded = self.temporal_encoder(encoded.reshape(batch * parts, frames, -1))
         encoded = encoded.reshape(batch, parts, frames, -1).permute(0, 2, 1, 3)
         residual = torch.zeros_like(initial)
-        for part_index, (part, head) in enumerate(zip(BODY_PARTS, self.output_heads, strict=True)):
+        for part_index, (part, head) in enumerate(zip(self.body_parts, self.output_heads, strict=True)):
             values = head(encoded[:, :, part_index]).reshape(batch, frames, len(part), 3)
             residual[:, :, list(part)] = values.to(residual.dtype)
         uncovered = initial + residual
@@ -860,8 +834,9 @@ class DanceFillReliabilityNet(nn.Module):
 
 
 def bone_lengths(motion: torch.Tensor) -> torch.Tensor:
-    left = torch.as_tensor([edge[0] for edge in BODY_EDGES], device=motion.device)
-    right = torch.as_tensor([edge[1] for edge in BODY_EDGES], device=motion.device)
+    edges = skeleton_for_joints(motion.shape[2]).edges
+    left = torch.as_tensor([edge[0] for edge in edges], device=motion.device)
+    right = torch.as_tensor([edge[1] for edge in edges], device=motion.device)
     return torch.linalg.vector_norm(motion[:, :, left] - motion[:, :, right], dim=-1)
 
 
@@ -872,9 +847,10 @@ def kinematic_project(
     mask: torch.Tensor,
     iterations: int = 3,
 ) -> torch.Tensor:
+    edges = skeleton_for_joints(prediction.shape[2]).edges
     initial = linear_interpolate(observed_motion, mask)
-    left = torch.as_tensor([edge[0] for edge in BODY_EDGES], device=prediction.device)
-    right = torch.as_tensor([edge[1] for edge in BODY_EDGES], device=prediction.device)
+    left = torch.as_tensor([edge[0] for edge in edges], device=prediction.device)
+    right = torch.as_tensor([edge[1] for edge in edges], device=prediction.device)
     observed_bones = torch.linalg.vector_norm(
         observed_motion[:, :, left] - observed_motion[:, :, right], dim=-1
     )
@@ -890,7 +866,7 @@ def kinematic_project(
 
     output = prediction.float().clone()
     for _ in range(max(0, iterations)):
-        for edge_index, (left_joint, right_joint) in enumerate(BODY_EDGES):
+        for edge_index, (left_joint, right_joint) in enumerate(edges):
             left_position = output[:, :, left_joint]
             right_position = output[:, :, right_joint]
             direction = left_position - right_position
@@ -1149,8 +1125,9 @@ def evaluate_method(
 
         pred_bone = bone_lengths(prediction)
         true_bone = bone_lengths(target)
-        left = torch.as_tensor([edge[0] for edge in BODY_EDGES], device=device)
-        right = torch.as_tensor([edge[1] for edge in BODY_EDGES], device=device)
+        edges = skeleton_for_joints(target.shape[2]).edges
+        left = torch.as_tensor([edge[0] for edge in edges], device=device)
+        right = torch.as_tensor([edge[1] for edge in edges], device=device)
         bone_missing = missing[:, :, left] | missing[:, :, right]
         bone_relative = (pred_bone - true_bone).abs() / true_bone.clamp_min(1e-3)
         totals["bone"] += float(bone_relative[bone_missing].sum())
