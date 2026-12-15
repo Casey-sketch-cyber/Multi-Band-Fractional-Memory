@@ -1,0 +1,18 @@
+{
+  "role": "synthetic_joint_information",
+  "seed": 228079,
+  "vector_trials": 2048,
+  "active_branches": {
+    "radical": 340,
+    "quadratic": 390,
+    "linear": 1318
+  },
+  "enlarged_positive_roots": 274,
+  "linear_programs": 128,
+  "max_scaled_moment_error": 1.1372865380946505e-15,
+  "max_scaled_upper_violation": 6.471199623996234e-15,
+  "max_scaled_witness_shortfall": 1.0240028043426162e-07,
+  "witness_epsilon": 1e-07,
+  "max_scaled_root_error": 3.3117678163248826e-16,
+  "max_lp_excess": 0.0
+}

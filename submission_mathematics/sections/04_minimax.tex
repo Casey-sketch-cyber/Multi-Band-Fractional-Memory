@@ -166,10 +166,16 @@ Taking $\epsilon$ to zero proves sharpness. At $w=0$ both sides vanish. Finally,
 \end{proof}
 
 % Interpretation
+Equation~\eqref{eq:marginal} also extends Equation~\eqref{eq:sharp} to dimension one. For any fixed $w$ and $A>0$, choose a single shift with total weighted length $H>\max(|B|,2Aw-B)$. The first branch then applies, and the construction uses only scalar multiples of that shift.
+
+% Interpretation
 Knowing how large the shifts are limits the slope of the worst-case loss beyond $C/A$. Within the protected interval the larger uncertainty comes from the unknown errors conditional on each shift. The limiting construction permits arbitrarily large error lengths. Theorem~\ref{thm:finite} shows how specifying their weighted sum can improve the bound.
 
 % Interpretation
-Joint information about both fields can help. For two unit-weight entries with $r_1=r_2=1$, shift lengths 1 and 3, and $B=4$, both angles must be zero. Then $A=5$ and the two-statistic cap is $0.8$, yet $\Delta(w)=|1-w|+|1-3w|-2$ is nonpositive throughout $[0,1]$. Appendix~\ref{app:joint} gives the exact envelope for paired lengths and a necessary and sufficient condition for this enlargement.
+The answer changes if we retain both $R$ and $H$. For $0<B<A$, Appendix~\ref{app:both} shows that the cap increases exactly when $H^2>2AR$. This can happen only if some shift is applied to an exactly correct prediction. The appendix also gives the sharp envelope for those four scalar sums.
+
+% Interpretation
+Information about individual pairs can also help. For two unit-weight entries with $r_1=r_2=1$, shift lengths 1 and 3, and $B=4$, both angles must be zero. Then $A=5$ and the two-statistic cap is $0.8$, yet $\Delta(w)=|1-w|+|1-3w|-2$ is nonpositive throughout $[0,1]$. Appendix~\ref{app:joint} gives the exact envelope for paired lengths and a necessary and sufficient condition for this enlargement.
 
 % Summary
 Table~\ref{tab:information} separates the two questions a calibration method must answer. The first is where the guarantee ends. The second is how much improvement the available information certifies inside that interval.
@@ -188,6 +194,7 @@ None & $Q(w)$ & $u$ & Theorem~\ref{thm:sharp}\\
 Total baseline error $R>0$ & $\Psi_R(w)\leq Q(w)$ & $u$ & Theorem~\ref{thm:finite}\\
 Errors or shifts fixed by index & Can be below $Q(w)$ & $u$ & Corollary~\ref{cor:fixed}\\
 Shift distribution, masses divisible & $Q(w)$ & $u$ & Theorem~\ref{thm:marginal}\\
+Total error $R$ and shift length sum $H$ & Equation~\eqref{eq:both} & At least $u$ & Proposition~\ref{prop:both}\\
 Paired error and shift lengths & Equation~\eqref{eq:paired} for $w>0$ & At least $u$ & Proposition~\ref{prop:paired}\\
 \bottomrule
 \end{tabular}

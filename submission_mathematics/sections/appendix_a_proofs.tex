@@ -1,5 +1,53 @@
 \section[\appendixname~\thesection]{Scope of the Guarantees}\label{app:proofs}
 
+\subsection{Knowing Both the Baseline Error and the Shift Distribution}\label{app:both}
+
+% Challenge
+Neither the baseline error $R$ nor the marginal distribution $\mu$ of the proposed shifts can by itself enlarge the admissible interval in Theorem~\ref{thm:sharp}. Their combination can. It suffices to add two scalar sums to $A,B$ to capture this effect.
+
+\begin{Proposition}[Joint information]\label{prop:both}
+Fix feasible $A>0$, $B$, $R$ and $\mu$ in dimension $p\geq2$, allowing division of each shift mass as in Theorem~\ref{thm:marginal}. Put $H=\int\norm{z}\,{\rm d}\mu(z)$, $C=(H+B)/2$, $s=\sqrt{2AR}$, $c_0=\max(0,H-s)$ and $b=B+c_0$. For $w\geq0$ the sharp upper bound on $\Delta(w)$ is
+\begin{equation}\label{eq:both}
+ \begin{cases}
+ c_0w+\sqrt{R^2+2R(Aw^2-bw)}-R, & Aw<b,\\
+ Q(w), & b\leq Aw\leq C,\\
+ Hw-C^2/A, & Aw>C.
+ \end{cases}
+\end{equation}
+The same bound holds if only $H$ is specified in place of $\mu$. For $B>0$, the positive zero is
+\begin{equation}\label{eq:bothroot}
+ w_*=\frac{B}{A-c_0^2/(2R)} .
+\end{equation}
+Thus for $0<B<A$ the cap increases strictly if and only if $H^2>2AR$.
+\end{Proposition}
+
+\begin{proof}
+Write $P=\sum_{r_i>0}\alpha_i\norm{z_i}$ and let $y=B+H-P$ denote the sum of signed projections on the positive-error entries. Then $|y|\leq P$ and Cauchy--Schwarz gives $P\leq s$. Hence $C\leq P\leq m=\min(H,s)$ and $b=2C-m\leq y\leq C$. For $w>0$ the upper bound in the proof of Theorem~\ref{thm:finite} is decreasing for $y>Aw$. When $Aw<b$ it is therefore largest at $y=b$. For $Aw\geq b$ use the upper bound in Theorem~\ref{thm:marginal}.
+
+For sharpness, the case $w=0$ is immediate. Take $w>0$. If $C=0$, $B=-H$ forces each nonzero shift to meet an exact prediction or an error pointing in the opposite direction. The increment is $Hw$. Otherwise set
+\[
+ y=\min(C,\max(b,Aw)),\qquad P=2C-y,\qquad u=y/P .
+\]
+At each nonzero shift $z$, split off a fraction $P/H$ of the mass. On this fraction, choose errors of length $T\norm{z}$ making an angle with $z$ whose cosine is $u$. Set all remaining errors to zero. The same positive random variable $T$ with at most two values is used at each shift. To preserve the required moments it suffices to arrange
+\begin{equation}\label{eq:twomeans}
+ \mathbb E T=R/P,\qquad \mathbb E (1/T)=2A/P .
+\end{equation}
+
+If $Aw<b$, put $\kappa=2w(b-Aw)/R$. The polynomial
+$\kappa t^2-2wut+w^2$ at $t=R/P$ equals $w^2(1-2AR/P^2)\leq0$. Its two positive roots, possibly equal, therefore bracket $R/P$. Use masses on these roots with mean $R/P$. Dividing the polynomial identity by $T$ and averaging gives the second equation in~\eqref{eq:twomeans}. The ratio of the corrected to the original length at each positive error is $\sqrt{1-\kappa}$, giving equality in the Cauchy--Schwarz bound.
+
+If $Aw\geq b$, put $t_0=P/(2A)$ and $a=R/P\geq t_0$. Take $T=t_0$ when $a=t_0$. Otherwise use the two values
+\[
+ (1-\epsilon)t_0,\qquad t_0+(a-t_0)/\epsilon,\qquad 0<\epsilon<1,
+\]
+with probabilities giving mean $a$. Substitution gives $\mathbb E(1/T)=1/t_0$. As $\epsilon$ decreases to zero, the probability of the larger value tends to zero. The absolute change in length is at most $w\norm{z}$, so the limiting increment is the one for $T=t_0$. If $y=Aw$, the positive errors retain their lengths and the remaining mass contributes $(y-B)w=Q(w)$. If $Aw>C$, then $P=y=C$ and $w>2t_0$. The aligned positive errors and the exact predictions together give $Hw-C^2/A$. These constructions work for every feasible $\mu$ with total shift length $H$.
+
+For $B>0$, we have $0\leq c_0<b\leq s$, so the denominator in Equation~\eqref{eq:bothroot} is positive. The proposed root satisfies $Aw_*\leq b$ since $bc_0\leq s^2$. Also $R>c_0w_*$ since $2Bc_0+c_0^2=b^2-B^2<s^2$. Squaring the zero equation on the first branch therefore introduces no spurious root. The formulas agree at the joins. The envelope is convex with negative initial slope, so this is its unique positive zero.
+\end{proof}
+
+% Example
+For example, take a unit shift of total mass one. Give three quarters of that mass aligned errors of length $3/8$ and the remainder zero error. Then $A=1$, $B=1/2$, $R=9/32$ and $H=1$. The cap based on $A,B$ is $1/2$. Knowing $R,H$ as well raises it to $9/16$. The reason is that at least $H-s=1/4$ of the weighted shift length must belong to exact predictions. These linear costs restrict the configurations that can achieve equality in Lemma~\ref{lem:remainder}.
+
 \subsection{When Both Lengths Are Available}\label{app:joint}
 
 % Method
