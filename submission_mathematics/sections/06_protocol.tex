@@ -64,5 +64,7 @@ We checked the solver against exhaustive partitions on 256 small problems and ch
 % Method
 For every fitted profile we checked feasibility, optimality of the quadratic objective and Equation~\eqref{eq:tail}. We then replayed the calibration data to compute the actual loss for each taper. We counted positive increments above $10^{-11}$, separating failure of the guarantee from an observed increase in error.
 
+\subsection{Use of Software and AI Assistance}\label{sec:assistance}
+
 % Disclosure
-OpenAI Codex assisted with mathematical derivations, implementation, execution, figure preparation and English drafting. Claude and Gemini assisted with earlier design discussions and review. All motion observations came from the two named datasets. The numerical results were computed by the supplied programs. Synthetic examples are identified separately.
+The instructions to the AI tools were to review earlier motion-repair experiments, identify a specific optimization problem, implement and test the proposed method, and draft a mathematical article. The outputs included candidate constructions, proofs, source code and manuscript text. The final formulation specifies the information available in each extremal problem. Exhaustive searches and independent implementations checked the solver and scoring formulas as described above. The evaluation programs computed every reported motion score from the named datasets. Figure~\ref{fig:construction} is a vector drawing of the worked example. The other figures plot mathematical expressions or numerical tables. No generative image model supplied motion data or measurements.

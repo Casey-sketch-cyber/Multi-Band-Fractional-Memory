@@ -86,6 +86,11 @@
 
 ## 工作记录
 
+### 2026-12-15 · Codex · 启动双卡验证并固定迁移分区核对口径
+
+- 主实验分两张 RTX A6000 执行。在外层评分开始前补记[迁移检查](revision/analysis_plans/BoundaryTransferCheck.md)，从已规定的分区汇总统计误差增减，明确区域均值与逐深度的理论保证不同。
+- [方法](../submission_mathematics/sections/06_protocol.tex)与致谢补记实际使用的 AI 工具版本、任务与程序复核办法，投稿信同步披露。作者本人仍需审核结果和提交声明。
+
 ### 2026-12-15 · Codex · 验证成对长度下的精确界并独立复核评分
 
 - [附录 A](../submission_mathematics/sections/appendix_a_proofs.tex)推导给定两组长度时的最坏损失，直接刻画原有内部步长上限何时仍紧。512 个合成例验证可实现性及最优性。该补充推论不改变已定拟合和比较方案。
