@@ -90,7 +90,7 @@
 
 - [附录 A](../submission_mathematics/sections/appendix_a_proofs.tex)推导给定两组长度时的最坏损失，直接刻画原有内部步长上限何时仍紧。512 个合成例验证可实现性及最优性。该补充推论不改变已定拟合和比较方案。
 - [评分复核](../fractional_motion_repair/reproduction/boundary/check_metrics.py)独立重算两种骨架 12 个合成窗口的 264 项数值，对照逐帧速度差、加速度差、骨长、接缝、分层误差与不等序列权重。全部吻合。
-- 核验 AIST++ 60 份训练收据、检查点和 8129 轮历史。补充数据出处，当前 32 条参考文献都有引用。pdfLaTeX 编译已排除附录编号重复，投稿包脚本会拒绝草稿标记、缺失引用和未对齐的构建输入。
+- 核验 AIST++ 60 份训练收据、检查点和 8129 轮历史。补充数据出处，目前[32 条文献](../submission_mathematics/CITATION_VERIFICATION.md)都有引用，25 条用 Crossref、1 条用 DataCite、6 条用会议或预印本来源交叉核对。AIST++ 改用 DOI 出版版的页码。pdfLaTeX 编译已排除附录编号重复，投稿包脚本会拒绝草稿标记、缺失引用和未对齐的构建输入。
 
 ### 2026-12-15 · Codex · 完成方法推导、可复现程序和数值检验
 

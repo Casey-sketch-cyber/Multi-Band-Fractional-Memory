@@ -77,7 +77,7 @@
 | 外层比较与运动代价 | 同目录 boundary_scores.csv、boundary_effects.csv 和 boundary_splits.csv | 待核 |
 | 代价与训练 | 同目录 boundary_timing.csv、boundary_training.csv、boundary_manifest.json | 待核 |
 | 同骨干近邻方法 | 同目录 boundary_pcr_effects.csv、boundary_pcr_training.csv 与 boundary_pcr_manifest.json | 待核 |
-| 文献 | submission_mathematics/references.bib | 32 条来源，含原数据出处 |
+| 文献 | submission_mathematics/references.bib | [32 条来源](../submission_mathematics/CITATION_VERIFICATION.md)，26 条通过 DOI 元数据交叉核对，6 条使用会议、预印本与软件来源 |
 
 ## 9. 最终自检
 

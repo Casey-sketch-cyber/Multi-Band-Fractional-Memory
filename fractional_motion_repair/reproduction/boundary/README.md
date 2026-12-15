@@ -42,7 +42,8 @@ Files in `fractional_motion_repair/results/revision` have the prefix `boundary_`
 | timing.csv | Paired timing experiment in milliseconds per 32 windows |
 | pcr_training.csv and pcr_effects.csv | Matched comparison with the adapted PCR-SAITS model |
 | manifest.json, diagnostics_manifest.json and pcr_manifest.json | Content hashes and provenance for each computation |
-| implementation_checks.json, theory_checks.json and fixed_field_checks.json | Synthetic numerical checks in the experiment and development environments |
+| implementation_checks.json, theory_checks.json and fixed_field_checks.json | Synthetic checks of extremal examples, ordered optimization and transport |
+| paired_length_checks.json and metric_checks.json | Synthetic checks of both known lengths, the scoring code and invariance |
 
 The numerical CSV files contain decimal values without paper rounding. A positive percentage is a reduction. `monotone` identifies MBC, `ordered` removes the stratum caps, and `observed_bridge` interpolates discrepancies at the visible anchors before overwriting the network output. L and W use the durations listed in the accompanying protocol. Errors within each dataset are in the units defined in the manuscript. A blank estimate or interval denotes unavailable support or a quantity excluded by design. The figure code uses medians and interquartile ranges across fits for the gain curves. Depth-wise reductions use their own supports and denominators and should not be added to recover the overall percentage.
 
