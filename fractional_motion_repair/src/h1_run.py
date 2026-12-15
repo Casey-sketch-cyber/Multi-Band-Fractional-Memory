@@ -142,6 +142,8 @@ def verify_references(args: argparse.Namespace) -> tuple[Path, dict, dict, dict,
     binding = {
         "analysis_role": ROLE, "test_set_accessed": False, "fold": FOLD,
         "approval": {"merge_commit": APPROVAL, "review_url": REVIEW, "plan_sha256": PLAN_SHA},
+        "execution": {"kind": "development_amp_replay", "independent_review": False,
+                      "recovery_note_sha256": digest(PLAN.with_name("H1_AMP.md"))},
         "source_sha256": source_hashes(), "dependencies": dependencies,
         "d1b_freeze_sha256": D1B_SHA, "c_freeze_sha256": C_SHA, "g4_validated_inputs_sha256": G4_SHA,
         "cache_metadata_sha256": baseline["metadata"]["sha256"], "ignore_list_sha256": baseline["ignore_list"]["sha256"],
@@ -222,6 +224,39 @@ def initial_backbone_sha256(model: torch.nn.Module) -> str:
     return fingerprint.hexdigest()
 
 
+def step_with_amp(model, optimizer, scaler) -> dict | None:
+    """Match D1b's GradScaler policy while distinguishing an overflow from a bad norm."""
+    scaler.unscale_(optimizer)
+    parameters = [p for p in model.parameters() if p.grad is not None]
+    require(bool(parameters), "Missing gradients")
+    norm = torch.nn.utils.get_total_norm([p.grad for p in parameters])
+    if torch.isfinite(norm):
+        torch.nn.utils.clip_grads_with_norm_(parameters, 1.0, norm)
+        scaler.step(optimizer)
+        scaler.update()
+        return None
+
+    # A finite-gradient reduction overflow would not be caught by GradScaler.
+    bad = [name for name, p in model.named_parameters()
+           if p.grad is not None and not torch.isfinite(p.grad).all()]
+    require(scaler.is_enabled() and bad, "Nonfinite gradient norm without an AMP overflow")
+    before = scaler.get_scale()
+
+    def fail_on_update(*_):
+        raise FloatingPointError("Optimizer tried to apply a nonfinite gradient")
+
+    guard = optimizer.register_step_pre_hook(fail_on_update)
+    try:
+        scaler.step(optimizer)
+        scaler.update()
+    finally:
+        guard.remove()
+    after = scaler.get_scale()
+    require(math.isfinite(before) and 0 < after < before, "AMP failed to reduce the loss scale")
+    require(all(torch.isfinite(p).all() for p in model.parameters()), "Nonfinite parameters after AMP skip")
+    return {"scale_before": before, "scale_after": after, "gradient_tensors": bad}
+
+
 def train(args: argparse.Namespace) -> None:
     from h1_models import build_h1_model
 
@@ -252,13 +287,14 @@ def train(args: argparse.Namespace) -> None:
 
     history, best_state, best_score, stale = [], None, math.inf, 0
     selected_bands = []
+    amp_skips = []
     started = now()
     write_json(directory / "initial_bands.json", {"bands": after_epoch(model)}, exclusive=True)
     for epoch in range(1, config.epochs + 1):
         train_loader.dataset.set_epoch(epoch)
         model.train()
         loss_sum, windows = 0.0, 0
-        for target in train_loader:
+        for batch, target in enumerate(train_loader, start=1):
             target = target.to(device, non_blocking=True)
             mask = make_mask(len(target), target.shape[1], target.shape[2], "train", generator).to(device)
             optimizer.zero_grad(set_to_none=True)
@@ -266,12 +302,15 @@ def train(args: argparse.Namespace) -> None:
                 loss = model.training_loss(target, mask, config)
             require(bool(torch.isfinite(loss)), f"Nonfinite training loss at epoch {epoch}")
             scaler.scale(loss).backward()
-            scaler.unscale_(optimizer)
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0, error_if_nonfinite=True)
-            scaler.step(optimizer)
-            scaler.update()
+            skipped = step_with_amp(model, optimizer, scaler)
+            if skipped is not None:
+                event = {"epoch": epoch, "batch": batch, **skipped}
+                amp_skips.append(event)
+                print(json.dumps({"amp_skipped_update": event}), flush=True)
             loss_sum += float(loss.detach()) * len(target)
             windows += len(target)
+        require(sum(item["epoch"] == epoch for item in amp_skips) < len(train_loader),
+                f"No finite optimization step at epoch {epoch}")
         score = float(evaluate_method(model, val_loader, "mixed", seed + 1000, device, warmup=False)["mpjpe"])
         require(math.isfinite(score) and windows > 0, f"Bad validation score or support at epoch {epoch}")
         bands = after_epoch(model)
@@ -302,7 +341,7 @@ def train(args: argparse.Namespace) -> None:
         "checkpoint": file_record(path), "history": file_record(directory / "history.json"),
         "initial_bands": file_record(directory / "initial_bands.json"),
         "intent": file_record(directory / "training_intent.json"),
-        "selected_epoch": selected["epoch"], "trained_epochs": len(history),
+        "selected_epoch": selected["epoch"], "trained_epochs": len(history), "amp_skips": amp_skips,
         "initial_backbone_sha256": initialization_sha256,
         "selected_val_mpjpe": best_score, "selected_bands": selected_bands,
         "parameters": sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad),
@@ -440,7 +479,7 @@ def publish(args: argparse.Namespace) -> None:
             {
                 **{key: record[key] for key in ("method", "arm", "seed", "parameters", "selected_epoch",
                                                "trained_epochs", "selected_val_mpjpe", "selected_bands",
-                                               "receipt_sha256", "runtime", "started_at_utc", "completed_at_utc",
+                                               "receipt_sha256", "runtime", "started_at_utc", "completed_at_utc", "amp_skips",
                                                "initial_backbone_sha256")},
                 **{f"{key}_sha256": record[key]["sha256"] for key in ("checkpoint", "history", "initial_bands", "intent")},
             } for record in records
