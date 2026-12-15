@@ -103,6 +103,17 @@ If $w>0$ and $Q(w)\leq0$, then $Aw\leq B\leq s$, so $y_*=B$ and Equation~\eqref{
 % Interpretation
 For a protected gain, knowing $R$ sharpens the bound to $\sqrt{R^2+2R Q(w)}-R$. This expression can certify more improvement, yet it crosses zero at the same gain as $Q$. Figure~\ref{fig:envelope} shows why the location of the crossing matters. Theorems~\ref{thm:sharp} and~\ref{thm:finite} concern the specified vector classes. Anatomical constraints or explicit bounds on individual displacements would define a smaller problem.
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/mbc_envelope.pdf}
+\caption{Sharp loss increments for $A=1$ and $B=0.8$. The two-statistic envelope is minimized at $w=0.4$. The finite-error envelopes use Equation~\eqref{eq:finite}. The largest uniformly admissible gain is $0.8$ for every displayed baseline error. These curves follow from the formulas and use no motion data.}\label{fig:envelope}
+\end{figure}
+
+\subsection{Which Properties Survive When the Shifts Are Known?}
+
+% Opening
+The witness in Equation~\eqref{eq:witness} lets the shift norm grow with $R$. In practice the shifts can be recorded exactly. We consider two ways of retaining that information. First we keep one error vector per recorded shift. Then we allow several possible errors at the same shift while preserving its total weight.
+
 \begin{Corollary}[One vector field fixed]\label{cor:fixed}
 Suppose the weights and \emph{either} all the error vectors $e_i$ \emph{or} all the proposed shifts $z_i$ are specified, with feasible statistics $A,B$ in dimension $p\geq2$. The largest interval of guaranteed non-increase in $[0,1]$ is still $[0,u(A,B)]$.
 \end{Corollary}
@@ -119,10 +130,43 @@ Now fix the shifts. Let $H=\sum_i\alpha_i\norm{z_i}$. Necessarily $0\leq B\leq H
 \end{proof}
 
 % Interpretation
-In particular, storing the proposed displacements alone in addition to the two statistics cannot justify relaxing a cap. Joint information about both fields can help. For two unit-weight entries with $r_1=r_2=1$, shift lengths 1 and 3, and $B=4$, both angles must be zero. Then $A=5$ and the two-statistic cap is $0.8$, yet $\Delta(w)=|1-w|+|1-3w|-2$ is nonpositive throughout $[0,1]$. Appendix~\ref{app:joint} gives the exact envelope for paired lengths and a necessary and sufficient condition for this enlargement.
+Corollary~\ref{cor:fixed} is a statement about the zero crossing. For a single unit-weight shift of length 1 with $A=B=1$, the error must have length $1/2$ and point along the shift. At $w=1/2$ the increment is $-1/2$, strictly below $Q(1/2)=-1/4$. We now show why the latter value is nevertheless sharp when only the marginal distribution of shifts is retained.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{figures/mbc_envelope.pdf}
-\caption{Sharp loss increments for $A=1$ and $B=0.8$. The two-statistic envelope is minimized at $w=0.4$. The finite-error envelopes use Equation~\eqref{eq:finite}. The largest uniformly admissible gain is $0.8$ for every displayed baseline error. These curves follow from the formulas and use no motion data.}\label{fig:envelope}
-\end{figure}
+% Method
+Fix the finite measure $\mu=\sum_i\alpha_i\delta_{z_i}$, where $\delta_z$ is a point mass at $z$. Each mass may be divided among several error vectors at the same shift. Write $\mathcal U_\mu(A,B)$ for the resulting collections with the given statistics. Put $H=\sum_i\alpha_i\norm{z_i}$ and $C=(H+B)/2$. Feasibility implies $0\leq C\leq H$.
+
+\begin{Theorem}[Fixed shift distribution]\label{thm:marginal}
+Suppose $A>0$. For every $w\geq0$,
+\begin{equation}\label{eq:marginal}
+ \sup_{\mathcal U_\mu(A,B)}\Delta(w)
+  =\min_{0\leq v\leq w}\{Q(v)+H(w-v)\}
+  =\begin{cases}
+      Q(w), & Aw\leq C,\\
+      Hw-C^2/A, & Aw>C .
+    \end{cases}
+\end{equation}
+In particular the marginal distribution leaves the two-statistic envelope unchanged at every protected gain. The formula also holds in dimension one. For $A=0$ the increment is $-Bw$.
+\end{Theorem}
+\begin{proof}
+By the triangle inequality, $\Delta(w)\leq\Delta(v)+H(w-v)$ for $0\leq v\leq w$. Lemma~\ref{lem:remainder} and the minimizing choice $v=\min(w,C/A)$ give the upper bound. For $A>0$ we have $H>0$. The following constructions use the same proportions at every shift $z$, so they preserve $\mu$. Zero shifts contribute nothing.
+
+Suppose $Aw\geq C>0$. Give a fraction $C/H$ of each mass the error $e=Cz/(2A)$ and the rest the error zero. The first fraction supplies all of $A$. The two fractions give $B=C-(H-C)$ and together give $\Delta(w)=Hw-C^2/A$. If $C=0$, take $e=-Hz/(2A)$ at every shift. Then $B=-H$ and $\Delta(w)=Hw$.
+
+Suppose $0<Aw<C$. For $0<\epsilon<A$ set $q=(A-\epsilon)w$ and $t=(H-q)/(2\epsilon)$. At every shift $z$, assign the following fractions and errors.
+\[
+\begin{array}{c|ccc}
+\text{Fraction} & q/H &(C-q)/H &(H-C)/H\\
+\hline
+\text{Error} & wz/2 & tz & -tz .
+\end{array}
+\]
+The first part contributes $A-\epsilon$ to the curvature. The other two together contribute $\epsilon$. The signed projections sum to $2C-H=B$. The first part preserves each residual length at gain $w$. For the other two parts the reverse triangle inequality bounds the absolute length change by $w\norm{z}$. Equation~\eqref{eq:remainder} therefore gives
+$0\leq Q(w)-\Delta(w)\leq\epsilon w^2$.
+Taking $\epsilon$ to zero proves sharpness. At $w=0$ both sides vanish. Finally, a positive protected gain satisfies $Aw\leq B\leq C$. The case $A=0$ follows directly from Equation~\eqref{eq:moments}.
+\end{proof}
+
+% Interpretation
+Knowing how large the shifts are limits the slope of the worst-case loss beyond $C/A$. Within the protected interval the larger uncertainty comes from the unknown errors conditional on each shift. The limiting construction permits arbitrarily large error lengths. Theorem~\ref{thm:finite} shows how specifying their weighted sum can improve the bound.
+
+% Interpretation
+Joint information about both fields can help. For two unit-weight entries with $r_1=r_2=1$, shift lengths 1 and 3, and $B=4$, both angles must be zero. Then $A=5$ and the two-statistic cap is $0.8$, yet $\Delta(w)=|1-w|+|1-3w|-2$ is nonpositive throughout $[0,1]$. Appendix~\ref{app:joint} gives the exact envelope for paired lengths and a necessary and sufficient condition for this enlargement.

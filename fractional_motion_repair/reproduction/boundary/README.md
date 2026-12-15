@@ -69,6 +69,7 @@ Files in `fractional_motion_repair/results/revision` have the prefix `boundary_`
 | manifest.json, diagnostics_manifest.json and pcr_manifest.json | Content hashes and provenance for each computation |
 | implementation_checks.json, theory_checks.json and fixed_field_checks.json | Synthetic checks of extremal examples, ordered optimization and transport |
 | paired_length_checks.json and metric_checks.json | Synthetic checks of both known lengths, the scoring code and invariance |
+| shift_law_checks.json | Upper bound and extremal examples with a fixed marginal distribution of proposed shifts |
 | portable_checks.json | Synthetic agreement of the standalone and research implementations |
 
 The transfer counts use a tolerance of 1e−11 in the original normalized units. A positive change in raw error counts as an increase. The all_depth_bins rows sum the six separate distance ranges, excluding junctions. Units reuse trajectories and are descriptive. They are not independent observations. Each task includes sequences with support in every constituent duration.
@@ -87,10 +88,11 @@ python fractional_motion_repair/reproduction/boundary/check_fixed_fields.py
 python fractional_motion_repair/reproduction/boundary/check_paired_lengths.py
 python fractional_motion_repair/reproduction/boundary/check_metrics.py
 python fractional_motion_repair/reproduction/boundary/check_portable.py
+python fractional_motion_repair/reproduction/boundary/check_shift_law.py
 python "$SRC/reproduce_boundary.py" --smoke
 ```
 
-The first script enumerates candidate partitions for small bounded regressions and all 512 binary masks of a nine-frame sequence. The second checks extremal moment constructions, tail bounds and a linear-programming comparison. The third checks the two fixed-field constructions in 2048 generated cases. The fourth checks the paired-length envelope, angular feasibility and pairwise optimality in 512 generated cases. This optional envelope plays no role in fitting. The fifth computes all 11 metrics independently on both skeletons. It checks sequence weights, rigid changes of coordinates and invariance to unused inputs. The sixth compares the standalone NumPy implementation with the research pipeline on 16 fitted profiles and 512 different visibility masks. Small floating-point differences are expected.
+The first script enumerates candidate partitions for small bounded regressions and all 512 binary masks of a nine-frame sequence. The second checks extremal moment constructions, tail bounds and a linear-programming comparison. The third checks the two fixed-field constructions in 2048 generated cases. The fourth checks the paired-length envelope, angular feasibility and pairwise optimality in 512 generated cases. This optional envelope plays no role in fitting. The fifth computes all 11 metrics independently on both skeletons. It checks sequence weights, rigid changes of coordinates and invariance to unused inputs. The sixth compares the standalone NumPy implementation with the research pipeline on 16 fitted profiles and 512 different visibility masks. The seventh checks the marginal-distribution envelope on 2048 vector examples and 128 linear programs. Each linear program optimizes the weights assigned to error vectors at three fixed shifts, preserving their marginal masses. The finite sets of allowed errors need not attain a supremum taken over unbounded errors. Small floating-point differences are expected.
 
 ## 4. Refit and evaluate independently
 

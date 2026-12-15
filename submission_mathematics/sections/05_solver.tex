@@ -27,7 +27,10 @@ The supremum of a finite sum of independently variable terms over a product equa
 \end{proof}
 
 % Limitation
-The product models uncertainty about each group's summary independently. The junctions overlap the position strata in the actual data. We do not assume that a single skeleton simultaneously realizes all extremizers. Keeping $R$ in the \emph{objective} can change the optimum even when the caps remain the same.
+The product models uncertainty about each group's summary independently. The junctions overlap the position strata in the actual data. We do not assume that a single skeleton simultaneously realizes all extremizers.
+
+% Advantage
+Theorem~\ref{thm:marginal} shows that even prescribing a feasible shift distribution in each position stratum leaves the objective unchanged throughout $\mathcal C$, provided the conditional error masses can be split. Keeping $R$ in the \emph{objective} can change the optimum even when the caps remain the same.
 
 % Interpretation
 For example, let two equally weighted strata at a single depth have $(A,B,R)=(1,1/2,1/8)$ and $(1,1,1/2)$. The common cap is $1/2$. The average quadratic is minimized at $3/8$. On the protected interval the two finite-error envelopes reduce to $|1/8-w/2|-1/8$ and $|1/2-w|-1/2$. Their mean decreases up to $1/2$, where it reaches its minimum. We use the two-statistic objective because its coefficients add under pooling, a property used by the solver below.

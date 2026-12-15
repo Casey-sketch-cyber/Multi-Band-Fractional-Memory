@@ -10,7 +10,7 @@
 4. 数学结果包括上确界的紧性、线性时间求解和每个深度后缀的误差减小量下界。[NEEDS EVIDENCE: 尚待迁移评分核对实际量级。]
 5. 校准时可以控制每类缺口各深度的平均误差，同时区分由此得到的保证和迁移时的实际效果。
 
-核心认识是相同的两个统计量同时给出一个可实现的优化目标和一条不能普遍放宽的保护界。最坏情况的抽象向量可以互不相容，不能解释为某个真实动作。
+核心认识是相同的两个统计量同时给出一个可实现的优化目标和一条不能普遍放宽的保护界。允许同一修正对应多个误差时，即便给定修正的边缘分布，可行域内的目标仍然是精确的最坏损失。最坏情况的抽象向量可以互不相容，不能解释为某个真实动作。
 
 ## 2. 关键内容
 
@@ -72,6 +72,7 @@
 | 方法先于本轮评分固定 | docs/revision/analysis_plans/BoundaryCorrection.md 与 BoundaryComparison.md | 已固定 |
 | 端部定义与特殊情况 | fractional_motion_repair/src/boundary_correction.py 与 check_boundary_correction.py | 合成核对完成 |
 | 上确界、有限误差、固定一侧向量场的保护上限 | 定理 1–2 和推论 1，boundary_implementation_checks.json、boundary_fixed_field_checks.json | 已用两组各 2048 个合成例和 256 个线性规划复核 |
+| 已知修正分布后的最坏损失与不可拆分的差别 | 定理 3、boundary_shift_law_checks.json | 2048 组向量和 128 个有限线性规划通过 |
 | 同时给定两端长度后的增益上限与评分权重 | 附录 A 的命题、boundary_paired_length_checks.json 及 boundary_metric_checks.json | 512 个极值问题和两种骨架的 264 项独立评分检查通过 |
 | 轻量实现与既定实验程序的一致性 | numpy_mbc.py、check_portable.py 和 boundary_portable_checks.json | 576 个合成校准窗口与 512 种推理掩码通过 |
 | 保序解的独立验证 | 附录 A 的区间公式与 check_run_tables.py | 2048 个合成问题和 AIST++ 全部 60 份拟合通过，余项随汇总复核 |

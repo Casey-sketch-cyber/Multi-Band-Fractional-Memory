@@ -1,0 +1,17 @@
+{
+  "role": "synthetic_shift_marginal",
+  "seed": 47339,
+  "vector_trials": 2048,
+  "cases": {
+    "quadratic": 522,
+    "linear": 1319,
+    "switch": 207
+  },
+  "linear_programs": 128,
+  "max_moment_error": 4.1879115962316374e-16,
+  "max_upper_violation": 1.4508513094389914e-16,
+  "max_witness_excess": 2.944648174960932e-16,
+  "max_witness_shortfall_beyond_allowance": 1.5822496379874285e-11,
+  "max_lp_excess": 3.728795050506051e-12,
+  "max_gap_for_finite_support": 1.012565964320089e-05
+}
