@@ -21,6 +21,7 @@ The following steps use NumPy, pandas and Matplotlib. The scripts were tested wi
 ```sh
 KIT=fractional_motion_repair/reproduction/boundary
 python "$KIT/verify_tables.py"
+python "$KIT/check_transfer.py"
 python "$KIT/render_results.py" --output regenerated
 python fractional_motion_repair/figures/boundary/plot_envelope.py --output regenerated/figures
 ```
@@ -34,6 +35,8 @@ Files in `fractional_motion_repair/results/revision` have the prefix `boundary_`
 | scores.csv | Per-condition and task means, including numbers of sequences supporting each depth range |
 | effects.csv | Paired contrasts of MBC with named comparators and conditional AIST++ bootstrap intervals |
 | splits.csv | Split, seed and task means. The interpolation methods each have seed 0 |
+| transfer.csv | Counts of increases, ties and decreases relative to the original in each split, seed, task and region comparison |
+| reconstruction.json | Independent reconstruction of score tables, calibration optimizers and grouped interval endpoints on the data host |
 | fits.csv | Predictor identity, selected epoch, first gain, support, velocity coefficient and improvement bounds |
 | profiles.csv | Gains, caps, pooled quadratic and linear terms for depths 1 through 127 |
 | diagnostics.csv | Independent replay of the seven gain profiles on calibration windows |
@@ -44,6 +47,8 @@ Files in `fractional_motion_repair/results/revision` have the prefix `boundary_`
 | manifest.json, diagnostics_manifest.json and pcr_manifest.json | Content hashes and provenance for each computation |
 | implementation_checks.json, theory_checks.json and fixed_field_checks.json | Synthetic checks of extremal examples, ordered optimization and transport |
 | paired_length_checks.json and metric_checks.json | Synthetic checks of both known lengths, the scoring code and invariance |
+
+The transfer counts use a tolerance of 1e−11 in the original normalized units. A positive change in raw error counts as an increase. The all_depth_bins rows sum the six separate distance ranges, excluding junctions. Units reuse trajectories and are descriptive. They are not independent observations. Each task includes sequences with support in every constituent duration.
 
 The numerical CSV files contain decimal values without paper rounding. A positive percentage is a reduction. `monotone` identifies MBC, `ordered` removes the stratum caps, and `observed_bridge` interpolates discrepancies at the visible anchors before overwriting the network output. L and W use the durations listed in the accompanying protocol. Errors within each dataset are in the units defined in the manuscript. A blank estimate or interval denotes unavailable support or a quantity excluded by design. The figure code uses medians and interquartile ranges across fits for the gain curves. Depth-wise reductions use their own supports and denominators and should not be added to recover the overall percentage.
 
@@ -91,10 +96,15 @@ python "$SRC/boundary_diagnostics.py" --runs "$RUN" --publish "$RUN/verified"
 python -m pip download --only-binary=:all: --no-deps --dest "$RUN/packages" pcrsaits==1.1.0
 python "$SRC/reproduce_boundary.py" "${aist[@]}" --stage pcr --wheel "$RUN/packages/pcrsaits-1.1.0-py3-none-any.whl"
 python "$SRC/aggregate_pcr.py" --runs "$RUN" --output "$RUN/secondary"
+KIT=fractional_motion_repair/reproduction/boundary
+python "$KIT/check_transfer.py" --data "$RUN/publication" --output "$RUN/publication/boundary_transfer.csv"
+python "$KIT/check_run_tables.py" --runs "$RUN" --output "$RUN/publication/boundary_reconstruction.json"
 mkdir "$RUN/combined"
 cp "$RUN"/{publication,verified,secondary}/boundary_* "$RUN/combined/"
 python fractional_motion_repair/reproduction/boundary/render_results.py --data "$RUN/combined" --output "$RUN/typeset"
 ```
+
+The two final checks read completed outputs. The first recomputes changes from paired split rows. The second uses NumPy to reconstruct the position and motion-quality tables from per-sequence sums and counts. It repeats sampled groups directly to verify the bootstrap limits, checks gain profiles against extrema over contiguous intervals and saves only summaries and hashes. It can also run with `--primary-only` before the PCR comparison or `--fits-only aist` after all AIST++ calibration profiles are frozen. Sequence data stay on the data host.
 
 These commands use the independent-refit entry point. It retrains the AIST++ networks, which were already available as frozen checkpoints in the original computation. It also rebuilds the LaFAN1 predictors. It checks the supplied fold manifests and data provenance, records the local device and input hashes, and labels the run `independent_refit`. It injects the locally trained models into the same fitting and scoring functions. The original archive entry points in `boundary_experiment.py`, `boundary_diagnostics.py` and `boundary_pcr.py` retain checks for the original environment and are provided for inspection. The development-record hashes are listed in `PROTOCOL.md`. Independent refitting can change the selected epoch, the weights and the exact numbers. Runtime and bitwise identity depend on hardware and software.
 

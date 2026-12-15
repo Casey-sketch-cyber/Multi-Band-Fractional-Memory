@@ -127,7 +127,7 @@ def gain_checks(t, output):
             rows.append(row(ARM[arm], int((data.increased_losses > 0).sum()), int(data.positive_upper.sum()),
                             int(data.increased_losses.sum()), *metrics))
     table(output, "calibration",
-          r"Calibration under the six primary masks. Fits counts profiles with any observed stratum increase. Uncertified counts nonempty strata with a positive quadratic bound, and Increases counts those with an actual increase. Both counts use tolerance $10^{-11}$. The last columns give mean percentage reductions across fits using the two lower bounds on improvement and the measured loss. Negative bounds permit a loss increase.",
+          r"Calibration under the six primary masks. The Fits column counts profiles with at least one stratum showing a loss increase. The next two columns count strata with a positive quadratic bound and with an observed increase, respectively. We used a tolerance of $10^{-11}$. The last columns give mean percentage reductions across fits using the two lower bounds on improvement and the measured loss. Negative bounds permit a loss increase.",
           "lrrrrrr", rows)
     scores = t["scores"].set_index(["dataset", "backbone", "arm", "scope"]).sort_index()
     rows = [row("", multi(4, "AIST++"), multi(4, "LaFAN1")),

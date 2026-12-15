@@ -51,7 +51,7 @@ def load_tables(root, primary_only=False):
             require(key in SIZES and name == "boundary_" + key + ".csv" and key not in tables, name)
             file = root / name
             require(hashlib.sha256(file.read_bytes()).hexdigest() == evidence["sha256"], "Hash error in " + name)
-            table = pd.read_csv(file)
+            table = pd.read_csv(file, float_precision="round_trip")
             require(len(table) == evidence["rows"] == SIZES[key], "Incomplete table " + name)
             tables[key] = table
     need = set(SIZES) - ({"diagnostics", "pcr_training", "pcr_effects"} if primary_only else set())
@@ -117,6 +117,7 @@ def validate_splits(t, manifest):
 
 
 def validate_profiles(t):
+    from check_run_tables import interval_solution
     fit = t["fits"].set_index(KEY, verify_integrity=True)
     expected = {(d, f, m, s) for d in MODELS for f in SPLITS[d] for m in MODELS[d] for s in SEEDS}
     require(set(fit.index) == expected and fit.checkpoint_sha256.nunique() == 84, "Fit roster mismatch")
@@ -134,6 +135,10 @@ def validate_profiles(t):
                 "Invalid monotone profile")
         row = fit.loc[key]
         equal(w[0], row.first_gain, "First gain")
+        supported = int(np.sum(np.cumprod(a > 0)))
+        x = interval_solution(a[:supported], b[:supported], caps[:supported])
+        equal(w[:supported], x, "Interval characterization", atol=1e-10)
+        require(not np.any(w[supported:]), "Nonzero unsupported depths")
         equal(w.sum(), row.gain_mass, "Gain mass")
         require(np.count_nonzero(w) == row.positive_depths, "Support size")
         equal(a @ (w*w), row.certified_reduction, "Tail lower bound")
@@ -191,6 +196,27 @@ def check(root, primary_only=False):
         for item in manifest["splits"]:
             if item["dataset"] == "aist":
                 require(item["input_hashes"]["d1b"] == source["archive_sha256"], "Archive mismatch")
+        if not primary_only:
+            from check_transfer import generate
+            require((root/"boundary_transfer.csv").read_bytes() == generate(root),
+                    "Regional comparisons disagree")
+            rebuilt = objects(root, "boundary_reconstruction.json")
+            require(rebuilt["with_pcr"] and rebuilt["subject5_accessed"] is False and
+                    (rebuilt["scores"], rebuilt["split_rows"], rebuilt["pairs"],
+                     rebuilt["quantile_endpoints"]) == (768,1716,820,1160), "Incomplete reconstruction")
+            script = Path(__file__).with_name("check_run_tables.py").read_bytes()
+            require(hashlib.sha256(script).hexdigest() == rebuilt["script_sha256"], "Recheck code changed")
+            for name in ("boundary_manifest.json", "boundary_pcr_manifest.json"):
+                require(rebuilt["manifest_sha256"][name] == hashlib.sha256((root/name).read_bytes()).hexdigest(),
+                        "Mismatched reconstruction record")
+            require(rebuilt["largest_absolute_difference"] <= 1e-10 and
+                    rebuilt["largest_interval_difference"] <= 5e-9 and
+                    rebuilt["max_sequence_pcr_pairing_difference"] < 1e-6, "Reconstruction failed")
+            for d,nfits in (("aist",60),("lafan",24)):
+                audit = rebuilt["calibration_profiles"][d]
+                require(audit["profiles"] == nfits and
+                        audit["statistics_min_median_max"]["solver_difference"][-1] < 1e-10,
+                        "Interval optimization disagrees with the fitted curves")
     if not primary_only:
         pcr = objects(root, "boundary_pcr_manifest.json")
         diag = objects(root, "boundary_diagnostics_manifest.json")

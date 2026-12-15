@@ -29,6 +29,28 @@ At $w_0$ the quadratic vanishes. Equality in Lemma~\ref{lem:remainder} requires 
 % Interpretation
 Sorting the two endpoints for each ratio allows a scan of the piecewise linear left side of Equation~\eqref{eq:budget} in $O(|I|\log |I|)$ total time. The maximum in Equation~\eqref{eq:paired} is convex in $w$ as a supremum of convex functions. Its nonpositive interval can therefore be located by bisection. This alternative requires the paired lengths for each stratum. All fitted profiles in this paper use Equation~\eqref{eq:cap}.
 
+\subsection{An Independent Calculation of the Ordered Solution}\label{app:interval}
+
+% Method
+The following form of the interval characterization for ordered convex minimization~\cite{best} checks the effects of unequal caps. It gives the same profile without using the stack. For any depth $d$ in the supported range,
+\begin{equation}\label{eq:minmax}
+ w_d=\min_{1\leq i\leq d}\ \max_{d\leq j\leq D}\ell_{[i,j]},
+\end{equation}
+where $[i,j]$ denotes a contiguous block and its level is given by Equation~\eqref{eq:block}.
+
+\begin{proof}
+Let $[l,r]$ be the maximal block of the solution containing $d$ at level $v=w_d$. Write $f_k(x)=A_kx^2-B_kx$. For $i\leq d$, every cap on $[i,r]$ is at least $v$. If $v>0$, decreasing all gains on this interval by the same sufficiently small amount is feasible. Thus
+$\sum_{k=i}^r f'_k(v)\leq\sum_{k=i}^r f'_k(w_k)\leq0$.
+It follows that $\ell_{[i,r]}\geq v$, which also holds when $v=0$.
+
+For $j\geq d$, a cap at most $v$ on $[l,j]$ implies $\ell_{[l,j]}\leq v$. Otherwise we can increase all gains on this interval slightly. Then
+$\sum_{k=l}^j f'_k(v)\geq\sum_{k=l}^j f'_k(w_k)\geq0$,
+so again $\ell_{[l,j]}\leq v$. The first argument gives the lower bound in Equation~\eqref{eq:minmax} for every $i$. The second gives the matching upper bound by taking $i=l$.
+\end{proof}
+
+% Method
+Accumulating sums and cap minima for each starting point gives all interval levels in $O(D^2)$ time. Taking suffix maxima in each row and then column minima over eligible starts retains that complexity. We use this calculation only for numerical verification of Proposition~\ref{prop:pava}.
+
 \subsection{A Single Interior Depth Need Not Earn the Tail Bound}
 
 % Limitation

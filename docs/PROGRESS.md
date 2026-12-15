@@ -86,6 +86,11 @@
 
 ## 工作记录
 
+### 2026-12-15 · Codex · 增加区间解与分区汇总的独立校验
+
+- [附录 A](../submission_mathematics/sections/appendix_a_proofs.tex)给出非增且逐点有界的区间极值公式。以 2048 个合成问题和 AIST++ 全部 60 份冻结校准记录核对栈解，后者最大绝对差为 3.33 × 10⁻¹⁶，校准保护组中没有误差增加超过 10⁻¹¹ 的情况。
+- 增加[主机端重算](../fractional_motion_repair/reproduction/boundary/check_run_tables.py)与[迁移核对](../fractional_motion_repair/reproduction/boundary/check_transfer.py)。前者从逐序列总量重算配对结果和分组抽样区间，后者只依赖可发布分区均值。程序语法、缺失值及阈值核对通过，待全部分区结束后比对汇总。
+
 ### 2026-12-15 · Codex · 启动双卡验证并固定迁移分区核对口径
 
 - 主实验分两张 RTX A6000 执行。在外层评分开始前补记[迁移检查](revision/analysis_plans/BoundaryTransferCheck.md)，从已规定的分区汇总统计误差增减，明确区域均值与逐深度的理论保证不同。
