@@ -1,0 +1,65 @@
+\section[\appendixname~\thesection]{Reproduction Details}\label{app:implementation}
+
+\subsection{Training and Evaluation Streams}
+
+% Method
+Table~\ref{tab:splits} lists the split sizes. For AIST++ we shuffled the choreography identifiers within genres and assigned every fifth identifier to an outer fold. A separate shuffle within the remaining groups selected the calibration set. Both shuffles derive their seeds from 20261112, the genre and, for calibration, the fold. We used training seeds 20261201, 20261202 and 20261203. The evaluation sequence order was identical for all predictors within each split.
+
+\begin{table}[h]
+\caption{Sequence counts by role. Parentheses give the AIST++ choreography counts. The LaFAN1 row identifies the evaluation subject. Each sequence appears in the evaluation column once.}\label{tab:splits}
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Split} & \textbf{Training} & \textbf{Calibration} & \textbf{Evaluation}\\
+\midrule
+AIST++ fold 1 & 940 (133) & 150 (20) & 273 (44)\\
+AIST++ fold 2 & 878 (133) & 175 (25) & 310 (39)\\
+AIST++ fold 3 & 958 (133) & 192 (25) & 213 (39)\\
+AIST++ fold 4 & 887 (134) & 181 (25) & 295 (38)\\
+AIST++ fold 5 & 954 (135) & 137 (25) & 272 (37)\\
+\midrule
+LaFAN1 subject 1 & 28 & 18 & 18\\
+LaFAN1 subject 2 & 33 & 13 & 18\\
+LaFAN1 subject 3 & 36 & 15 & 13\\
+LaFAN1 subject 4 & 31 & 18 & 15\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% Method
+For each training window we sampled uniformly from four masking rules. They hid independent joint positions with probability $0.2$, a 32-frame whole-body block, a 48-frame limb block, or a mixture. The mixture superimposed independent missingness of probability $0.1$, a 20-frame block on a random subset of joints and a 48-frame limb block. Each joint entered the subset with probability $0.6$. If it was empty, the first joint was included. Overlapping gaps were treated as unions. AIST++ limbs contain three joints per side and LaFAN1 limbs contain four.
+
+% Method
+For calibration and evaluation, index the seven limb lengths from 24 to 96 in steps of 12 by $c=0,\ldots,6$, the whole-body lengths by $c=7,8$ and the mixture by $c=9$. The corresponding random generator seeds are $20281201+c$ for calibration and $20281301+c$ for evaluation. Calibration uses $c=3,\ldots,8$. We reset the generator for each split and condition and reused its masks across methods and seeds. Batches contained 32 windows except for the retained tail. The bootstrap seed was 20261114.
+
+\subsection{Frozen Predictors}
+
+% Method
+The SAITS implementation used the PyPOTS 1.5 backbone~\cite{pypots} with two layers per block, width 256, four heads, head dimensions 64, feed-forward width 128, dropout 0.1 and diagonal attention masking. We summed two mean absolute errors with equal weight. The observed-entry term averaged the three reconstructions. The masked-entry term used the final reconstruction.
+
+% Method
+The three remaining models predicted residuals from linearly interpolated coordinates and the mask. The BiGRU had two layers with 128 units per direction. The frame Transformer had three temporal layers. The patch Transformer used two spatial layers over six part tokens followed by three temporal layers for each part. Both Transformers used width 128, four heads and feed-forward width 384. These models used dropout 0.05. Their loss summed the mean missing-position distance, 0.15 times the mean first-difference error on affected transitions and 0.10 times a smooth $\ell_1$ loss on bone lengths.
+
+% Method
+We used AdamW~\cite{adamw}, learning rate $3\times10^{-4}$, weight decay $10^{-4}$, batches of 16 windows, mixed precision and gradient norm clipping at one. Each epoch sampled two windows per AIST++ sequence or 32 per longer LaFAN1 sequence. Checkpoint selection used up to three or twelve fixed windows per sequence, respectively, selected on a stride-64 grid. The selection metric was mixed-mask position error. Training stopped at 300 epochs or after ten epochs without a decrease exceeding $10^{-6}$. We used the selected weights without further training. LaFAN1 selection excluded the root. The training loss used all coordinate channels.
+
+\subsection{Alternative Gains and the Learned Corrector}
+
+% Method
+For a fixed shape $h_d\geq0$ with maximum one, the fitted amplitude is
+\begin{equation}\label{eq:scale}
+ \rho(h)=\operatorname{clip}_{[0,1]}
+ \left(\frac{\sum_d B_d h_d}{2\sum_d A_d h_d^2}\right).
+\end{equation}
+A zero denominator gives amplitude zero. The scalar fit uses $h_d=1$. The exponential fit minimizes $F(\rho h)$ over $h_d=2^{-(d-1)/\tau}$ for integer half-lives $\tau=1,\ldots,127$, also including the constant shape and the depth-one indicator. Independent gains clip $B_d/(2A_d)$ to $[0,1]$ for $A_d>0$ and use zero otherwise. The ordered comparison uses Equation~\eqref{eq:program} with caps of one on the supported depths. The two fixed full-amplitude controls use either all depths or only depth one.
+
+% Method
+The PCR adaptation used the released \texttt{PCRResidualNet} from \texttt{pcrsaits} 1.1.0~\cite{pcr}. Each window was processed independently. We used the public direct-residual variant with no seasonal branch and the sensor tag for every coordinate. Its ten inputs include the SAITS estimate, a local interpolant, their disagreement, branch indicators and a normalized gap length. We verified the vectorized features against the package's training and prediction routines. The two hidden layers each contain 64 rectified linear units. The residual output is four times a hyperbolic tangent. The unused mask head remains in the released network.
+
+% Method
+Within the AIST++ calibration set, every fifth sorted choreography group beginning with the first supplied early stopping for PCR. The remaining groups supplied training examples under the same six masks as MBC. We used the smooth $\ell_1$ loss, Adam~\cite{adam} with learning rate $10^{-3}$, weight decay $10^{-4}$, gradient clipping at one, and 16,384 masked coordinates per batch including a final partial batch. We selected the minimum validation loss over at most 100 epochs with patience ten. Each fold and seed had a separate corrector. This comparison changes both the correction rule and how calibration examples are used.
+
+\subsection{Computation}
+
+% Method
+The computation used two NVIDIA RTX A6000 devices, one per process, PyTorch 2.6.0 and CUDA 12.4. We accumulated calibration statistics and correction metrics in double precision. The timing experiment used single precision for both the imputer and the correction. For paired timing on the first AIST++ split and first seed we used the first 32 calibration windows for the 96-frame limb and 48-frame whole-body conditions. We alternated the order of the base and corrected passes, discarded ten warm-up pairs and recorded 50 pairs with CUDA events. The timings exclude data loading and host-to-device transfer.

@@ -1,0 +1,151 @@
+{
+  "meta": {
+    "id": "monotone-boundary-correction",
+    "title": "A correction starts inside the gap",
+    "system": {
+      "name": "Monotone boundary correction"
+    },
+    "family": "systems",
+    "kind": "mechanism",
+    "figure_kind": "mechanism",
+    "column": "double",
+    "width_pt": 504,
+    "max_height_pt": 166,
+    "template": "mechanism",
+    "direction": "left-right",
+    "palette": "custom",
+    "font": "helvetica",
+    "step_markers": "none",
+    "language": "en",
+    "version": 1,
+    "mechanism": {
+      "group": "anatomy",
+      "groups": [],
+      "base": "timeline",
+      "arrangement": "panels-row",
+      "worked_example": true,
+      "notes": "One worked scalar example with identical axes on the left and right and a common calibration table."
+    },
+    "caption_draft": "Two one-step forecasts set the shifts at the missing ends. Pooling the middle depths and imposing their tighter cap gives a shared gain of 0.30. The fitted correction leaves the observed points fixed."
+  },
+  "style_overrides": {
+    "palette_roles": {
+      "canvas": "#ffffff",
+      "module": "#f4f6f7",
+      "accent": "#e3f1ef",
+      "stroke": "#65727e",
+      "text": "#20303d",
+      "arrow-accent": "#006864"
+    }
+  },
+  "nodes": [
+    {
+      "id": "forecast",
+      "label": "Forecast one step",
+      "kind": "chart",
+      "role": "novel",
+      "panel": "stage-1"
+    },
+    {
+      "id": "pool",
+      "label": "Pool and cap the gains",
+      "kind": "chart",
+      "role": "novel",
+      "panel": "stage-2"
+    },
+    {
+      "id": "apply",
+      "label": "Correct the gap",
+      "kind": "chart",
+      "role": "novel",
+      "panel": "stage-3"
+    }
+  ],
+  "values": [
+    {
+      "id": "free",
+      "text": "0.80   0.20   0.60   0.10",
+      "role": "input"
+    },
+    {
+      "id": "caps",
+      "text": "0.90   0.30   0.70   0.15",
+      "role": "input"
+    },
+    {
+      "id": "fit",
+      "text": "0.80   0.30   0.30   0.10",
+      "role": "result"
+    }
+  ],
+  "legend": {
+    "mode": "explicit",
+    "placement": "inside",
+    "items": [
+      {
+        "id": "base",
+        "label": "Base prediction",
+        "swatch": {
+          "kind": "line",
+          "role": "#65727e",
+          "line_style": "dashed",
+          "head": "none"
+        }
+      },
+      {
+        "id": "fixed",
+        "label": "Observed",
+        "swatch": {
+          "kind": "line",
+          "role": "#20303d",
+          "line_style": "solid",
+          "head": "none"
+        }
+      },
+      {
+        "id": "result",
+        "label": "Corrected prediction",
+        "swatch": {
+          "kind": "line",
+          "role": "#006864",
+          "line_style": "solid",
+          "head": "none"
+        }
+      },
+      {
+        "id": "proposal",
+        "label": "Forecast",
+        "swatch": {
+          "kind": "line",
+          "role": "#006864",
+          "line_style": "solid",
+          "head": "none"
+        }
+      }
+    ]
+  },
+  "notes": "The middle table supplies the gains for the two-sided gap. Teal denotes corrections. Points connected for readability are discrete frames.",
+  "panels": [
+    {
+      "id": "stage-1",
+      "label": "Forecast one step",
+      "order": 0,
+      "axis": "part",
+      "view": "timeline"
+    },
+    {
+      "id": "stage-2",
+      "label": "Pool and cap the gains",
+      "order": 1,
+      "axis": "part",
+      "view": "values"
+    },
+    {
+      "id": "stage-3",
+      "label": "Correct the gap",
+      "order": 2,
+      "axis": "part",
+      "view": "timeline"
+    }
+  ]
+}

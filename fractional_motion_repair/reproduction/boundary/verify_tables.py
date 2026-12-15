@@ -1,0 +1,199 @@
+"""Check the released aggregate data without opening any motion files or networks."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from itertools import product
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+MODELS = {"aist": ("saits", "patch_transformer", "bigru", "transformer"),
+          "lafan": ("saits", "patch_transformer")}
+SEEDS = (20261201, 20261202, 20261203)
+TASKS = {"L": ("limb60", "limb72", "limb84", "limb96"), "W": ("temporal32", "temporal48")}
+PREDICTORS = ("original", "observed_bridge", "full", "edge_only", "constant", "exponential",
+              "independent", "ordered", "zero_speed", "monotone")
+PROFILES = ("full", "edge_only", "constant", "exponential", "independent", "ordered", "monotone")
+METRICS = ("mpjpe", "junction", "velocity", "acceleration", "bone")
+KEY = ["dataset", "fold", "backbone", "seed"]
+SPLITS = {"aist": {0: 273, 1: 310, 2: 213, 3: 295, 4: 272}, "lafan": {1: 18, 2: 18, 3: 13, 4: 15}}
+ROOT = Path(__file__).resolve().parents[2] / "results/revision"
+SIZES = {"fits": 84, "profiles": 84 * 127, "timing": 16, "training": 24, "scores": 768,
+         "effects": 800, "splits": 1716, "diagnostics": 84 * 7,
+         "pcr_training": 15, "pcr_effects": 20}
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def equal(actual, expected, label, atol=1e-11):
+    np.testing.assert_allclose(actual, expected, rtol=1e-11, atol=atol, equal_nan=False, err_msg=label)
+
+
+def objects(directory, name):
+    return json.loads((directory / name).read_text(encoding="utf-8"))
+
+
+def load_tables(root, primary_only=False):
+    names = ["boundary_manifest.json"]
+    if not primary_only:
+        names.extend(["boundary_diagnostics_manifest.json", "boundary_pcr_manifest.json"])
+    tables = {}
+    for filename in names:
+        manifest = objects(root, filename)
+        for name, evidence in manifest["tables"].items():
+            key = Path(name).stem.removeprefix("boundary_")
+            require(key in SIZES and name == "boundary_" + key + ".csv" and key not in tables, name)
+            file = root / name
+            require(hashlib.sha256(file.read_bytes()).hexdigest() == evidence["sha256"], "Hash error in " + name)
+            table = pd.read_csv(file, float_precision="round_trip")
+            require(len(table) == evidence["rows"] == SIZES[key], "Incomplete table " + name)
+            tables[key] = table
+    need = set(SIZES) - ({"diagnostics", "pcr_training", "pcr_effects"} if primary_only else set())
+    require(set(tables) == need, "Incomplete release")
+    return tables
+
+
+def validate_splits(t, manifest):
+    splits = {(d, f) for d in MODELS for f in SPLITS[d]}
+    require(manifest["subject5_accessed"] is False and manifest["aist_cluster_bootstraps"] == 10000
+            and manifest["aist_bootstrap_seed"] == 20261114, "Incorrect evaluation protocol")
+    require(len(manifest["splits"]) == 9, "Incorrect partition count")
+    for item in manifest["splits"]:
+        d, f = item["dataset"], item["fold"]
+        splits.remove((d, f))
+        require(item["evaluation"]["sequences"] == SPLITS[d][f], "Wrong sequence count")
+        require(item["calibration"]["roster_sha256"] != item["evaluation"]["roster_sha256"],
+                "Unexpectedly identical calibration and evaluation rosters")
+        require(len(item["calibration"]["mask_sha256"]) == 6 and len(item["evaluation"]["mask_sha256"]) == 10,
+                "Missing mask conditions")
+        require(len(item["fits_sha256"]) == 3 * len(MODELS[d])
+                and len(item["results_sha256"]) == 3 * len(MODELS[d]) + 1, "Incorrect model count")
+    require(not splits, "Missing rotation")
+    group = ["dataset", "backbone", "arm", "scope"]
+    scores = t["scores"].set_index(group, verify_integrity=True)
+    component = t["splits"].set_index(group + ["fold", "seed"], verify_integrity=True)
+    require(np.isfinite(scores[list(METRICS)].values).all() and (scores[list(METRICS)] > 0).all().all(),
+            "Invalid main metrics")
+    require(np.isfinite(component[list(METRICS)].values).all(), "Missing primary split values")
+    for d, methods in MODELS.items():
+        pairs = [*product(methods, PREDICTORS), ("interpolation", "linear"), ("interpolation", "pchip")]
+        for (m, arm), (task, durations) in product(pairs, TASKS.items()):
+            key = (d, m, arm, task)
+            seeds = (0,) if m == "interpolation" else SEEDS
+            target = scores.loc[key, list(METRICS)].to_numpy(float)
+            parts = [scores.loc[(d, m, arm, scope), list(METRICS)].to_numpy(float) for scope in durations]
+            equal(target, np.mean(parts, axis=0), "Duration pooling")
+            cells = [(*key, fold, seed) for fold in SPLITS[d] for seed in seeds]
+            detail = component.loc[cells]
+            counts = [n for n in SPLITS[d].values() for _ in seeds]
+            equal(detail.n, counts, "Split cardinalities")
+            equal(target, np.average(detail[list(METRICS)].to_numpy(float), axis=0, weights=counts),
+                  "Sequence-weighted fold and seed pooling")
+    columns = ["dataset", "scope", "backbone", "comparator", "arm", "metric"]
+    for name in ("effects", "pcr_effects"):
+        if name not in t:
+            continue
+        require(not t[name].duplicated(columns).any(), "Duplicate contrasts")
+        for row in t[name].itertuples():
+            d, m, s = row.dataset, row.backbone, row.scope
+            require(row.n == sum(SPLITS[d].values()) and 0 <= row.improved_sequences <= row.n,
+                    "Invalid comparison support")
+            equal(row.corrected, scores.loc[(d, m, "monotone", s), row.metric], "MBC score")
+            if row.arm != "pcr":
+                equal(row.baseline, scores.loc[(d, row.comparator, row.arm, s), row.metric], "Reference score")
+            equal(row.absolute_gain, row.baseline - row.corrected, "Absolute change")
+            equal(row.percent_gain, 100 * row.absolute_gain / row.baseline, "Relative change")
+            if d == "aist":
+                require(np.isfinite([row.lower, row.upper]).all() and row.lower <= row.upper, "Interval error")
+            else:
+                require(pd.isna(row.lower) and pd.isna(row.upper), "Unexpected performer interval")
+    return len(component)
+
+
+def validate_profiles(t):
+    fit = t["fits"].set_index(KEY, verify_integrity=True)
+    expected = {(d, f, m, s) for d in MODELS for f in SPLITS[d] for m in MODELS[d] for s in SEEDS}
+    require(set(fit.index) == expected and fit.checkpoint_sha256.nunique() == 84, "Fit roster mismatch")
+    require(fit.speed.between(0, 1).all() and fit.optimality_gap.max() < 1e-10
+            and fit.max_protected_increase.max() < 1e-11, "Fit check failed")
+    require((fit.groupby(level=["dataset", "fold"]).speed.nunique() == 1).all(), "Inconsistent velocity fit")
+    worst_gap = 0.
+    unique = t["profiles"].set_index(KEY + ["depth"], verify_integrity=True)
+    for key, table in unique.groupby(level=KEY):
+        table = table.droplevel(KEY).sort_index()
+        equal(table.index.values, np.arange(1, 128), "Depth grid")
+        a, b, w, caps = table[["quadratic", "linear", "monotone", "caps"]].values.T
+        require(np.isfinite(table.values).all() and np.min(a) >= 0 and np.min(w) >= 0
+                and np.max(caps) <= 1 and np.all(w <= caps) and np.max(np.diff(w)) <= 0,
+                "Invalid monotone profile")
+        row = fit.loc[key]
+        equal(w[0], row.first_gain, "First gain")
+        equal(w.sum(), row.gain_mass, "Gain mass")
+        require(np.count_nonzero(w) == row.positive_depths, "Support size")
+        equal(a @ (w*w), row.certified_reduction, "Tail lower bound")
+        q = b*w - a*w*w
+        require(np.cumsum((q-a*w*w)[::-1]).min() >= -1e-11 and q.min() >= -1e-11,
+                "Tail guarantee failed")
+        require(q.sum() <= row.observed_reduction + 1e-11, "Actual reduction below guarantee")
+        # Independent first-order check. Solve the linear problem by prefix minima.
+        g = 2*a*w - b
+        heights = np.r_[np.minimum.accumulate(caps), 0.]
+        minima = np.minimum.accumulate(np.r_[0., g.cumsum()])[1:]
+        gap = g @ w + np.diff(heights) @ minima
+        require(abs(gap) < 1e-10, "Suboptimal ordered solution")
+        worst_gap = max(worst_gap, abs(gap))
+    train = t["training"].set_index(KEY, verify_integrity=True)
+    require(set(train.index) == {k for k in expected if k[0] == "lafan"}, "Missing transfer training")
+    equal(train.selected_epoch, fit.loc[train.index, "epoch"], "Checkpoint choice")
+    require((train.selected_epoch <= train.epochs).all() and train.epochs.between(1, 300).all(),
+            "Invalid training length")
+    timer = t["timing"]
+    require((timer.repeats == 50).all() and (timer.batch == 32).all()
+            and (timer.median_ms > 0).all() and (timer.q25_ms <= timer.median_ms).all()
+            and (timer.q75_ms >= timer.median_ms).all(), "Timing check")
+    if "diagnostics" in t:
+        diag = t["diagnostics"].set_index(KEY + ["arm"], verify_integrity=True)
+        require(set(diag.index) == {(*k, a) for k in expected for a in PROFILES}, "Diagnostic grid")
+        chosen = diag.xs("monotone", level="arm")
+        equal(chosen.actual_reduction, fit.loc[chosen.index, "observed_reduction"], "Calibration replay")
+        require((chosen.positive_upper == 0).all() and (chosen.increased_losses == 0).all()
+                and (chosen.optimality_gap_bound >= 0).all(), "Calibration failure")
+        require((diag.two_stat_reduction <= diag.finite_reduction + 1e-11).all()
+                and (diag.finite_reduction <= diag.actual_reduction + 1e-11).all()
+                and (diag.increased_losses <= diag.positive_upper).all(), "Envelope ordering")
+        extra = t["pcr_training"]
+        require(set(zip(extra.fold, extra.seed)) == set(product(range(5), SEEDS))
+                and extra.max_comparison_discrepancy.max() <= 1e-6
+                and extra.max_feature_discrepancy.max() <= 1e-6, "PCR correspondence")
+    return worst_gap
+
+
+def check(root, primary_only=False):
+    tables = load_tables(root, primary_only)
+    manifest = objects(root, "boundary_manifest.json")
+    n = validate_splits(tables, manifest)
+    gap = validate_profiles(tables)
+    if not primary_only:
+        pcr = objects(root, "boundary_pcr_manifest.json")
+        diag = objects(root, "boundary_diagnostics_manifest.json")
+        expected = tables["fits"].query("dataset == 'aist' and backbone == 'saits'")
+        require({p["checkpoint_sha256"] for p in pcr["records"]} == set(expected.checkpoint_sha256),
+                "PCR backbone set differs")
+        require(len(diag["records"]) == 84 and len(pcr["records"]) == 15, "Incomplete auxiliary records")
+    print(json.dumps({"verified_rows": {k: len(v) for k, v in tables.items()},
+                      "split_rows_recombined": n, "max_quadratic_linearization_gap": gap}, indent=2))
+    return tables
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, default=ROOT)
+    parser.add_argument("--primary-only", action="store_true")
+    opts = parser.parse_args()
+    check(opts.data, opts.primary_only)

@@ -1,3 +1,18 @@
-\section[\appendixname~\thesection]{Proofs}\label{app:proofs}
+\section[\appendixname~\thesection]{Scope of the Guarantees}\label{app:proofs}
 
-\todo{W2: Complete proofs of Propositions P1--P4 and P6.}
+\subsection{A Single Interior Depth Need Not Earn the Tail Bound}
+
+% Limitation
+Take one position stratum at each of three depths with $A=(1,1,1)$, $B=(2,0.6,2)$ and caps $(1,0.6,1)$. The optimum is $(1,0.6,0.6)$. At the second depth, an observation of unit weight with $e=(0.18,0)$ and $z=(0.6,0)$ has exactly the required statistics. Its norm after correction is $|0.18-0.36|=0.18$. The improvement is zero, whereas $A_2w_2^2=0.36$. Thus the last inequality of Equation~\eqref{eq:tail} cannot in general be applied to a single interior depth. Removing the caps would give a shared level of $0.65$ at depths 2 and 3, increasing the second error to $0.21$. This example also separates the role of the caps from that of monotonicity.
+
+\subsection{A Conditional Bound under Changes in the Statistics}\label{app:transfer}
+
+% Advantage
+Suppose a new stratum has statistics $A'\leq A+\epsilon_A$ and $B'\geq B-\epsilon_B$ under the same weighting convention, with $\epsilon_A,\epsilon_B\geq0$. Lemma~\ref{lem:remainder} gives
+\begin{equation}\label{eq:transfer}
+ \Delta'(w)\leq-w(B-Aw)+w^2\epsilon_A+w\epsilon_B .
+\end{equation}
+For $w>0$, the margin $B-Aw$ tolerates changes satisfying $w\epsilon_A+\epsilon_B\leq B-Aw$. This condition is sharp over the stated one-sided uncertainty set. When $A+\epsilon_A>0$, the statistics at the worst corner can be realized by Equation~\eqref{eq:witness} with a sufficiently large $R$. Theorem~\ref{thm:sharp} gives the supremum there. If $A+\epsilon_A=0$, the exact linear formula applies.
+
+% Limitation
+A binding positive cap below one gives no margin for its active stratum. In the preceding example, reversing the sign of $e$ at depth two changes $B$ to $-0.6$ with $A$ unchanged. The fitted gain then increases the error from $0.18$ to $0.54$. Unlabelled deployment data do not supply bounds on these changes. The transfer experiments therefore measure performance without assuming that Equation~\eqref{eq:transfer} is nonpositive.

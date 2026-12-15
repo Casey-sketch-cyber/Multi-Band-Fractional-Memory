@@ -1,0 +1,124 @@
+\section{How Large Can a Correction Be?}\label{sec:minimax}
+
+\subsection{Two Statistics for Euclidean Error}
+
+% Opening
+A correction can improve a mean while damaging every example of a particular gap type. We therefore calibrate separately for the purpose of protection and pool the data for the purpose of optimization. A \emph{stratum} contains positions with a specified mask condition and depth, or the eligible gap junctions under one condition. Each stratum has a single gain $w$. Section~\ref{sec:protocol} specifies the weights for the motion task.
+
+% Method
+For position $i$ let $e_i=x_i-q_i$, $r_i=\norm{e_i}$ and let $z_i$ be the transported shift. Assign a nonnegative weight $\alpha_i$. Our loss is the change in the sum of unsquared Euclidean distances,
+\begin{equation}\label{eq:delta}
+ \Delta(w)=\sum_i\alpha_i\bigl(\norm{e_i-w z_i}-r_i\bigr),\qquad w\geq0 .
+\end{equation}
+Negative values represent improvements. Define
+\begin{equation}\label{eq:moments}
+ A=\sum_{r_i>0}\alpha_i\frac{\norm{z_i}^2}{2r_i},\qquad
+ B=\sum_{r_i>0}\alpha_i\frac{\langle e_i,z_i\rangle}{r_i}
+       -\sum_{r_i=0}\alpha_i\norm{z_i}.
+\end{equation}
+The coefficient $B$ measures initial descent. A large change to an already accurate prediction increases $A$. An exactly correct prediction incurs the linear cost $w\norm{z_i}$, which accounts for the last term in $B$ without a numerical floor.
+
+% Method
+\begin{Lemma}[Exact remainder]\label{lem:remainder}
+With $Q(w)=Aw^2-Bw$,
+\begin{equation}\label{eq:remainder}
+ Q(w)-\Delta(w)=
+ \sum_{r_i>0}\frac{\alpha_i}{2r_i}
+            \bigl(\norm{e_i-wz_i}-r_i\bigr)^2 .
+\end{equation}
+\end{Lemma}
+\begin{proof}
+For $r_i>0$, expand $\norm{e_i-wz_i}^2-r_i^2$ and use
+$u^2-r^2=2r(u-r)+(u-r)^2$ with $u=\norm{e_i-wz_i}$. The terms with $r_i=0$ agree exactly on both sides of the upper bound.
+\end{proof}
+
+% Challenge
+Equation~\eqref{eq:remainder} is a quadratic majorization of the type used in majorization--minimization algorithms~\cite{mm}. The inequality alone leaves a practical question open. Could a more careful optimizer guarantee a larger gain using the same two statistics?
+
+\subsection{The Sharp Worst-Case Increment}\label{sec:sharp}
+
+% Method
+Fix a positive total weight $M$. Let $\mathcal U(A,B)$ consist of all finite collections of nonnegative weights and pairs $(e_i,z_i)\in\RR^p\times\RR^p$ with mass $M$ and the statistics in Equation~\eqref{eq:moments}. Assume $p\geq2$ and feasible statistics. No upper bound on $r_i$ or $\norm{z_i}$ is imposed. This is a moment problem on error and correction vectors~\cite{moment,dro}. It deliberately discards the trajectory, the network and the dependence between different joints.
+
+% Advantage
+\begin{Theorem}[Sharp two-statistic envelope]\label{thm:sharp}
+For any $w\geq0$,
+\begin{equation}\label{eq:sharp}
+ \sup_{\mathcal U(A,B)}\Delta(w)=Aw^2-Bw .
+\end{equation}
+Within $[0,1]$, the largest interval on which every admissible collection has error at most its baseline value is $[0,u(A,B)]$, where
+\begin{equation}\label{eq:cap}
+ u(A,B)=
+ \begin{cases}
+ \min(1,\max(0,B/A)),& A>0,\\
+ 0,& A=0,\ B<0,\\
+ 1,& A=B=0 .
+ \end{cases}
+\end{equation}
+\end{Theorem}
+\begin{proof}
+Lemma~\ref{lem:remainder} gives the upper bound. Suppose $A>0$. For any $R>0$ satisfying $2AR\geq B^2$, put all mass at the pair
+\begin{equation}\label{eq:witness}
+ e=M^{-1}(R,0),\qquad z=M^{-1}\bigl(B,\sqrt{2AR-B^2}\bigr),
+\end{equation}
+appending zeros if necessary. Its statistics are exactly $A,B$ and its weighted baseline error is $R$. Hence
+\begin{equation}\label{eq:limit}
+ \Delta(w)=\sqrt{R^2+2R Q(w)}-R
+ =\frac{2Q(w)}{1+\sqrt{1+2Q(w)/R}}
+ \ \longrightarrow\ Q(w)
+\end{equation}
+as $R\to\infty$. For $A=0$, every positive-weight entry with $r_i>0$ has $z_i=0$. Thus $B\leq0$ and $\Delta(w)=-Bw$ exactly. Solving $Q(w)\leq0$ on $[0,1]$ yields Equation~\eqref{eq:cap}. A gain beyond the cap, when one exists, has a strictly positive worst-case increment.
+\end{proof}
+
+% Advantage
+The supremum in Equation~\eqref{eq:sharp} need not be attained at finite residuals. The cap itself has a stronger property. Even supplying the original weighted error cannot enlarge it under the following information model.
+
+\begin{Theorem}[Known baseline error]\label{thm:finite}
+Suppose the additional statistic $R=\sum_i\alpha_i r_i>0$ is fixed. Write $s=\sqrt{2AR}$ and $y_*=\min(s,\max(B,Aw))$. Among all admissible finite collections with these three statistics, the largest loss increment is
+\begin{equation}\label{eq:finite}
+ \Psi_R(w)=(y_*-B)w+\sqrt{R^2+2R(Aw^2-y_* w)}-R .
+\end{equation}
+It is attained with at most two atoms and has the same sign as $Q(w)$. If $R=0$, the increment equals $-Bw$.
+\end{Theorem}
+\begin{proof}
+Let $c=\sum_{r_i=0}\alpha_i\norm{z_i}$ and $y=B+c$. Cauchy--Schwarz gives $|y|\leq s$. On the positive-error entries a second application gives
+\begin{align}
+ \sum_{r_i>0}\alpha_i\norm{e_i-wz_i}
+ &\leq \sqrt{R\sum_{r_i>0}\alpha_i
+                \frac{\norm{e_i-wz_i}^2}{r_i}} \notag\\
+ &=\sqrt{R^2+2R(Aw^2-yw)} .
+\end{align}
+Adding $cw-R$ gives a function of $y\in[\max(B,-s),s]$. This bound is attainable at every such $y$. Use Equation~\eqref{eq:witness} with $B$ replaced by $y$ and mass $M/2$ in place of $M$. Assign the remaining mass $M/2$ to an exact prediction with $\norm{z}=2(y-B)/M$. These two atoms preserve $A$, $B$ and $R$.
+
+For $w>0$, the resulting function increases up to $y=Aw$ and decreases thereafter. Indeed, its derivative wherever the square root is positive equals
+$w(1-R/\sqrt{R^2+2R(Aw^2-yw)})$. Continuity covers a zero radicand. Clipping $Aw$ to the interval gives $y_*$. For $w=0$ the increment vanishes.
+
+If $w>0$ and $Q(w)\leq0$, then $Aw\leq B\leq s$, so $y_*=B$ and Equation~\eqref{eq:limit} gives the sign. When $Q(w)>0$ and $B\geq0$, taking $y=B$ already gives a positive increment. For $B<0$, the admissible choice $y=0$ gives a positive linear term and a nonnegative square-root increment. Finally, $R=0$ means all positive mass lies on exact predictions.
+\end{proof}
+
+% Interpretation
+For a protected gain, knowing $R$ sharpens the bound to $\sqrt{R^2+2R Q(w)}-R$. This expression can certify more improvement, yet it crosses zero at the same gain as $Q$. Figure~\ref{fig:envelope} shows why the location of the crossing matters. Theorems~\ref{thm:sharp} and~\ref{thm:finite} concern the specified vector classes. Anatomical constraints or explicit bounds on individual displacements would define a smaller problem.
+
+\begin{Corollary}[One vector field fixed]\label{cor:fixed}
+Suppose the weights and \emph{either} all the error vectors $e_i$ \emph{or} all the proposed shifts $z_i$ are specified, with feasible statistics $A,B$ in dimension $p\geq2$. The largest interval of guaranteed non-increase in $[0,1]$ is still $[0,u(A,B)]$.
+\end{Corollary}
+\begin{proof}
+Only sharpness needs proof. If $A=0$ the loss is linear. If $B<0$, convexity and the positive right derivative $-B$ at zero imply $\Delta(w)>0$ for $w>0$. Take $A>0$ and $B\geq0$.
+
+First fix the errors. We have $R>0$ and $B\leq\sqrt{2AR}$. At each nonzero $e_i$, take a unit vector $n_i$ perpendicular to $e_i$ and set
+\begin{equation}\label{eq:fixerrors}
+ z_i=\frac{B e_i+\sqrt{2AR-B^2}\,r_i n_i}{R}.
+\end{equation}
+Set $z_i=0$ at exact predictions. Substitution gives the required statistics. All positive residual lengths change by the same factor $\sqrt{1+2Q(w)/R}$, so the sign of the increment agrees with that of $Q$.
+
+Now fix the shifts. Let $H=\sum_i\alpha_i\norm{z_i}$. Necessarily $0\leq B\leq H$ and $H>0$. At nonzero shifts choose errors of length $r_i=H\norm{z_i}/(2A)$ making an angle with $z_i$ whose cosine is $B/H$. Take $e_i=0$ at zero shifts. This realizes $A,B$ with $R=H^2/(2A)$ and gives the same common factor. Each construction works simultaneously for all gains.
+\end{proof}
+
+% Interpretation
+In particular, storing the proposed displacements alone in addition to the two statistics cannot justify relaxing a cap. Joint information about both fields can help. For two unit-weight entries with $r_1=r_2=1$, shift lengths 1 and 3, and $B=4$, both angles must be zero. Then $A=5$ and the two-statistic cap is $0.8$, yet $\Delta(w)=|1-w|+|1-3w|-2$ is nonpositive throughout $[0,1]$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/mbc_envelope.pdf}
+\caption{Sharp loss increments for $A=1$ and $B=0.8$. The two-statistic envelope is minimized at $w=0.4$. The finite-error envelopes use Equation~\eqref{eq:finite}. The largest uniformly admissible gain is $0.8$ for every displayed baseline error. These curves follow from the formulas and use no motion data.}\label{fig:envelope}
+\end{figure}

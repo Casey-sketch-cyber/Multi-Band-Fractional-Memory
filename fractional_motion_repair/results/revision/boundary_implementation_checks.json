@@ -1,0 +1,35 @@
+{
+  "target": "experiment environment, CPU synthetic tests",
+  "geometry_and_solver": {
+    "bounded_regression_cases": 256,
+    "max_objective_gap": 4.440892098500626e-16,
+    "visibility_patterns": 512,
+    "bound_and_suffix_checks": "passed"
+  },
+  "moment_bounds": {
+    "seed": 3395,
+    "moment_trials": 2048,
+    "linear_programs": 256,
+    "example_gains": [
+      0.8,
+      0.3,
+      0.3,
+      0.1
+    ],
+    "example_corrected": [
+      2.6999999999999997,
+      5.25,
+      5.95,
+      6.55,
+      6.05,
+      5.45,
+      4.55,
+      5.300000000000001
+    ],
+    "max_moment_error": 1.7763568394002505e-15,
+    "max_remainder_error": 5.329070518200751e-15,
+    "max_order_violation": 5.329070518200751e-15,
+    "max_witness_discrepancy": 2.46890525801291e-08,
+    "max_scaled_limit_error": 4.288793084081066e-09
+  }
+}

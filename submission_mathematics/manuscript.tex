@@ -1,95 +1,84 @@
-% Manuscript skeleton for MDPI Mathematics (regular submission).
-\documentclass[mathematics,article,submit,moreauthors,pdftex]{Definitions/mdpi}
-
+% Submission source for Mathematics. Build using pdfLaTeX or XeLaTeX with BibTeX.
+\documentclass[mathematics,article,submit,moreauthors]{Definitions/mdpi}
 \firstpage{1}
 \makeatletter
 \setcounter{page}{\@firstpage}
 \makeatother
 \pubvolume{1}
-\issuenum{1}
+\MSidnumber{0}
 \articlenumber{0}
 \pubyear{2026}
 \copyrightyear{2026}
 \datereceived{}
+\datedecision{}
 \dateaccepted{}
 \datepublished{}
-\setlength{\emergencystretch}{3em}
+\setlength{\emergencystretch}{2.5em}
 \setlength{\headheight}{20pt}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\todo}[1]{\textcolor{red}{#1}}
 
-% Placeholder marker for pending sections, data, and author-supplied metadata.
-\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+% Use the vector copy of the template logo without invoking an EPS converter.
+\makeatletter
+\patchcmd{\@maketitle}{Definitions/logo-mdpi.eps}{Definitions/logo-mdpi-eps-converted-to.pdf}{}{}
+\makeatother
+% The publisher has not assigned a DOI.
+\rfoot{}
+\fancypagestyle{reviewfirst}[plain]{\fancyfoot[R]{}}
 
-\Title{Learnable Tempered Fractional Kernels with Exact Endpoint Constraints for Long-Gap Skeletal Motion Imputation}
+\Title{Minimax Calibration of Monotone Boundary Corrections for Skeletal Motion Imputation}
+\Author{Lei Liu \authormark{1} and Zhantu Liang \authormark{2,*}}
+\AuthorNames{Lei Liu and Zhantu Liang}
+\address{%
+\affiliation{1}{Physical Education Teaching and Research Section, Xi'an Innovation College of Yan'an University, Zaohe Road 2, Weiqu Subdistrict, Chang'an District, Xi'an 710100, Shaanxi, China; liu290031937@gmail.com}
+\affiliation{2}{Institute of Ultrasonic Technology, Shenzhen Polytechnic University, Shenzhen 518055, China}}
+\corres{Correspondence: liangzhantu@szpu.edu.cn}
 
-\Author{\todo{Author to complete}}
-\AuthorNames{\todo{Author to complete}}
-\address{\todo{Author to complete}}
-\corres{\todo{Author to complete}}
-
-\abstract{\todo{W7: Abstract (single paragraph, at most 200 words, no citations).}}
-
-\keyword{\todo{W7: 3--10 keywords}}
-\MSC{\todo{W7: MSC codes}}
+\abstract{\todo{Abstract to be completed from verified measurements.}}
+\keyword{skeletal motion imputation; robust optimization; isotonic regression; calibration; missing data}
+\MSC{90C17; 90C25; 65D05}
 
 \begin{document}
-
+\thispagestyle{reviewfirst}
 \input{sections/01_introduction}
 \input{sections/02_related_work}
 \input{sections/03_preliminaries}
-\input{sections/04_kernel_bridges}
-\input{sections/05_architecture}
+\input{sections/04_minimax}
+\input{sections/05_solver}
 \input{sections/06_protocol}
 \input{sections/07_results}
 \input{sections/08_discussion}
 \input{sections/09_conclusions}
 
-\authorcontributions{\todo{Author to complete.}}
+\supplementary{The supplementary archive contains the correction and evaluation code, numerical checks of the proofs, aggregate results by condition and split, fitted gain profiles, and scripts for the figures.}
 
-\funding{\todo{Author to complete.}}
+\authorcontributions{L.L. and Z.L. developed the concept and worked on the manuscript. L.L. contributed to the investigation, resources, project administration and funding acquisition. Z.L. contributed to the methodology, software, validation, formal analysis, data curation, visualization and supervision.}
 
-\institutionalreview{\todo{Author to complete.}}
+\funding{This research was supported by the Scientific Research Program Funded by the Education Department of Shaanxi Provincial Government, grant number 25JK0277.}
 
-\informedconsent{\todo{Author to complete.}}
+\institutionalreview{Not applicable. The study reused released motion data and involved no new recruitment or intervention.}
 
-\dataavailability{The AIST++ dataset \cite{li2021aist} is available from the official GitHub release page (\url{https://github.com/google/aistplusplus_dataset}, \url{https://google.github.io/aistplusplus_dataset/}) subject to the AIST Dance Video Database terms of use. The source code, frozen experimental protocols, fold manifests, and aggregate result tables for this study are available at \url{https://github.com/Casey-sketch-cyber/Multi-Band-Fractional-Memory}. \todo{Author to confirm repository link, terms, and any additional dataset statements before submission.}}
+\informedconsent{Not applicable.}
 
-\acknowledgments{\todo{Author to complete.}}
+\dataavailability{AIST++ is available at \url{https://google.github.io/aistplusplus_dataset/} and LaFAN1 at \url{https://github.com/ubisoft/ubisoft-laforge-animation-dataset} (both accessed on 15 December 2026). The AIST++ annotations derive from the AIST Dance Video Database, subject to its \href{https://aistdancedb.ongaaccel.jp/terms_of_use/}{terms of use}. Ubisoft distributes LaFAN1 under CC BY-NC-ND 4.0. The supplementary archive supplies source code and aggregate numerical results. It excludes raw motion, sequence-level outputs and trained weights.}
 
-\conflictsofinterest{\todo{Author to complete.}}
+\acknowledgments{The authors thank the teams behind AIST Dance DB, AIST++ and LaFAN1. OpenAI Codex was used to assist with study design, mathematical reasoning, programming, numerical analysis, preparation of figures and drafting. Claude and Gemini contributed to earlier planning and editorial review. Responsibility for the scientific content rests with the authors.}
 
-\abbreviations{Abbreviations}{
-The following abbreviations are used in this manuscript:\\
-\noindent
-\begin{tabular}{@{}ll}
-AIST++ & Multi-modal 3D dance-motion dataset\\
-CI & Confidence interval\\
-CT & Continued training baseline\\
-ECB & Endpoint-constrained kernel bridge\\
-ECB-Exp & Endpoint-constrained bridge with mean-lag-matched exponential kernels\\
-ECB-Free & Endpoint-constrained bridge with free nonnegative 97-tap kernels\\
-ECB-GL & Endpoint-constrained bridge with fixed-order Gr\"unwald--Letnikov kernels\\
-ECB-K0 & Endpoint-constrained instantaneous cross-joint velocity regression control\\
-ECB-TGL & Endpoint-constrained bridge with three-band learnable tempered GL kernels\\
-ECB-TGL1 & Endpoint-constrained bridge with a single-band learnable tempered GL kernel\\
-ECB-U & Endpoint-constrained bridge with 9/33/97-tap uniform windows\\
-ECB-U$'$ & Endpoint-constrained bridge with 51/65/97-tap uniform windows\\
-GL & Gr\"unwald--Letnikov\\
-MPJPE & Mean per-joint position error\\
-TCN & Temporal convolutional network
-\end{tabular}}
+\conflictsofinterest{The authors declare no conflict of interest. The funder had no role in study design, data analysis, preparation of the manuscript or the decision to submit the work.}
 
 \appendixtitles{yes}
 \appendixstart
 \appendix
-
+\renewcommand{\theHequation}{app.\arabic{equation}}
+\renewcommand{\theHtable}{app.\arabic{table}}
+\renewcommand{\theHfigure}{app.\arabic{figure}}
 \input{sections/appendix_a_proofs}
-\input{sections/appendix_b_early_study}
+\input{sections/appendix_b_implementation}
 \input{sections/appendix_c_supplementary_tables}
 
 \begin{adjustwidth}{-\extralength}{0cm}
 \reftitle{References}
-\externalbibliography{yes}
 \bibliography{references}
 \end{adjustwidth}
-
 \end{document}

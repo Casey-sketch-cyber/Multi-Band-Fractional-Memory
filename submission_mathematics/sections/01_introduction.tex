@@ -1,3 +1,22 @@
-\section{Introduction}\label{sec:introduction}
+\section{Introduction}\label{sec:intro}
 
-\todo{W4: Introduction covering long-gap skeletal motion imputation, limitations of existing methods, proposed ECB-TGL operator, three verifiable contributions, and confirmatory result summary.}
+% Opening
+Suppose a motion imputer fills a gap of 60 frames in a wrist trajectory. The last two visible positions give a short extrapolation into the gap. If this extrapolation disagrees with the imputer, the first missing position is a natural place to intervene. Thirty frames later the same extrapolation has little direct support. Yet a correction fitted to average error over the whole gap can trade a large improvement near the boundary for a loss in the interior. How far into the gap should the correction extend?
+
+% Background
+This question arises after the main reconstruction problem has been solved. Marker recovery can exploit relationships among observed joints~\cite{human,rest,auto}, and motion in-betweening can generate an entire transition from its context~\cite{harvey,inertial}. In both settings a deployed model may expose only its completed trajectory. Copying the observations into that trajectory enforces agreement at visible frames. It leaves the first missing step unconstrained. Motion editing already offers ways to spread a displacement across time~\cite{witkin,bollo}. The remaining decision is how strongly to apply the displacement when the reference motion is unknown at deployment.
+
+% Challenge
+We study this decision for mean Euclidean position error. The distinction between a distance and its square matters here. For a squared distance, the change along a fixed direction is a quadratic function of the step. For a distance, each residual contributes a different curvature and an exactly correct prediction gives a kink. Fitting a separate step to each gap type would require identifying that type at deployment. Fitting one step to a pooled loss can conceal increases for some gap types.
+
+% Method
+We propose \emph{monotone boundary correction} (MBC). It compares the imputer with one-step forecasts at the first and last missing positions, then interpolates the two discrepancies inside the gap. A nonincreasing sequence of gains controls how much of this proposed displacement reaches each depth. The gains are shared across joints and gap types. We estimate them from a separate set of masked trajectories while keeping the imputer fixed.
+
+% Advantage
+The main result identifies exactly what two numbers per group of calibration errors can guarantee. One number measures the initial decrease in error and the other penalizes large displacements of accurate predictions. We prove that a quadratic built from these numbers is the \emph{least} upper bound on the change in unsquared error over the specified class of vector pairs. It gives the largest gain that cannot increase the group's error in this class. Knowing the original total error tightens the bound on the size of the improvement but leaves that largest gain unchanged. The gain remains sharp even if all the proposed shifts are known.
+
+% Advantage
+We use these limits as constraints in one optimization problem. Its solution can be computed in linear time in the number of depths. It gives a lower bound on the improvement that remains after discarding any number of shallow layers. We also derive a linear-time formula to bound the extra improvement available from directly minimizing the calibration loss under the same constraints.
+
+% Limitation
+The guarantee applies to groups of error vectors with specified statistics. It places no distributional assumption on future motion. To examine what carries over, we freeze each correction before applying it to other choreography groups in AIST++~\cite{li} or to a different performer in the development portion of LaFAN1~\cite{harvey}. These experiments separate the effect of the proposed displacement from the effect of the optimized gains.

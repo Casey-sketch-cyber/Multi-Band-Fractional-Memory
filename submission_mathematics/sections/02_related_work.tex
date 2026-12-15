@@ -1,3 +1,28 @@
-\section{Related Work}\label{sec:related_work}
+\section{Related Work}\label{sec:related}
 
-\todo{W4: Related work covering classical gap filling, learned motion completion and in-betweening, missing time-series imputation, and fractional/long-memory models, with verified citations.}
+\subsection{Recovering and Editing Motion}
+
+% Background
+Gl{\o}ersen and Federolf~\cite{human} used marker correlations to predict missing trajectories. Tits et al.~\cite{rest} combined estimates subject to soft skeletal constraints, and Gomes et al.~\cite{auto} developed an automatic gap-filling procedure. Recent learned systems also exploit dependencies between keypoints over time. Examples include DISK for tracking data~\cite{disk} and an interpolation-initialized spatiotemporal Transformer evaluated under real occlusions~\cite{kibet}. The latter setting illustrates a limit of synthetic masks. Real visibility can depend on pose and camera geometry.
+
+% Background
+In-betweening methods use temporal context and one or more target poses to construct transitions. Recurrent transition models~\cite{harvey}, two-stage Transformers~\cite{inertial}, and unified motion completion systems~\cite{duan} provide different ways of representing that context. Body-part tokens support masked reconstruction across both space and time~\cite{mascaro}. For longer intervals, keyframe prediction~\cite{keyframes} and posture stitching~\cite{dualmotion} add structure to the transition. These models address the ambiguity of the missing motion. Our procedure accepts a specific completed trajectory as its input.
+
+% Challenge
+The closest geometric operations are motion warping and inertialization. Motion warping interpolates edits to an existing animation~\cite{witkin}. Inertialization uses a decaying offset to join motions in a transition~\cite{bollo}. We use a related construction on the two hidden ends of a gap. Here the desired edits are uncertain. Even when the anchor is exact, extending the last visible velocity can overshoot a turn. We therefore assign a separate role to the calibration data, which determine the allowable amplitude of the edit at every depth.
+
+\subsection{Correcting a Frozen Predictor}
+
+% Background
+For multivariate time series, SAITS uses self-attention to impute missing entries~\cite{saits}. PCR-SAITS~\cite{pcr} fits a second model that uses disagreement between SAITS and a local estimate to predict a residual. We include a matched adaptation of that approach in the numerical comparisons. Our correction uses the disagreement to specify a vector direction, leaving a single scalar decision per depth. This restriction makes it possible to analyze how a change in amplitude affects the original Euclidean loss.
+
+% Background
+A related concern in predictor post-processing is that a favorable overall score may conceal errors in a subgroup. Multiaccuracy, for example, constrains correlations of classification residuals with functions that distinguish groups~\cite{multiacc}. Here a group consists of positions that share a gap condition and depth. The constraint compares their weighted distance after a correction with their own distance before it. We retain the direction of each proposed displacement when forming the statistics for that comparison.
+
+\subsection{Majorization, Moment Bounds and Ordered Optimization}
+
+% Background
+Quadratic upper bounds are standard tools in majorization--minimization~\cite{mm}. A bound that touches the objective at the current iterate need not be the best possible bound given the available information. To address this issue we use the moment approach to extremal inequalities~\cite{moment} and robust optimization~\cite{dro}. We construct vector pairs attaining or approaching the extremum, including the case of zero initial error. This step explains which loss of information is responsible for the conservatism of the update.
+
+% Advantage
+Once these bounds are available, the optimization belongs to the classical family of separable convex problems with chain constraints~\cite{best,pava}. We specialize the pooling rule to the resulting quadratic coefficients and unequal upper bounds. A second calculation uses the linearization gap from conditional gradient methods~\cite{fw}. For the ordered feasible set, a scan of prefix sums solves the linear subproblem exactly, even when the loss admits several subgradients.
