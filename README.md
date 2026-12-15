@@ -4,10 +4,12 @@
 
 **Minimax Calibration of Monotone Boundary Corrections for Skeletal Motion Imputation**
 
-给定一个已训练的补全器，在缺口两端各外推一步。由校准错误和待施加的位移求出每个深度的最大保护增益，再在线性时间内求解整条非增曲线。AIST++ 用于事后开发，LaFAN1 轮换使用开发受试者 1–4。该稿与下方归档稿分开维护。
+给定一个已训练的补全器，在缺口两端各外推一步。由校准错误和待施加的位移求出每个深度的最大保护增益，再在线性时间内求解整条非增曲线。每层最优系数至少达到该层最大可行值的一半，因此在拟合前就能[确定停止深度](fractional_motion_repair/reproduction/boundary/check_gain_limits.py)。AIST++ 用于事后开发，LaFAN1 轮换使用开发受试者 1–4。该稿与下方归档稿分开维护。
 
 - [英文正文](submission_mathematics/manuscript.tex)、[编译与打包](submission_mathematics/TEMPLATE.md)、[引用核对](submission_mathematics/CITATION_VERIFICATION.md)
 - [方法和数据说明](fractional_motion_repair/reproduction/boundary/README.md)、[NumPy 参考实现](fractional_motion_repair/reproduction/boundary/numpy_mbc.py)、[设计与证据](docs/PAPER_STORY.md)
+
+在两套开发数据中，修正后 SAITS 在长肢体缺口上的[平均位置误差](fractional_motion_repair/results/revision/boundary_effects.csv)分别降低 7.54% 和 9.20%，Patch Transformer 分别降低 1.93% 和 1.99%。去掉分层上限能再降低部分均值，但在最深段的 168 个[分组比较](fractional_motion_repair/results/revision/boundary_transfer.csv)中有 9 个退步。保留上限后有 138 个改善，30 个持平。数学保证针对已给定统计量的校准组，跨分区观测不属于该保证。
 
 用 NumPy 即可在仓库根目录运行一个可复核的小例子。
 

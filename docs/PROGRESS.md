@@ -2,18 +2,24 @@
 
 ## 当前状态
 
-仓库已整理 2026-09-03 投稿版和相应的代码、实验协议及汇总结果。原投稿包的提交检查和引用核对见 `submission/`。
+**已交付供作者审阅的 33 页 Mathematics 优化方法稿。** [英文正文](../submission_mathematics/manuscript.tex)和[证据索引](PAPER_STORY.md)对应本轮单调边界修正。[方法设计](revision/analysis_plans/BoundaryCorrection.md)保持不变，双 RTX A6000 上两套开发评测、校准复算和匹配对照均已结束。AIST++ 与 LaFAN1 的长肢体缺口上，SAITS 修正后的 MPJPE 相对原版分别降低 7.54% 与 9.20%。全身缺口上仍由修正后的 Patch Transformer 领先于其余 MBC 模型。
 
-该稿被 *Fractal and Fractional* 拒稿（意见为创新点不足），现改投 *Mathematics*，常规投稿（非特刊），全文重写。AIST++ 缓存已重建，旧固定划分上的 [T0.1b 复现](../fractional_motion_repair/results/revision/pipeline_rebuild_check.csv)通过 MPJPE 容差检查。同一验证集的 [T0.2](../fractional_motion_repair/results/revision/attribution_validation.csv) 和 [T0.3](../fractional_motion_repair/results/revision/band_diagnostics.csv) 已合并，作者确认通过 G0，按新协议进入阶段 2。
+下一步由 Claude 审查。作者在投稿前确认数据使用手续、实际贡献、生成式 AI 使用、经费、伦理和署名声明。期刊尚未收到稿件。2026-09-03 旧稿被 Fractal and Fractional 拒稿，原始材料保存在 `submission/`。[H1 开发筛选](https://github.com/Casey-sketch-cyber/Multi-Band-Fractional-Memory/pull/59)独立交付，不计入本稿。以下将新稿记录与早先的实验队列分开。
 
-**作者要求于 2026-12-16 早 8 点前完成优化方法稿。** 本稿的单调边界修正按[独立开发设计](revision/analysis_plans/BoundaryCorrection.md)执行。H1 的开发重放记录在独立分支，两条路径都保留原数据边界。
+**作者本轮要求次日早 8 点前完成优化方法稿。** H1 只报告原方案的开发筛选结果。 实验机为 NVIDIA RTX A6000（作者 2026-11-12 确认）；[一周排期](revision/ONE_WEEK_SCHEDULE.md)原按 RTX 4070 Super 估算，A6000 只会更宽裕。
 
 **合并规则**：执行智能体开 PR，Claude 审查通过后直接合并，作者不需要操作。详见 `AGENTS.md` 第 7 条。
 
 ## 待办
 
+- **本稿**按上方当前状态审阅和签署。后续 H 组实验仍按单独协议审查，本稿未使用 LaFAN1 受试者 5。
+
+### 早先实验队列与分工记录
+
+归档稿被 *Fractal and Fractional* 拒稿（意见为创新点不足），现改投 *Mathematics*，常规投稿（非特刊），全文重写。AIST++ 缓存已重建，旧固定划分上的 [T0.1b 复现](../fractional_motion_repair/results/revision/pipeline_rebuild_check.csv)通过 MPJPE 容差检查。同一验证集的 [T0.2](../fractional_motion_repair/results/revision/attribution_validation.csv) 和 [T0.3](../fractional_motion_repair/results/revision/band_diagnostics.csv) 已合并，作者确认通过 G0，按新协议进入阶段 2。
+
 - **待处理的 PR（执行智能体开工前先看）**：
-  - **G2 已定案（作者 2026-12-11）：走优化路线，进入 H 组。** 目标是做出在长缺口上打赢最强基线的方法（端点投影可训练化 + 缺口边缘边界层特征，接到 Patch Transformer 或 SAITS 上），LAFAN1 作确证数据集，期刊不变，题目等实验做完再定。H1 计划（PR #57）及 H3a（PR #58，骨架配置与 LaFAN1 开发缓存）已合并。H1 已结束 12 次训练和 210 个评分单元，开发重放结果见[独立 PR #59](https://github.com/Casey-sketch-cyber/Multi-Band-Fractional-Memory/pull/59)，不纳入本稿。H3b 协议等 H1 通过后再交，交之前需补 SAITS 22 关节检查，并在协议里定下 Hips 恒为零的处理方式（见 PR #58 审查意见）。G6 照做，G5 暂缓，长记忆诊断不做。
+  - **G2 已定案（作者 2026-12-11）：走优化路线，进入 H 组。** 目标是做出在长缺口上打赢最强基线的方法（端点投影可训练化 + 缺口边缘边界层特征，接到 Patch Transformer 或 SAITS 上），LAFAN1 作确证数据集，期刊不变，题目等实验做完再定。**进度（2026-12-13）**：H1 计划（PR #57）已批准，Codex 开始 H1 的 12 次训练和筛选评分；H3a（PR #58，骨架配置与 LaFAN1 开发缓存）已合并。H3b 协议等 H1 通过后再交，交之前需补 SAITS 22 关节检查，并在协议里定下 Hips 恒为零的处理方式（见 PR #58 审查意见）。G6 照做，G5 暂缓，长记忆诊断不做。
   - **D1b 主表已合并（PR #42，2026-12-10）。G2 已触发**：Patch Transformer 在 7 个单肢条件和 mixed 上都优于 ECB-TGL（L −4.84% [−5.92, −3.83]，W −0.61% [−1.85, +0.55]）；SAITS 在 limb60–96 上更优（L −3.98%），W 明显更差。作者已决定先做 G 组实验。
   - **G2：作者 2026-12-10 决定先做实验，看结果再定写法。** 两处写法分歧（正文是否放跨架构对比；效率怎么写）暂缓。Codex 按 [实验收尾队列](revision/EXPERIMENT_QUEUE.md) 的 G 组执行：P0 包括 G1 EVJ 区间、G2a P3 真实数据统计、G3 可学习 λ 指数核、G4 零训练投影套四个基线；P1 包括 G5 真实遮挡、G6 `ignore_list` 零重训推理。P0 的 G1、G2a、G3、G4 分别提交分析计划，逐项等待 Claude 批准并合并到 main。P0 结果交完后进入 P1。
   - **G1、G2a 的事后结果已合并（2026-12-10）**。G1 的 180 项 EVJ 配对比较见 [PR #53](https://github.com/Casey-sketch-cyber/Multi-Band-Fractional-Memory/pull/53)，G2a 的 P3 掩码几何结果见 [PR #54](https://github.com/Casey-sketch-cyber/Multi-Band-Fractional-Memory/pull/54)。
@@ -65,7 +71,7 @@
 
 - **F2 核族示意图已完成，待 Claude 审查。** [源文件与图注](../fractional_motion_repair/figures/f2/)和[矢量 PDF](../submission_mathematics/figures/figure2_kernel_family.pdf)按 P1 展示五种理论曲线及特例。已核对归一化、递推、渲染和可编辑导出。
 
-## 已知条件
+## 已知条件（归档稿和早期重建）
 
 - **重建管线与归档存在系统偏差，新实验只在重建管线内部比较。** `limb72` 上，重建的有限窗桥和分数阶桥 MPJPE 比归档低 1.28%、1.29%（约为归档种子标准差的 22 倍、34 倍），基础路由器低 0.55%。按测试汇总均值之比，路由器到有限窗桥的增益从归档 5.19% 变为 5.88%，有限窗到分数阶的增益分别为归档 0.261%、重建 0.271%。T0.2 的归因分析和新稿里的所有比较只用重建结果，归档数字在附录注明来源。
 - **桥模型偏差原因未明。** 三个重建种子的基础专家各跑满 24 轮，桥变体各跑满 8 轮，训练历史无提前结束。三个入口脚本与归档提交中的版本一致，CUDA 训练分支启用 AMP。实测环境默认矩阵运算 TF32 关闭、cuDNN TF32 开启，脚本未覆盖这些设置。归档只记载 RTX 3090 推理计时，旧训练的实际轮数、早停、GPU、PyTorch/CUDA 和精度设置无法核对。
@@ -84,7 +90,15 @@
 - **定稿润色清单（全部图交齐后由 Claude 统一处理）**：F2 去掉图内标题 "Finite tempered GL family"，公式居中；F2 均匀窗面板改为与其他面板一致的细杆、无标记。F4 色标标签 "Mask gains (%)" 改为 "Gain over CT (%)"。
 - **全文数据图的方法标记以 F4 为准**：CT 方块、ECB-K0 叉、ECB-U 圆、ECB-U′ 上三角、ECB-GL 下三角、ECB-Exp 加号、ECB-TGL 菱形（青色突出）、ECB-Free 六边形、ECB-TGL1 右三角。
 
-## 工作记录
+## 单调边界修正工作记录
+
+### 2026-12-15 · Codex · 定稿并从投稿压缩包复编
+
+- [Mathematics 英文稿](../submission_mathematics/manuscript.tex)以两统计量下的极小极大优化为主线，4 幅图、11 张表、1 个算法和 35 条文献。第 5.3 节证明最优系数至少达到逐层最大可行值的一半。因此，校准约束可直接确定最后一个正增益的位置。
+- [增益界复算](../fractional_motion_repair/results/revision/boundary_gain_checks.json)覆盖 2048 个合成问题和全部 84 条已冻结曲线。3190 个正系数与公式预测的位置完全一致。补充核算先拟合再截断的代价，未修改原训练、增益或外层评分。
+- [PCR 对照](../fractional_motion_repair/results/revision/boundary_pcr_effects.csv)共 15 次训练、307 轮和 20 项配对比较。MBC 与适配的 PCR-SAITS 共享冻结预测，L、W 的位置误差分别再低 6.91% 和 7.66%。[独立重算](../fractional_motion_repair/results/revision/boundary_reconstruction.json)覆盖共 820 项配对比较和 1160 个重抽样区间端点，最大绝对差小于 5×10⁻¹³。
+- [复编与打包](../submission_mathematics/TEMPLATE.md)使用官方模板。源码包分别用 pdfLaTeX 和 XeLaTeX 解压编译为 33 页，188 个内部链接全部可解析。pdfLaTeX 复编件与交付件一致。解压后 15 项代码与表格检查通过，9 张数值表及图 2–4 的 PDF 和 PNG 可逐字节重建。未打包动作文件、逐样本输出、权重或作者私人记录。
+- 作者确认沿用署名与基金号。AIST 表单已于本日提交，回执只表示收件，早先已使用注释。作者投稿前须向数据方核对时间问题，并复核各自贡献、伦理、AI 辅助、资助、利益冲突、旧稿号及提交同意。稿件未投出。
 
 ### 2026-12-15 · Codex · 核对 84 条曲线及两套数据的开发评测
 
@@ -152,6 +166,8 @@
 - 以第一和最后一个缺失点的预报差为修正方向。以分层欧氏误差的二次上界构造保护上限，用有界保序回归拟合一条随深度衰减的曲线。
 - 先提交开发设计，再实现训练、校准冻结、评价与断点核验。已通过 256 个小规模穷举对照、512 种九帧掩码、17/22 关节合成数据和四个神经骨干的全流程检查。
 - AIST++ 外层属于事后开发，LaFAN1 受试者 1–4 用于交叉迁移，受试者 5 仍封存。
+
+## 工作记录
 
 ### 2026-12-11 · Codex · 完成 H3a 骨架配置和 LaFAN1 开发缓存
 
