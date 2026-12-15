@@ -62,6 +62,7 @@ Files in `fractional_motion_repair/results/revision` have the prefix `boundary_`
 | fits.csv | Predictor identity, selected epoch, first gain, support, velocity coefficient and improvement bounds |
 | profiles.csv | Gains, caps, pooled quadratic and linear terms for depths 1 through 127 |
 | diagnostics.csv | Independent replay of the seven gain profiles on calibration windows |
+| stopping.json | Reconstructed stopping epochs and checkpoint hashes for LaFAN1 models and the adapted PCR network |
 | training.csv | Training summaries for the LaFAN1 rotations |
 | training_archive.json | Archived AIST++ training provenance, selected epochs and checkpoint hashes for the 60 fixed predictors |
 | timing.csv | Paired timing experiment in milliseconds per 32 windows |
@@ -72,7 +73,7 @@ Files in `fractional_motion_repair/results/revision` have the prefix `boundary_`
 | shift_law_checks.json | Upper bound and extremal examples with a fixed marginal distribution of proposed shifts |
 | portable_checks.json | Synthetic agreement of the standalone and research implementations |
 
-The transfer counts use a tolerance of 1e−11 in the original normalized units. A positive change in raw error counts as an increase. The all_depth_bins rows sum the six separate distance ranges, excluding junctions. Units reuse trajectories and are descriptive. They are not independent observations. Each task includes sequences with support in every constituent duration.
+For each LaFAN1 subject and imputer, the positional reduction uses means pooled across the three seeds. The bracketed minimum and maximum come from paired reductions for each seed separately. They describe training variation. None of the fits are dropped. The transfer counts use a tolerance of 1e−11 in the original normalized units. A positive change in raw error counts as an increase. The all_depth_bins rows sum the six separate distance ranges, excluding junctions. Units reuse trajectories and are descriptive. They are not independent observations. Each task includes sequences with support in every constituent duration.
 
 The numerical CSV files contain decimal values without paper rounding. A positive percentage is a reduction. `monotone` identifies MBC, `ordered` removes the stratum caps, and `observed_bridge` interpolates discrepancies at the visible anchors before overwriting the network output. L and W use the durations listed in the accompanying protocol. Errors within each dataset are in the units defined in the manuscript. A blank estimate or interval denotes unavailable support or a quantity excluded by design. The figure code uses medians and interquartile ranges across fits for the gain curves. Depth-wise reductions use their own supports and denominators and should not be added to recover the overall percentage.
 
@@ -126,12 +127,13 @@ python "$SRC/aggregate_pcr.py" --runs "$RUN" --output "$RUN/secondary"
 KIT=fractional_motion_repair/reproduction/boundary
 python "$KIT/check_transfer.py" --data "$RUN/publication" --output "$RUN/publication/boundary_transfer.csv"
 python "$KIT/check_run_tables.py" --runs "$RUN" --output "$RUN/publication/boundary_reconstruction.json"
+python "$KIT/check_stopping.py" --runs "$RUN" --output "$RUN/publication/boundary_stopping.json"
 mkdir "$RUN/combined"
 cp "$RUN"/{publication,verified,secondary}/boundary_* "$RUN/combined/"
 python fractional_motion_repair/reproduction/boundary/render_results.py --data "$RUN/combined" --output "$RUN/typeset"
 ```
 
-The cache check summarizes the normalized data before training. It counts only AIST++ sequences retained in the five evaluation partitions and rejects any LaFAN1 cache other than the four-subject development roster. The two final checks read completed outputs. The first recomputes changes from paired split rows. The second uses NumPy to reconstruct the position and motion-quality tables from per-sequence sums and counts. It repeats sampled groups directly to verify the bootstrap limits, checks gain profiles against extrema over contiguous intervals and saves only summaries and hashes. It can also run with `--primary-only` before the PCR comparison or `--fits-only aist` after all AIST++ calibration profiles are frozen. Sequence data stay on the data host.
+The cache check summarizes the normalized data before training. It counts only AIST++ sequences retained in the five evaluation partitions and rejects any LaFAN1 cache other than the four-subject development roster. The three final checks read completed outputs. The first recomputes changes from paired split rows. The second uses NumPy to reconstruct the position and motion-quality tables from per-sequence sums and counts. It repeats sampled groups directly to verify the bootstrap limits, checks gain profiles against extrema over contiguous intervals and saves only summaries and hashes. It can also run with `--primary-only` before the PCR comparison or `--fits-only aist` after all AIST++ calibration profiles are frozen. The third check replays checkpoint selection and stopping decisions from the histories and verifies the corresponding hashes. Sequence data stay on the data host.
 
 These commands use the independent-refit entry point. It retrains the AIST++ networks, which were already available as frozen checkpoints in the original computation. It also rebuilds the LaFAN1 predictors. It checks the supplied fold manifests and data provenance, records the local device and input hashes, and labels the run `independent_refit`. It injects the locally trained models into the same fitting and scoring functions. The original archive entry points in `boundary_experiment.py`, `boundary_diagnostics.py` and `boundary_pcr.py` retain checks for the original environment and are provided for inspection. The development-record hashes are listed in `PROTOCOL.md`. Independent refitting can change the selected epoch, the weights and the exact numbers. Runtime and bitwise identity depend on hardware and software.
 

@@ -200,6 +200,33 @@ def check_inputs(root, manifest, source):
                     roles["sequences"][idx] == item[name]["sequences"], "Wrong window stream")
 
 
+def check_training(root, tables, pcr):
+    state = objects(root, "boundary_stopping.json")
+    script = Path(__file__).with_name("check_stopping.py").read_bytes()
+    require(state["script_sha256"] == hashlib.sha256(script).hexdigest()
+            and state["subject5_accessed"] is False, "Training check changed")
+    records = pd.DataFrame(state["lafan"]).set_index(KEY[1:], verify_integrity=True)
+    train = tables["training"].set_index(KEY[1:], verify_integrity=True)
+    require(len(records) == 24 and set(records.index) == set(train.index), "Training roster")
+    records = records.loc[train.index]
+    for field in ("epochs", "selected_epoch", "amp_skips"):
+        equal(records[field], train[field], "Different LaFAN1 training summary")
+    fits = tables["fits"].query("dataset == 'lafan'").set_index(KEY[1:]).loc[train.index]
+    require((records.checkpoint_sha256 == fits.checkpoint_sha256).all(), "Different trained weights")
+    equal(records.updates + records.amp_skips, train.epochs * (train.train_windows // 16),
+          "Incorrect update counts")
+    cols = ["fold", "seed"]
+    secondary = pd.DataFrame(state["pcr"]).set_index(cols, verify_integrity=True)
+    trains = tables["pcr_training"].set_index(cols, verify_integrity=True)
+    weights = pd.DataFrame(pcr["records"]).set_index(cols, verify_integrity=True)
+    require(len(secondary) == 15 and set(secondary.index) == set(trains.index) == set(weights.index),
+            "PCR training roster")
+    for field in ("epochs", "selected_epoch"):
+        equal(secondary.loc[trains.index, field], trains[field], "PCR history mismatch")
+    require((secondary.loc[weights.index, "weights_sha256"] == weights.weights_sha256).all(),
+            "PCR weights differ")
+
+
 def check(root, primary_only=False):
     tables = load_tables(root, primary_only)
     manifest = objects(root, "boundary_manifest.json")
@@ -242,6 +269,9 @@ def check(root, primary_only=False):
     if not primary_only:
         pcr = objects(root, "boundary_pcr_manifest.json")
         diag = objects(root, "boundary_diagnostics_manifest.json")
+        if (root/"boundary_stopping.json").exists() or all(
+                row["role"] != "independent_refit" for row in manifest["splits"]):
+            check_training(root, tables, pcr)
         expected = tables["fits"].query("dataset == 'aist' and backbone == 'saits'")
         require({p["checkpoint_sha256"] for p in pcr["records"]} == set(expected.checkpoint_sha256),
                 "PCR backbone set differs")

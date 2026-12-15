@@ -156,6 +156,8 @@ def gain_checks(t, output):
 def transfer(t, output):
     scores = t["scores"].set_index(["dataset", "backbone", "arm", "scope"]).sort_index()
     parts = t["splits"]
+    seeds = parts[parts.dataset == "lafan"].set_index(
+        ["fold", "backbone", "arm", "scope", "seed"], verify_integrity=True).sort_index()
     parts = parts[parts.dataset == "lafan"].groupby(["fold", "backbone", "arm", "scope"])[
         ["mpjpe", "junction", "n"]].mean()
     rows = [row("", "", "", multi(2, r"MPJPE reduction (\%)"), multi(2, r"Junction reduction (\%)")),
@@ -169,11 +171,19 @@ def transfer(t, output):
                 for s in TASKS:
                     base = parts.loc[(f, m, "original", s), k]
                     mbc = parts.loc[(f, m, "monotone", s), k]
-                    values.append(number(reduction(base, mbc)))
+                    change = number(reduction(base, mbc))
+                    if k == "mpjpe":
+                        original = seeds.loc[(f, m, "original", s), k]
+                        corrected = seeds.loc[(f, m, "monotone", s), k]
+                        if len(original) != 3 or not original.index.equals(corrected.index):
+                            raise ValueError("Different seed sets")
+                        gains = reduction(original, corrected)
+                        change += r" \,[" + number(gains.min()) + ", " + number(gains.max()) + "]"
+                    values.append(change)
             n = int(parts.loc[(f, m, "original", "L"), "n"])
             rows.append(row(f if m == "saits" else "", n if m == "saits" else "", LABEL[m], *values))
-    table(output, "subjects", r"Reductions relative to each original imputer in the four LaFAN1 development rotations. The subject in the first column was excluded from both training and calibration in that rotation.",
-          "lrlrrrr", rows, padding=2.3)
+    table(output, "subjects", r"Reductions relative to each original imputer in the four LaFAN1 development rotations. The named subject was excluded from training and calibration. MPJPE entries give the reduction for the pooled sequence means followed by the range of the three seed-specific reductions. The ranges describe variation across fits.",
+          "lrlrrrr", rows, padding=1.8)
     rows = [row("", "", multi(4, r"MPJPE reduction (\%)")),
             r"\cmidrule(lr){3-6}", row("Dataset", "Imputer", "Limb 24", "Limb 36", "Limb 48", "Mixed"), MID]
     for d, models in MODELS.items():

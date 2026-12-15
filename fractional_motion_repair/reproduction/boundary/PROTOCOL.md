@@ -35,3 +35,7 @@ This English protocol summarizes three original development records. The impleme
 ## Additional transfer check
 
 The regional comparison was specified after computation began and before evaluation of any outer split. It uses the previously defined regions and does not select or refit any profile. Within each dataset, model, split, seed, task and distance range, subtract the original error from the corrected error. Count increases greater than 1e-11, decreases greater than 1e-11 in magnitude, and ties within this absolute tolerance. Exclude unsupported comparisons. Count junctions separately. These are overlapping descriptive units. An exact-depth calibration bound is not a guarantee about any of these regional means. The separate comparison note has SHA-256 `4571dcbcb8e978abcfb1ab3e90adfa04c007f67f08209997d2659d1705901d00`.
+
+## Additional reporting of training variation
+
+We specified this display after seeing AIST++ and some LaFAN1 training histories, before evaluating held-out development subjects. In the performer table we retain the pooled positional reduction and add the range of the three paired single-seed reductions. Each has its own uncorrected denominator. All fitted models remain in the comparison. A separate program replays the selection and stopping rules, checks actual update counts and validates the saved weights by hash. The reporting note has SHA-256 `21b52f0d5829eee8a037a3e059805e73cdfa92cb21067bacec17c6ced2fb75f9`.
