@@ -1,0 +1,1424 @@
+{
+  "analysis_role": "development",
+  "test_set_accessed": false,
+  "fold": 0,
+  "approval": {
+    "merge_commit": "56fc79e3b0c145d86862b63ea297406afb8f820f",
+    "review_url": "https://github.com/Casey-sketch-cyber/Multi-Band-Fractional-Memory/pull/57#issuecomment-7686277988",
+    "plan_sha256": "d9ca302350ca5b6acc4c2cc16a21051d7ed04a47fc2e6e4f6208f0b72dba39fb"
+  },
+  "execution": {
+    "kind": "development_amp_replay",
+    "independent_review": false,
+    "recovery_note_sha256": "4b68fef5ade406938673125db5041b409ae1c55312fcb8a43636f319380e1590"
+  },
+  "source_sha256": {
+    "aggregate_duration_response.py": "fae73bf39bf0fa34e7d48c0d61251d59dc1de64b5a0b8533de02d80c925c9bc0",
+    "aggregate_fractional_gap_sweep.py": "927f5ce889b1b7f23eb53c134a586fd8fbc7ff7e4a4b8fb7c71b61a4a770dcf3",
+    "aggregate_fractional_test.py": "675f17c6582d7cf7eba23085f5d4965c08ce3c2ba8ecdc043af24553e6b76464",
+    "aggregate_fractional_validation.py": "270dd7f3c45bac5c15050997cce9a0518dacc56526aa5ff07b3782e623bb26da",
+    "aggregate_main_table.py": "8abacd4b9ae91e65ae1184a8a4ceefadbfc14dfd2dcaac4c8ff22c58850b8236",
+    "aggregate_raw.py": "a59a4809ca739b5e527ec8f05b14ec19230054073057c9fb5632715df1ecc5a6",
+    "analyze_fractional_memory.py": "7987efc3e9053472a9ff50f1080862d5f8f52fecf6ec90d2618e34764f5796bf",
+    "baseline_approval.py": "83c99d89e4ef8965c72eada879fdccdc74c908d5e5ba768b38a87d27b89b09f7",
+    "baseline_convergence_gate.py": "8a2088202d6a831f7b19c32abc502ac7d2f4c2452c8ce13bc3e431a3fd8eed07",
+    "baseline_test.py": "1d5ac23273f7c96106a36c2524dfb1edd7473ae3dd566e3c30b1b9be4ebf0fb5",
+    "baseline_train.py": "90a282c8ff7a166acb2d17f00d49b9f36921e311cbe4fb399e47a2f37ea9bb57",
+    "baseline_tuning.py": "8b141cdd53ffff761ea4aaa8f0a0cd9cdcd61ff3d0f1b51f0f9e033382fdc8f6",
+    "benchmark_d2.py": "a59bed2a135425848a214ca24bda491873f4b6b5c4c1e1bda171037680c08ca0",
+    "benchmark_d2_flops.py": "b500d9fd7e7021a998d39a4daffb996a43757f79e259d436a8043785913b9bcf",
+    "benchmark_fractional_latency.py": "7f959498310b05bf25a7d0530b21b1c66d14964e834c8f7ea68b3c21020de8a0",
+    "bridge_ablation.py": "408f67702dc3c2240c5a7c0b17356e186713a61fe17ea8edd466abb3cae9aa1d",
+    "bridge_stability.py": "aa70237861a7678630e9dd9f8b5468d8952581a7453827b863676e2a0cd69125",
+    "build_lafan1_cache.py": "61b11de80c1f5b9b17ea80ab93bd2e18eba0ddc1cf2ee75de9f612f5cd186f74",
+    "build_raw_cache.py": "6c4aae14224aded26c81bee094c011f8e20726bc3ca80b2c87bd75aeaf3a40ca",
+    "external_baselines.py": "ca79f93abe6cd1ecf6950f0b05a549d5bc1bfbac1310547ea3592595755884e2",
+    "fractional_gap_sweep.py": "f3dcaba8b8247c3b8109a61d5b8ac444c621eb70caeaae4f4effc579628b1a02",
+    "fractional_models.py": "1075e8a1d5c09708d5338686dee412df33ed497c8e88b076b9d06bfbf05a674b",
+    "fractional_order_ablation.py": "d8a6d7f2788a34569588eb8cc2dd7dbc3ac3f8d5bf236de030539868f8de53d5",
+    "fractional_screen.py": "c6312639240840ca5bd071c3b9a344bea5f8b56bddc49b9282e7bc64ee71448c",
+    "fractional_test.py": "ff27c13e80c7f8efb151d7c7e6c065b9ba34d32c00069ee9b3e00f8d7cedcbb3",
+    "g3_k4l.py": "0b3b32def272dfbb10e9da9cc8c17f24724a0462b61400da2b5d31c9c1afb8c0",
+    "g3_k4l_summary.py": "00b8b2fead1010325539ef6d648cf52d5aa83d49f34dbd7cce28db926ba88365",
+    "g4_projection.py": "89b735989c8e5eaaca1845fa77df24cfac341344ec926cd374742b46ecc927e5",
+    "h1_models.py": "f88156e25cd234b20de1538448340964dd4d24dc6812397da699f854348d92f4",
+    "h1_run.py": "99b105bed5fc62ea1b8a73a86b4461781003608eeec4499e20b3bf3cbd479afa",
+    "h1_screen.py": "d78786e526edbf0c099da0ead467c660d19c0660bb6c82fe200f208a911e58bf",
+    "inspect_memory_checkpoint.py": "590b219814accb37613fb83170784331e3a4aacdcaf306de731e452c89255fed",
+    "kernel_diagnostics.py": "815099691e6285817e0438e3564da08adf48e6479ea4973852da6fd3535fb2c0",
+    "kernel_inference.py": "f42c1bfd9f8c549fb129214a6fcfb33d94c7a0a34cb6e2856f35785c631e8d9e",
+    "kernel_shapes.py": "d0231cf54d9f64fdae6b7935e7b428a366e91e6c424b07e36929236d20712369",
+    "kernel_test.py": "74963a674cfbd7a1f0d459f0d91b9cdb472299f52458101969b5905ab29dbd84",
+    "make_fractional_paper_figures.py": "89a8f7ab452e005f6fbe895ff3b32b005c5d713ed25c1f98344b3d74855917a7",
+    "pilot.py": "d8af012db9d9dde78edd0f04a85f78ea25ad417c1c70e0e7e3be946a2385f522",
+    "profile_ct_efficiency.py": "1b0ce89071344e93f64ad2cd1cdb29a701567e6d3df57a0674c3995b2b9adf0b",
+    "raw_suite.py": "f667cfa834cf31fa7eb8236b575cc1ed4c347690290e4ec823a47db03192b18c",
+    "revision_metrics.py": "1b7a9ea6356c4031bc877c1be5b231746cc39b05b28259a02c82937a8d9ab393",
+    "revision_splits.py": "9a32920bb4e6430670a1ef02281ff51b34849b0e94f4e0512b24ced36ebaace6",
+    "run_suite.py": "f4b132aabe83d27d4d08ee1efc1c15b98a4492540a682d5e2f67223c91ef007a",
+    "select_baseline_grid.py": "4166b56e89e720572ad370e12f0a4b11470edbb58aa74d3c7edddfab1bda29dc",
+    "skeleton_config.py": "ff28154e21991d7871928fb65e78bcf2399606e4d03049518326affbec24ef4d",
+    "smoke_external_baselines.py": "40ffb8af1400bc29cf32b1b687589968573bfd3f7a13d0e9d4184f33551139eb",
+    "smoke_fractional.py": "94e52e8503eaaa5c767fd35cc1ff9d4cbe4a5554b355817eb6d9d4bfee180ada",
+    "smoke_kernel_inference.py": "55cf6001cd35c815f9529f87d547193375d46f7c9784df8412ea30dde2751d04",
+    "smoke_kernel_optimization.py": "0cadc06e8358e2d17c37fac47386217a2a33ddaacce1c916f7343eaa1ab4b290",
+    "stage0_validation.py": "039c9685e26732ac101ca4563c2255ba2ece78b78f48a346638d250eea05075c",
+    "verify_d2_deployment_parity.py": "f4e97193ffbacbd532e758668f2d8fd49f340e7f11566b2df8fefb1e40a876f7",
+    "verify_kernel_inner_parity.py": "a52573020209485bd171902679cd6fb9487ef26569c836a7506f4574cd5cdd2a",
+    "verify_raw_cache.py": "c1f4e878bcf8a18907974c301c98ce03be98e49647ddc62bd43abf778a6aa132"
+  },
+  "dependencies": {
+    "numpy": "2.5.4",
+    "torch": "2.6.0+cu124",
+    "scipy": "1.18.1",
+    "pypots": "1.5"
+  },
+  "d1b_freeze_sha256": "f7b002cf8b8252c711898c759eeefa3218b051fb027e415354373150a4f8e994",
+  "c_freeze_sha256": "bfae4b572501c6fd588993c6069ffa292db03bd40c51138afe6a06057972a010",
+  "g4_validated_inputs_sha256": "ca21147136c7a0e29b72d02c4ca37ab1420ed747a34e6bd13668f5087ae26a9c",
+  "cache_metadata_sha256": "51a1bb4bc97bde9b612a23b818dce3a514fc730ec846edfcc25a95faab52e04f",
+  "ignore_list_sha256": "be44c54baa91a1aff18306da2f3fc44abd1adfbb32317ac9f9b1362685415339",
+  "split_sha256": "4399f693e171e362255bf16853d2f1375addcedbadb79323ed442ace33562ba5",
+  "window_order_sha256": "834120c5b6e2c196c6f1aed8ba31e170e7f4401b3f15c58cdfd955406ffd9048",
+  "validation_sequences": 150,
+  "validation_windows": 938,
+  "mask_seeds": {
+    "limb24": 20271101,
+    "limb36": 20271102,
+    "limb48": 20271103,
+    "limb60": 20271104,
+    "limb72": 20271105,
+    "limb84": 20271106,
+    "limb96": 20271107,
+    "temporal32": 20271108,
+    "temporal48": 20271109,
+    "mixed": 20271110
+  },
+  "seed_grid": [
+    20261201,
+    20261202,
+    20261203
+  ],
+  "reference_checkpoints": [
+    {
+      "seed": 20261201,
+      "patch_transformer": {
+        "sha256": "bd41179d2242761205ae870e37c87e70b03db9cd1f0c7cd0d81ef5588ae27ab5",
+        "selected_epoch": 149
+      },
+      "saits": {
+        "sha256": "cae2067e0a4760dc5e214c4720abc913757d20e6472b2e9932f65a8b9fc77e40",
+        "selected_epoch": 95
+      },
+      "ecb_tgl": {
+        "long_sha256": "108f7e1a73ef362f6ce45ab7af2264f8b7d305722c5ff699fa205be02f7ff4fb",
+        "short_sha256": "10561e9d5de6e96c1f241e29f57c1f553dd3fd9a9f0841f22a440584a34ddcf0"
+      }
+    },
+    {
+      "seed": 20261202,
+      "patch_transformer": {
+        "sha256": "65775509e6ad12545628acdbe78fd3d6eae988f1c6bdec32b5877efd0381b604",
+        "selected_epoch": 77
+      },
+      "saits": {
+        "sha256": "f7b6ae7137b1bab50bbbae63ca5b4ab9294d0db4973f42c633953a2f9e64c1d5",
+        "selected_epoch": 110
+      },
+      "ecb_tgl": {
+        "long_sha256": "b012f57fd8a875dd42bec2ac99f4f76e9fe877c5f3a3688fdf32e30009f91079",
+        "short_sha256": "c454589d41fcd553162f30aad41ab8e7cb17655831420efd9c39ee8b084a1ac9"
+      }
+    },
+    {
+      "seed": 20261203,
+      "patch_transformer": {
+        "sha256": "f7e3106d24f28ba378a717cad6224803975276211a27c5eba3e38fa4e30acec0",
+        "selected_epoch": 207
+      },
+      "saits": {
+        "sha256": "e4a0b48d103484594ee0ce968c2d717d4c0e730403c1ed1f23c46d08e94cafc2",
+        "selected_epoch": 93
+      },
+      "ecb_tgl": {
+        "long_sha256": "f7e604ab7d195e8cd5b8ac1ab3364cdd5067d69847b24c683549486dbfa4ac49",
+        "short_sha256": "c82b749d0898c4692e4ae07209428f211935db045375bb6dc5d9c3ae9a166646"
+      }
+    }
+  ],
+  "validation_summary": {
+    "analysis_role": "development",
+    "test_set_accessed": false,
+    "fold": 0,
+    "screen_completed_cells": 210,
+    "screen_rows": 672,
+    "validation_window_order_sha256": "834120c5b6e2c196c6f1aed8ba31e170e7f4401b3f15c58cdfd955406ffd9048",
+    "validation_mask_sha256_by_condition": {
+      "limb24": "106ed89cbbc2fdb7a364513eebfd104de194d2a7fadecb512e419c9d301d4260",
+      "limb36": "d2d1e663a150fde22228df7ed0356f9b75be80d99a8b0d4e2144f0eeb9202abe",
+      "limb48": "b2b0faa04221aacd559dcc7a2426dbad958b512664e15fd11a9722091b37325f",
+      "limb60": "7534e098ac837ef64a70fd24944e9743963c7e7ccd84914fd7d9a74779599dd1",
+      "limb72": "238534b826c7736e8fb7e8fb55cd1afcf0f74f2061a00e6ca83a0063336d874e",
+      "limb84": "d5db0b205e1d3c54508de6547c8e86d9ee5c186af296ee5fc7cf0f357b426010",
+      "limb96": "9b0aa99f8112510374dd220bbd208aa3dcc57ec4ddc2277a0d5acc8958cc5631",
+      "temporal32": "aafc751dfc6c27f895eb92319eb774892643e72df09937fc9f936022943ab588",
+      "temporal48": "d02c40057f2736d62d136335ef54ca44e0f2ef835db524be61d6b8767ff1a9db",
+      "mixed": "e2db9feae0ab2c724559a2c751a2714fb553d317a232ce32c5bb915d308c7c27"
+    },
+    "validation_support_sha256_by_condition": {
+      "limb24": "1d2e32c5fe7be85b85bf6d20d30baf43f2ad892f4225930fae9b011aa7d68d32",
+      "limb36": "53c06b9713880478c68131b36f2ed194b5bea1f7a7e7fbc07cc47f68501268f9",
+      "limb48": "01ee10c755c4889758ef0a9154dcd4567248cbb0d90050add2036ccb9e4da39a",
+      "limb60": "9a1f01d2019e95b172591f27ccf35e59146007043d4aa55d758c525cad471d29",
+      "limb72": "0a48f6af6dbc632da429f329ff8d228c934d07a16509ac33ee1e5f786017640d",
+      "limb84": "99cc1a83844d4f3f8029244a96e3a6197bd835f4b7939051f6865046310c4ca4",
+      "limb96": "2e4376f4dffc2643d364d3a5dd9c867a7f9b0d2e748dfaad485ab4b30d4c7d2b",
+      "temporal32": "99580d709d37a3b2ba03f80f437743cac94a00a04acbdcbeec71ee0d102b7e01",
+      "temporal48": "1b657b184c7387d5acf0a494725b21c1de4f4a539a24f0568a83228e36220dd3",
+      "mixed": "922b8bcde410998593177e49d65933471c1c236a170e0486e7d1cf0c0cf6e7d2"
+    },
+    "screen_cell_receipt_sha256": {
+      "patch_transformer-20261201-limb24.json": "9b5cad820dd31ee8b67c178de7060b50c8bcc0a19c67efcecb3d6a6dd7d1a6c0",
+      "patch_transformer-20261201-limb36.json": "36d74e48af96b55499da93212a7d39e4011515315b2507daa971f6dd3243cc0f",
+      "patch_transformer-20261201-limb48.json": "25e48cf43184a95c4ba42588d58ee3c8aa84d8a5bc0552b635cef6b383a18a5a",
+      "patch_transformer-20261201-limb60.json": "b0d357ac1977280fcacfb229a158d1d5bee9284e2842e59e40e1010fae0fa91a",
+      "patch_transformer-20261201-limb72.json": "ffa5fda6fbbac1cd49e33a835303cc18af4b2257b277cf8e2e8e5e6a5f7cfe14",
+      "patch_transformer-20261201-limb84.json": "71ffc57f03082da124f241599c19fa86893a1bc274b437f1d53fe0e7d36178fe",
+      "patch_transformer-20261201-limb96.json": "e5de74c32701db9ac8553f52a37c719cb7cabb9fd0f7d03514f3eed229978848",
+      "patch_transformer-20261201-temporal32.json": "ffcb24266a5524ae782f285239011123ef1bb18851e5c60ea446154c17b83c4a",
+      "patch_transformer-20261201-temporal48.json": "a380f76dfac80f43c5fd1226a1a917f13f62fd7ef29f5e4114c96766147087e3",
+      "patch_transformer-20261201-mixed.json": "2a343a09e3fcb4cbd9d02f89ca4332776c5130368024dedbd8a6435502177c87",
+      "patch_transformer-20261202-limb24.json": "cb8cfd790d4e04c487ab5a08888fac7ba86b96fd8a21b5d8615d29defb1c8e8c",
+      "patch_transformer-20261202-limb36.json": "c14e7e101deb75f699db2d2560206e196897d27b22115bee05fb70df4c1225d1",
+      "patch_transformer-20261202-limb48.json": "ed7a3ae10958686250ac814d0c2ce57d2ed777394719afd21048c39e9540cbd7",
+      "patch_transformer-20261202-limb60.json": "0d6d01e074678223b04b7aa11dd50906b3195e436acbe8d15550e89ae4fb7cf8",
+      "patch_transformer-20261202-limb72.json": "a0632d649fa3a50318c3e914e721a572078a1063613f89b94e10a3f647eb2eb5",
+      "patch_transformer-20261202-limb84.json": "8ba709d2e7b8f4e75450997beaa2e9a5c53e7c01a9562c585c078fab05b64e21",
+      "patch_transformer-20261202-limb96.json": "23d15b389ddae91c43402b5e151fc8a2d1a7a74912f066b2728f835f6ec81cf2",
+      "patch_transformer-20261202-temporal32.json": "27c2e8ddb0192688e456bf7b8df0e7e9a4ba6fbb4636bb9c87cc7eb94e5df072",
+      "patch_transformer-20261202-temporal48.json": "ad2460021e1262ddc8dc45c35f0b407f992221bf43881802b293bc3ece85efe6",
+      "patch_transformer-20261202-mixed.json": "03f135079382b47644f5523ae369810eaef76c07674c4d58877ef620a5536c94",
+      "patch_transformer-20261203-limb24.json": "8783cb600362be0940f7d76d54b566a95507cdd5692a64efb8875e9f519161a6",
+      "patch_transformer-20261203-limb36.json": "9192a9136c707294282c66422f72837135ebaab2327e6479a09a34f8a4b72825",
+      "patch_transformer-20261203-limb48.json": "390b2760fcf71435d6d12c6fa20a4da2b913030bea8fefb47d43849b053615bd",
+      "patch_transformer-20261203-limb60.json": "639339141fbf09f7d7bd40bc7c4cfa4168ef1e2a6bd62168e0e30a7e6f420816",
+      "patch_transformer-20261203-limb72.json": "d61c15fd76df424ae9212a65053b064f78c0977b8d31d3d1892d1cd30ab9592b",
+      "patch_transformer-20261203-limb84.json": "ad224f7c0b4d4417d613fc90f3d57b6c9e12b2bca9f564e6a83b147657c0b6c8",
+      "patch_transformer-20261203-limb96.json": "27170d29bd0d6526eb08f51a40f5ab4a864f918c624dcafb2886e227bfb2695f",
+      "patch_transformer-20261203-temporal32.json": "380a2e20a0ddd1e20990f8500e309e66ceb15db291fb3c338c692e8b02bf4fc0",
+      "patch_transformer-20261203-temporal48.json": "c3227e0721dde7fce5aa891f443c13c2a20c044f4cc9ca1590a7b6717c8a8b6d",
+      "patch_transformer-20261203-mixed.json": "aa734e73d3585f06f810697f0e7d8104e56f0b47989332e52c8990b785753369",
+      "saits-20261201-limb24.json": "622023ccf3d5ba6d6c3ad5749f49c80abb526895d2c012d7c0f55ef3bdb6b6e2",
+      "saits-20261201-limb36.json": "f1b99a408c37bcb0913d675b2f007fdc2c95646951095c097044671c1ebc6703",
+      "saits-20261201-limb48.json": "c24b27696bcaf4180b900dbbfc9b88111246381c8558a4e301595acd1d113b02",
+      "saits-20261201-limb60.json": "eeb32db60525449b168767d9226898d39655447d5fc7500e8c42a1c12348718e",
+      "saits-20261201-limb72.json": "be557260e6662faacc803ce882aa50552616fd851327986ce7de365373b8f7da",
+      "saits-20261201-limb84.json": "bce6a0535b99f416bd3cdcacb29c8e93c054124e024090944afe4a2759c50508",
+      "saits-20261201-limb96.json": "ee6781ac7fdda0d2309a6151d07ef1753d396619b8dc94969304b985b8d808bb",
+      "saits-20261201-temporal32.json": "9333eecdfd56411ff260034190c2a411cfd7920159bfeaa169e93d96c957e9ce",
+      "saits-20261201-temporal48.json": "b9fd739e4902e5cbd8c8dd185debb30ce3c6dd1b0c8381f1ab2523def4ec43e5",
+      "saits-20261201-mixed.json": "bb65d3403b4e52e80d00790abdaee763c9047daec39c27d34ec6eb8c96bff29d",
+      "saits-20261202-limb24.json": "55d37b823753098403bc7d85d183cceb0aa714a3bc1aa14aabcab92114c88739",
+      "saits-20261202-limb36.json": "ef82f760e347a24c9c992f611959321796582785661396c95c0ede0317c6a123",
+      "saits-20261202-limb48.json": "7c29363d703522747cd5811b28202f79071861629904fa35e69e491d695a43a8",
+      "saits-20261202-limb60.json": "05b512a3970f0b16d3a2da6a3d5db7446ecaa6899f940d1fd533bff0a5203d45",
+      "saits-20261202-limb72.json": "93ec1d2b3308adb9c6c4953f7b3fe9116ac06d1c355f2694691fee41b1b21d7d",
+      "saits-20261202-limb84.json": "2b7a9d34130271f113b54a8b9283cb2ec8934272101974f27ed118f50fe91ab1",
+      "saits-20261202-limb96.json": "baf05528fdb295dfe8ff74959fcfca73f6e23183618495edbaa2d403a7b7eb97",
+      "saits-20261202-temporal32.json": "ff2c4b742fb8c8c35ef6a4474a4d7f3dfd5c6251589c3726a6f3c76582c31fb1",
+      "saits-20261202-temporal48.json": "02d6fe9b3b700911a1ec6fda5dd554a72e02dfb30d04775c0a4617085c9cac0d",
+      "saits-20261202-mixed.json": "f88c6b2357ea614a6b46066700c060ce23136401ecfb44fdd281fd0f8920d83a",
+      "saits-20261203-limb24.json": "05ad3126fd2995b174a4991d4ed207905deb27a67a89012227c04fda6991b5bf",
+      "saits-20261203-limb36.json": "f0d0842e283b9b5fb5c2892ff55fc0f76792ff0ca120c5720ee289b13ec23840",
+      "saits-20261203-limb48.json": "4d6925d76ecb2b1b0fc297850a18230475e5930d3de86e61f0612454b6bb01b8",
+      "saits-20261203-limb60.json": "7de0e50336089f403713701418d7c36f850f70d4118021e31d533e4df31666e1",
+      "saits-20261203-limb72.json": "f692e42800f51960d0fe67362c34cab12f5641c44b20b763e435005a221fb776",
+      "saits-20261203-limb84.json": "abe3ac74a0580d5f497ea30182675819f73eb7bfd88b7e73e859d901ecce2181",
+      "saits-20261203-limb96.json": "01eeb5658779844768e21388d430f6013c7f3b9b2de0ea3acdf3dd7d046b09f2",
+      "saits-20261203-temporal32.json": "881735b9031ca486b287dfd7a74c7f90386b55822fff5c7536509b4f662d8c16",
+      "saits-20261203-temporal48.json": "cfba82098badc6fe13174f7ff3d2b5858c7d350cc9c8d1f3bbadc589761ae6fd",
+      "saits-20261203-mixed.json": "ff82b22c13f6febd1dc2936f9b16bddf4e330d904d4b015928bdf44404db80a3",
+      "ecb_tgl-20261201-limb24.json": "9daa0db6445ff8f3dd9a9f03089940ca3e77e666c9d3a74d16a2dd71e9ec7959",
+      "ecb_tgl-20261201-limb36.json": "2d48f704cd453c5426205cf4b1c54a4c2824433b81e0c2164b9d2f5ac4ac0823",
+      "ecb_tgl-20261201-limb48.json": "d5f81d70761564d4aa46f9c9aaaf99856146e968031609357aaccda00e1bc771",
+      "ecb_tgl-20261201-limb60.json": "6e3e6fccc6c155083e56d3a5790c4c8a8bb9952c72c3fda74a3059abce2c41e5",
+      "ecb_tgl-20261201-limb72.json": "94a754cf7ba8b10f850011dc89b1cefc959d09c72cba4e7d34ca1d61c80a620e",
+      "ecb_tgl-20261201-limb84.json": "15ab5b1b1d7dcf89c129d5a8a7e5afce13ce0a3683a8ec8ef66d21647bddfb42",
+      "ecb_tgl-20261201-limb96.json": "8d51dd6a85cf367ebea28db4321fe67a43488abf6df0b81e6aa157e5b3bd9731",
+      "ecb_tgl-20261201-temporal32.json": "e91d69d57461acf3de281b02568dc4710b9d75efe7dd6ebcdb743e494cc2da40",
+      "ecb_tgl-20261201-temporal48.json": "4293385c009b52d928078b98aa250fb89ffd71c2bc738dbdb1acc54126b1289d",
+      "ecb_tgl-20261201-mixed.json": "cb350c34087f74082292472c5a9ebb92279b5ecf0f7f7e1fdf5615d0b769f333",
+      "ecb_tgl-20261202-limb24.json": "14c0be2ed391e51e0a137a6ae0bb457d6ca456ecf81aa87daff23d9d9ae3d49c",
+      "ecb_tgl-20261202-limb36.json": "3afa7401054acbe3aaa18fad55fcdb629fa0f4ca3bc12f43918f5e5620ce18e0",
+      "ecb_tgl-20261202-limb48.json": "36d7915a957ca0c08d3fa1831e8fe8e0b820733a7dff39b75655f572c2107374",
+      "ecb_tgl-20261202-limb60.json": "109f2daa0d380527e6e78bc5c4ac11361e4335dbb92c77cc6ee7714d65f8ada7",
+      "ecb_tgl-20261202-limb72.json": "42700057db302990cbdc5293a7849a547e29644c3682b85bbfb25dcba30e7f19",
+      "ecb_tgl-20261202-limb84.json": "d5190c9ba2afe09f8ebff9e0f0cff9ee136676d9e531705973519e4073f22097",
+      "ecb_tgl-20261202-limb96.json": "90f60f8b6a102a452f9c922d1a1d4ac6b6118a718d5e17fc2369482509c3581b",
+      "ecb_tgl-20261202-temporal32.json": "53067f088641143d5c4e22530fe90438399356528ad5b0e8238dc8a61182e5b4",
+      "ecb_tgl-20261202-temporal48.json": "8d04beae9f43af19df4d4d91690dc8a97db2249f27154cfc3fae2f98df0a6763",
+      "ecb_tgl-20261202-mixed.json": "8daa4841c2b41004a3013a5c407831910ea00b7b3cb5e23c932e1cabd194350f",
+      "ecb_tgl-20261203-limb24.json": "b46d0192f478a21847394cf6c8c808504ccf7fe16452059fbacb07a59ccc8002",
+      "ecb_tgl-20261203-limb36.json": "3bdfe8f891b2796fbb49da175a66f56baf937dd7078766fc11de20b6d3bd0292",
+      "ecb_tgl-20261203-limb48.json": "069739b1c06431d28799bb61589e5bf0448ba791e44a1d13ca5ad6d64662399b",
+      "ecb_tgl-20261203-limb60.json": "09bf13d15eb663f1a18f5d4b419756145e479d44f55e30a62c4a7fedab88d66b",
+      "ecb_tgl-20261203-limb72.json": "db5436fe39d749a21442e2ffd4b8cf16a8fa2cc21352d05c7050e5b53f707b22",
+      "ecb_tgl-20261203-limb84.json": "7fede4e5216549185fd81cda6ac4983ed4bc8918f58edc85a06fab7069b7d658",
+      "ecb_tgl-20261203-limb96.json": "e038f7fc5233b6ac39de11ce5b313562ed58f27902415138361086126f2b289d",
+      "ecb_tgl-20261203-temporal32.json": "a9bef256f92211ab4e8aa39de6d48fbd0b880063777030bc06f0c2f692b68c5d",
+      "ecb_tgl-20261203-temporal48.json": "819709b4438d316ca9814e981ccf28a61ac0bf398dce72a938dfcd98201ee431",
+      "ecb_tgl-20261203-mixed.json": "e0c182fb355d402bfcc8a17d03137ecc08bc3ed13f3d339c3352129cf00b22e4",
+      "patch_transformer_e-20261201-limb24.json": "1b1d97ed86eedf3c7081a705ebf24d9727d0f3e603fc07339e3a1a7b6777690b",
+      "patch_transformer_e-20261201-limb36.json": "3806089ce106d8fbbfa94247fde6fa1627c018131fa6c7cada4c32b722a67883",
+      "patch_transformer_e-20261201-limb48.json": "68398585413bbeea914b92b45a27c1695def77dddf2c3683af60bc4c17917ced",
+      "patch_transformer_e-20261201-limb60.json": "735118e628c0f50babdb39238dfde966fea17026fd24f5ddd2c2138605f526ac",
+      "patch_transformer_e-20261201-limb72.json": "4daf09a11be89da599b1a5480d1487735dd9c9cbce777891230608b9596cb5df",
+      "patch_transformer_e-20261201-limb84.json": "a8fb32da5f5de8daef5b68f2d84c4635d75865816821eae1a2d9aa5fe9722492",
+      "patch_transformer_e-20261201-limb96.json": "dba51f3efa483aa2b51cfc8bbd7b8b7f232792322eb45a43bd8d1663a277712c",
+      "patch_transformer_e-20261201-temporal32.json": "a249a12ec95634f315e070a70cf59c1da5f47df67104cab296d35f948cb6225e",
+      "patch_transformer_e-20261201-temporal48.json": "36d21c2b7d179cdc2f9b9b584e01b4269bfaa23962893f1ba2601cafd7f56f17",
+      "patch_transformer_e-20261201-mixed.json": "d50c3eee49aa3c0032fc231a267ff46a2af421f500d395452e0fe254127ef257",
+      "patch_transformer_e-20261202-limb24.json": "fb9e1cb2941ff25c144188ed3e164dc3e23d753f091f7beb7fc879510f97a572",
+      "patch_transformer_e-20261202-limb36.json": "a13388149c3e1a4f746867fe29565872e63734e9f52b8f4d8061faf56f2a2b55",
+      "patch_transformer_e-20261202-limb48.json": "2f9ec96e2d638213765035708460e8a4d8c01e6409dd0dfdd9c62c04a51e04d2",
+      "patch_transformer_e-20261202-limb60.json": "a60533b84de9594d9b33cc3679f9ad6ec0362b10d321ad98cb485dbe479ab41a",
+      "patch_transformer_e-20261202-limb72.json": "0bae3c00a31486638254bf6e1832ec7e80826218e1448e25cc185cdd108658c4",
+      "patch_transformer_e-20261202-limb84.json": "fec04d561261fa445b8230f5ddec219f7a8abfbb83a53469de26afe02f4c7a64",
+      "patch_transformer_e-20261202-limb96.json": "c113eedeadc808d1ac10c5c49cfede00c1e93d3fec4a34459b9f63275d3b9581",
+      "patch_transformer_e-20261202-temporal32.json": "26dac7b5a63f8a85533c0f5135921bf814dcd6df39f54461147b507b28f8c96d",
+      "patch_transformer_e-20261202-temporal48.json": "d1c2aee836d28e60cf3e71d6548f11d6171acefb4f93423f9cb84d4f0ba705f7",
+      "patch_transformer_e-20261202-mixed.json": "2d7078135a37253f1f470e407115fad3e728bdf569f621ae5652e6276a1947e8",
+      "patch_transformer_e-20261203-limb24.json": "59552b8f631615648521867703254a6f4eda4add7c6fc334faa810bb0214418e",
+      "patch_transformer_e-20261203-limb36.json": "264c6bf50b5c85a34f7d94d174220cc7c036bf5d1886dbadee5f36800886ea9a",
+      "patch_transformer_e-20261203-limb48.json": "84ecdd3053bf69d80a0a5bd477a187f13345542d1d772d7062bbe3b02a2e5575",
+      "patch_transformer_e-20261203-limb60.json": "969917a2974c618ffb9d2dd5ecc2de4305c1780f620f7f4ed010b46dc4af16c0",
+      "patch_transformer_e-20261203-limb72.json": "811b907a43952a6b364d22ace937bde5f9200dee46b17a6660565bd61e6db07d",
+      "patch_transformer_e-20261203-limb84.json": "9df4dba50e9a38b5c44178743b737aeab8a1fc10caca906c2a86c470780e3702",
+      "patch_transformer_e-20261203-limb96.json": "197bef250e5e10ff8375a95e1e30adf7b4613c383c8085cd7c95bd895955c849",
+      "patch_transformer_e-20261203-temporal32.json": "3c977589796de42f4f38f975e3b507268b44fe2a7dfbd815dc694db884884721",
+      "patch_transformer_e-20261203-temporal48.json": "3be5c67c84bd4d6ecc426311f67c01933c5e4ddf273abd146b941e01120339ac",
+      "patch_transformer_e-20261203-mixed.json": "4113c6d2e5d49e74d74ab17fa43aff4e7501c4a463853cee8f27896b79890d3e",
+      "saits_e-20261201-limb24.json": "62674136bc7fc98fc4b899f13a3cfe9a8cd057f9fd35729e6a354b20bd963f60",
+      "saits_e-20261201-limb36.json": "1b7e9eeb7a7654503e71437d55e63cd817fa41bd2596d50f61dfb04569ae7196",
+      "saits_e-20261201-limb48.json": "db3c7376580c98cd0971595754e4a38ccdeff127feae145111c31f934bdaa7dc",
+      "saits_e-20261201-limb60.json": "aea9181118d7954d4923e9246e274b7bf2f5d39893249775ddece61866d76f64",
+      "saits_e-20261201-limb72.json": "96644c0697db00d97b8a9e34cd544f195c608e3f30a6561fc9a2081442ffda60",
+      "saits_e-20261201-limb84.json": "d46ac52643e7af1a07987a3a564ace84198ac02cd358f5569bbd66f4a36a7c82",
+      "saits_e-20261201-limb96.json": "16e1f5f4ae12d2308be00a0d06fd75d8a9865d12ac1d2ee735e16f8d84a6c07a",
+      "saits_e-20261201-temporal32.json": "bd8fc2ccb67c29061432a1346dc0f4f708748bdc548b3c02c5a13ac8b7d2f89f",
+      "saits_e-20261201-temporal48.json": "58741f50119c6fba29c02431187874f37ba1475385fb79986866e5d49e8ef43f",
+      "saits_e-20261201-mixed.json": "0daeb7b275049256b4016a4c1dc6ac9862fbfe2cb190adacfc10da1356deee6c",
+      "saits_e-20261202-limb24.json": "d57345482d45cfadb46bf0a032af459ffe12ed75e9384558b06425da54840c80",
+      "saits_e-20261202-limb36.json": "557f9f1fd2303967905d67f0f6530d721466555655bed475bf308819ba389d9b",
+      "saits_e-20261202-limb48.json": "f493e86fde91a403227e839f3d7ff0c621ab71bb911fae5072a693bf33576f11",
+      "saits_e-20261202-limb60.json": "5b500c5722849a46084037e4ef7c87d73605ac45be7a4e5327eddb1297fd4bb0",
+      "saits_e-20261202-limb72.json": "bc638ee8ed3e4f6e4e0cff2373bbf83ad14cfd297a402177e672817a37f25881",
+      "saits_e-20261202-limb84.json": "32ee4fd3e31aa07293179bc594ded181a24627a28e7818e36fccf04ea3b1ebd5",
+      "saits_e-20261202-limb96.json": "db9f5c4bcd768233ee959a9a513570649697f7623410c90b05f96ae17847d818",
+      "saits_e-20261202-temporal32.json": "ba68c8558eb6a5d36a5c2d54cc2ddf3c2eaad269bdc987bb45bb96e2dc1cff41",
+      "saits_e-20261202-temporal48.json": "a0ae032c3a6467b35bc1d5962a3dcda5eec35c7dfdbb95c19061d0b11a0c0a27",
+      "saits_e-20261202-mixed.json": "c95c2663470af5e0fd301d098d98e0822ce6728d32e8ac6f3485b94dd487d80f",
+      "saits_e-20261203-limb24.json": "c7bd5ba171418148aa62693d15ae3287172fbd233f2d67f6db31d00d320157a2",
+      "saits_e-20261203-limb36.json": "3f6d7d19b59ebb3140542c91930fb7c35f53d96a53f88b89413cbddd3b55efc0",
+      "saits_e-20261203-limb48.json": "18ae697b83ea70790becae50edce63f842124a567ddbc801363e6441df55cdfc",
+      "saits_e-20261203-limb60.json": "03fb227787e34758f1e33afce7ea9ece3b5b0590148cb48c83af0f9e779f84b1",
+      "saits_e-20261203-limb72.json": "52318ba57d072adb4c5e2edc2874efcc2796f5a110adba97b534849203439026",
+      "saits_e-20261203-limb84.json": "73e9c3c79d1829e3b2002b74e121f2d450cf37fc19889944e9eedb79c4ca7810",
+      "saits_e-20261203-limb96.json": "6e7f454358e1bc17b486bf7c5a409b507e1a13e535ff90a60b33d645f31f6a96",
+      "saits_e-20261203-temporal32.json": "57a69dc4b4dee4e6153d8fe89dc03b0774561696031c3cde867ce5912df166d4",
+      "saits_e-20261203-temporal48.json": "cfc4705a7288940f1fed5c7354c0b5bd17c3d4be8b8852f228d5adf4f8bcc06d",
+      "saits_e-20261203-mixed.json": "e78c435460666e4a7d9cc1e5e4345546320c0bb7cbcbe90cd3176034c4a25042",
+      "patch_transformer_eb-20261201-limb24.json": "1a6e5a0cd0019178391f26814d9af9a51f8e22f89bf9b296a858d20e71565fb0",
+      "patch_transformer_eb-20261201-limb36.json": "40cdeefdc422c15d9b1c0943f7651947934d0921bab170ac2fd725d031fd6f50",
+      "patch_transformer_eb-20261201-limb48.json": "d559666a5e87782a68d76e02e0e9033c6a8049162dc15902163b1d8969c73f95",
+      "patch_transformer_eb-20261201-limb60.json": "bcd439588911529223294dac10c11455758a0d703c4846df442e56a0f4f8a3d2",
+      "patch_transformer_eb-20261201-limb72.json": "7236d31ed2d370a6006d9b5fbb5b585b28f21364f769547d725cb4892714eaea",
+      "patch_transformer_eb-20261201-limb84.json": "55514705568d53259ba8060697fe335ee924fcd72f9a2eb1ed1fb12dbdfe5fb3",
+      "patch_transformer_eb-20261201-limb96.json": "c2ee8910fef7e812099ba1e9f9eb002de584758176b64465b83ea3fd375e03cc",
+      "patch_transformer_eb-20261201-temporal32.json": "6ec65bc9fe03c50c6e4b8e65ff83d70f42e4fb608c83f1d2242d4e1fc374c695",
+      "patch_transformer_eb-20261201-temporal48.json": "b0478d895cf2789ba8b7bc9b0b932b15671bf59171ab2343b87e3910a4f30fa2",
+      "patch_transformer_eb-20261201-mixed.json": "28280da37ef7a2a26f3bd30b29acddbe3af7ab380c3b085e0ee3623386893bb4",
+      "patch_transformer_eb-20261202-limb24.json": "39a8ef889a68580d7d813af0c7d316b207be9dbee55f30488793ca0c4e2aaf65",
+      "patch_transformer_eb-20261202-limb36.json": "c0ef32313f8ddb0889a725f28cf91fb9af73ff30c3f232e4bc091542d3fe724a",
+      "patch_transformer_eb-20261202-limb48.json": "4082f755534d44de63bca7825662e5e8bbe1af72b4c8d8be1dbeba3db0542fac",
+      "patch_transformer_eb-20261202-limb60.json": "68d7d1c1e4cb488594b68c93e60629ff68178bf5e3eba2eea3fc853e6382d89d",
+      "patch_transformer_eb-20261202-limb72.json": "50bbaf1c45f5d4483b1708de400d4adb3f374485b241924888e7c37d19a1a04c",
+      "patch_transformer_eb-20261202-limb84.json": "fb90563fcf7f663096337edd29d4fb03d6668d8bbed8049731cef6ec7c21584e",
+      "patch_transformer_eb-20261202-limb96.json": "2b7e3f6c8c2ab98fba9785065130c37dcfab7bb0d57ddbab67da57fff8405c3a",
+      "patch_transformer_eb-20261202-temporal32.json": "11c1f6f89360539360a0fe8a64ac3fbfab48d9aa6646dfab124795b973a36360",
+      "patch_transformer_eb-20261202-temporal48.json": "bf0ee60ab4a7aab17e1decf3b4442683f61299fdd3c2c12da8b5722bc8fdd43a",
+      "patch_transformer_eb-20261202-mixed.json": "9b10d349c0d009d8f5e0b3d8c6763f1f10cc0515d85bf7cf90dcbaab13f5972a",
+      "patch_transformer_eb-20261203-limb24.json": "bea41d7be1d885402bb3efcd44c2eb7d885fa7927e2139bb34b7fd08dbba856b",
+      "patch_transformer_eb-20261203-limb36.json": "a986f5dd92aeb3b80a43ea04cc6dde592dd005edf1cc2a1181c721f7ee596227",
+      "patch_transformer_eb-20261203-limb48.json": "0ebb8597cef8ae9843215c37042b2cf05505b9c7245f392c0b265b0ac1eb547f",
+      "patch_transformer_eb-20261203-limb60.json": "11bac24c436d491e2e3af6dc1de88e2b1249544bedfc496690bbe2c5796b0834",
+      "patch_transformer_eb-20261203-limb72.json": "954a668e1a8dab4710002fae3d1fe3ed83fcd87c432e6c370750fdef65c0237e",
+      "patch_transformer_eb-20261203-limb84.json": "244d7098d027614d5d01c227a4cf9042cf30e0ece236ad79742646b0f9c7b665",
+      "patch_transformer_eb-20261203-limb96.json": "380fd12b898717bc3c37451ca9590fd559b8e280dc43c8a8bb0ad2b2c96357cc",
+      "patch_transformer_eb-20261203-temporal32.json": "a596c55b92616ff81c1df363cdee3a64c6c1bb013d082c6873ff1300c721d40d",
+      "patch_transformer_eb-20261203-temporal48.json": "017057c8de0909efe46dece81b5aaa08ef10e0358b87773657a0d6fa466a3abc",
+      "patch_transformer_eb-20261203-mixed.json": "02455b2110bb9234c67c6a16c7d44f3f45bfd872ea0e6e118686e65878194aa6",
+      "saits_eb-20261201-limb24.json": "634396378c7aef2cf07387b8ba974c0e71144a6c22d9cd2919145923b4b6717b",
+      "saits_eb-20261201-limb36.json": "95ef5aeeaef1332cff82351c86880409d87e2a13ceda6545cf62627f34907583",
+      "saits_eb-20261201-limb48.json": "d1cefdf822580181a7479a7123dc79f85e87e3a242e80e50535c594ed9495d50",
+      "saits_eb-20261201-limb60.json": "03f99f3473fac1b58bebcc62c689c0238b0257493c8c277070e0b5d31428286b",
+      "saits_eb-20261201-limb72.json": "907611628536ad960e72f80dc0c5f7787cc8ebc7c4d9f41df3e63445b83feae6",
+      "saits_eb-20261201-limb84.json": "e96c96612fcfe855589ff2d5b8c25f00adca4b34fb01bb66445fe83ae01f37e8",
+      "saits_eb-20261201-limb96.json": "74c378933bed9ccadbe1423bd3fbcee760681353ee612f65b0cccc14cb74ab5f",
+      "saits_eb-20261201-temporal32.json": "e6103863767ba6f46286992ecab428b3999c1bad304d906e48b0b1a720799857",
+      "saits_eb-20261201-temporal48.json": "724a44a63aecc36570f05ff94c3c5bcab2db3f2de89a2175b147e1e063186e86",
+      "saits_eb-20261201-mixed.json": "89fa5c02edca7560c478ca9588093b22a54ce1ed227ad15ebc9da4aea77a20fa",
+      "saits_eb-20261202-limb24.json": "4b715d18277e5cbc588e3cabce4da5d89a0bc51376eb64884488d48913152fae",
+      "saits_eb-20261202-limb36.json": "282613a9ce9ad26131147cd4d2dd7a2d109c6b9ba22f948fa5465f8a9efa3884",
+      "saits_eb-20261202-limb48.json": "cac7a7030b4f89c1c333368bff307666fedeb020311a8548fecc783947f6a19f",
+      "saits_eb-20261202-limb60.json": "2bba47b2cdd51980399c3fdce57e1d87a1f28639f78863b21d36b6d91b60167f",
+      "saits_eb-20261202-limb72.json": "c1730d9e1a8f501c64bcddb45a5c35fe445ae657caf9a51cff6ffe8dbc171fc5",
+      "saits_eb-20261202-limb84.json": "4ad487c0296e12e571d5d5e5e60e9cce87d3d5346817ea337622a1daea6433ae",
+      "saits_eb-20261202-limb96.json": "8daa442184ab653842472229d21451bc7617b729dc2080772c794b758f81eb83",
+      "saits_eb-20261202-temporal32.json": "652ee4b8873ecb803533659bbfabee982229545b8914d04e094947b48073d160",
+      "saits_eb-20261202-temporal48.json": "0a42b0d81e779fbf613240aa3475566c4e782ed73ac74f02c2637a1f6c46306e",
+      "saits_eb-20261202-mixed.json": "57748141f88d37b2ec0a6e5d5c7ddc0eb930b2bc09c2a9537404f1177c14f556",
+      "saits_eb-20261203-limb24.json": "1e5a4273139f493600257fbf3bacab938b95af35f255a6cfcd4aaff76288adac",
+      "saits_eb-20261203-limb36.json": "7961abfeee384474801873ebb29c98bf48b69a2ddae61349361aef1e02797e86",
+      "saits_eb-20261203-limb48.json": "0a3ddef6e9e8e528a9d8c6191e8a3bdb607362f05b7306bea825d9c1db6c91de",
+      "saits_eb-20261203-limb60.json": "7b67bc3432110ffd2a2dce08f3be40e8571a60f0300e0b6193c071a221e2302f",
+      "saits_eb-20261203-limb72.json": "0a2c2d992758bc249d903296e330eea1ab708370bc23f49a9d588c17df531b1a",
+      "saits_eb-20261203-limb84.json": "884615b3fa76621fae33576d003c87b67448c023094b6cee690167658247ea19",
+      "saits_eb-20261203-limb96.json": "e360fdb425ee59a1259c5339e0828007c7d20097964a7c615ea5ae9e816d4369",
+      "saits_eb-20261203-temporal32.json": "81cd657a94b5b7b61a4180f7720cf262172cac12c7edaf461fda7e9abc90b88d",
+      "saits_eb-20261203-temporal48.json": "586a71468bac5dd34415e84c4a31cf7a771eb6863ed7e69a4dc446ebe736b235",
+      "saits_eb-20261203-mixed.json": "c1d4a4bac573ffecbf15eac9997ba1e1befd2fe1fcb181127eb41e9f8831cfff"
+    },
+    "screen_checkpoint_sha256_by_method_seed": {
+      "patch_transformer/20261201": "bd41179d2242761205ae870e37c87e70b03db9cd1f0c7cd0d81ef5588ae27ab5",
+      "patch_transformer/20261202": "65775509e6ad12545628acdbe78fd3d6eae988f1c6bdec32b5877efd0381b604",
+      "patch_transformer/20261203": "f7e3106d24f28ba378a717cad6224803975276211a27c5eba3e38fa4e30acec0",
+      "saits/20261201": "cae2067e0a4760dc5e214c4720abc913757d20e6472b2e9932f65a8b9fc77e40",
+      "saits/20261202": "f7b6ae7137b1bab50bbbae63ca5b4ab9294d0db4973f42c633953a2f9e64c1d5",
+      "saits/20261203": "e4a0b48d103484594ee0ce968c2d717d4c0e730403c1ed1f23c46d08e94cafc2",
+      "ecb_tgl/20261201": "52d1bada96b4cca0f43268c6b53eefd2f833e67d528728fb4339ab77db21df20",
+      "ecb_tgl/20261202": "1562b24a7703286ae5e50b62bc2259a7c3e6c11fe23a6881baa4bc46dbff671a",
+      "ecb_tgl/20261203": "0c553793959b534d62df600a6a6286045a2d4f1ac134a4b3457ecd4603f76651",
+      "patch_transformer_e/20261201": "9651b2bf19e476ab1122e36a21286ec09fe4dcbea787ac08044481603edaba18",
+      "patch_transformer_e/20261202": "9a74fa4d8000b08a17d3faace8fdd3151d1249aa68bb4a0af72ac9b2f7f3c7ef",
+      "patch_transformer_e/20261203": "41c760e20e2367cd44fa60e9756cf0a5214bdf3ba62aa4450a6261c66ac98eda",
+      "saits_e/20261201": "a60e5e65eee711b5a926e6689a54f3e15bab79089f1aae87440ce90c1e026b02",
+      "saits_e/20261202": "949bce81637383ef29bb343c5e6b57cabcd0927038479acdbfeaa0a430f8cb0f",
+      "saits_e/20261203": "efbbe8571b57459c524a5d90758573102873e21016581e754369e476ae8bfd7c",
+      "patch_transformer_eb/20261201": "dfa330f041de9c8198d7c2cdee0f2e8e9df05d7dc4bf262890d58c0939b7bd74",
+      "patch_transformer_eb/20261202": "05622597104159f8b1bac212e10a09cc468613234083a08617aabe16a8cb82ee",
+      "patch_transformer_eb/20261203": "615d623fc769a25a74606db7775bf45935b9d9648ae4c8aa331d06ec65b6ed51",
+      "saits_eb/20261201": "5c0adc0ee0c82eed2f13953253c4c6e83cf3d3cc1486d19d4689d25eebd100b5",
+      "saits_eb/20261202": "1e6666c70e38ad23fecf4417edd4dea5147749017d80684617551691b065aaf1",
+      "saits_eb/20261203": "2243a1569dea297fe40e7ec01f1ac7584471dda55c96162341a3ad7a7a2f142e"
+    },
+    "screen_output_sha256": {
+      "h1_screen_post_hoc.csv": "7cc7d5399dec2fff5423889c98a270dac1d6a0255eb7461bce4a3ac6ede2b827"
+    },
+    "screen_pooled_L_W": {
+      "patch_transformer": {
+        "L": {
+          "mpjpe_window_mean": 0.18778892530962338,
+          "endpoint_velocity_jump_error": 0.027862425994721534
+        },
+        "W": {
+          "mpjpe_window_mean": 0.1491358369908559,
+          "endpoint_velocity_jump_error": 0.025874831534147078
+        }
+      },
+      "saits": {
+        "L": {
+          "mpjpe_window_mean": 0.19013955208253103,
+          "endpoint_velocity_jump_error": 0.07716875919877098
+        },
+        "W": {
+          "mpjpe_window_mean": 0.17513866039775056,
+          "endpoint_velocity_jump_error": 0.06514181542236706
+        }
+      },
+      "ecb_tgl": {
+        "L": {
+          "mpjpe_window_mean": 0.19128507703371098,
+          "endpoint_velocity_jump_error": 0.024881133139458732
+        },
+        "W": {
+          "mpjpe_window_mean": 0.14442517009683575,
+          "endpoint_velocity_jump_error": 0.022660537282886726
+        }
+      },
+      "patch_transformer_e": {
+        "L": {
+          "mpjpe_window_mean": 0.18365107439174863,
+          "endpoint_velocity_jump_error": 0.02932004637151453
+        },
+        "W": {
+          "mpjpe_window_mean": 0.15371708345659368,
+          "endpoint_velocity_jump_error": 0.03220407653685919
+        }
+      },
+      "saits_e": {
+        "L": {
+          "mpjpe_window_mean": 0.17103684355940077,
+          "endpoint_velocity_jump_error": 0.022768375946938882
+        },
+        "W": {
+          "mpjpe_window_mean": 0.1512622207621648,
+          "endpoint_velocity_jump_error": 0.026966616084218936
+        }
+      },
+      "patch_transformer_eb": {
+        "L": {
+          "mpjpe_window_mean": 0.17396134927035084,
+          "endpoint_velocity_jump_error": 0.0302921278421923
+        },
+        "W": {
+          "mpjpe_window_mean": 0.12871317524200526,
+          "endpoint_velocity_jump_error": 0.02695244995945871
+        }
+      },
+      "saits_eb": {
+        "L": {
+          "mpjpe_window_mean": 0.17711560670951013,
+          "endpoint_velocity_jump_error": 0.022801504153960744
+        },
+        "W": {
+          "mpjpe_window_mean": 0.15106795728742053,
+          "endpoint_velocity_jump_error": 0.030559253513074282
+        }
+      }
+    },
+    "screen_gate": {
+      "selected_method": "saits_e",
+      "decision": "go",
+      "reason": "passed",
+      "objective_S": {
+        "patch_transformer": 0.16846238115023965,
+        "saits": 0.1826391062401408,
+        "ecb_tgl": 0.16785512356527338,
+        "patch_transformer_e": 0.16868407892417114,
+        "saits_e": 0.1611495321607828,
+        "patch_transformer_eb": 0.15133726225617805,
+        "saits_eb": 0.16409178199846533
+      },
+      "EVJ_eligibility": {
+        "patch_transformer_e": {
+          "L": false,
+          "W": false
+        },
+        "saits_e": {
+          "L": true,
+          "W": true
+        },
+        "patch_transformer_eb": {
+          "L": false,
+          "W": false
+        },
+        "saits_eb": {
+          "L": true,
+          "W": true
+        }
+      },
+      "beats_reference": {
+        "patch_transformer": true,
+        "saits": true,
+        "ecb_tgl": true
+      }
+    }
+  },
+  "training_runs": [
+    {
+      "method": "patch_transformer",
+      "arm": "e",
+      "seed": 20261201,
+      "parameters": 853299,
+      "selected_epoch": 74,
+      "trained_epochs": 84,
+      "selected_val_mpjpe": 0.08756013391736173,
+      "selected_bands": [],
+      "receipt_sha256": "fd73b60ddf4448766b7e54eb4c5296b001e19d0afcaf13ddf3ced5c466cc3415",
+      "runtime": {
+        "device_type": "cuda",
+        "device_name": "NVIDIA RTX A6000",
+        "pytorch": "2.6.0+cu124",
+        "cuda": "12.4",
+        "cudnn": 90100,
+        "default_dtype": "torch.float32",
+        "autocast_enabled": false,
+        "matmul_allow_tf32": false,
+        "cudnn_allow_tf32": true,
+        "cudnn_deterministic": true,
+        "cudnn_benchmark": false,
+        "cpu_threads": 2
+      },
+      "started_at_utc": "2026-12-15T02:54:40+00:00",
+      "completed_at_utc": "2026-12-15T03:02:55+00:00",
+      "amp_skips": [],
+      "initial_backbone_sha256": "95a4954bc22e4742de576b757ed4e63477c31f94c4150f613aecb6aa3c288725",
+      "checkpoint_sha256": "9651b2bf19e476ab1122e36a21286ec09fe4dcbea787ac08044481603edaba18",
+      "history_sha256": "70a92df60016606bfb6c2f50ce8a8b4d71d3047ef05929ab6ec6c47c324bd2f3",
+      "initial_bands_sha256": "e5132ad4418dc674335f8d4ab56bb8af9799301bfa8089fd7a3fdecbfd61c19c",
+      "intent_sha256": "97eb5563e82c09616970229ae771628b6aec05066b5fe560c4dd71ba4fd0c848"
+    },
+    {
+      "method": "patch_transformer",
+      "arm": "e",
+      "seed": 20261202,
+      "parameters": 853299,
+      "selected_epoch": 167,
+      "trained_epochs": 177,
+      "selected_val_mpjpe": 0.07586772020622766,
+      "selected_bands": [],
+      "receipt_sha256": "19f1a864a3636ae3336af478aa41a1d76e4e749e92a26ae266b480a6a363691e",
+      "runtime": {
+        "device_type": "cuda",
+        "device_name": "NVIDIA RTX A6000",
+        "pytorch": "2.6.0+cu124",
+        "cuda": "12.4",
+        "cudnn": 90100,
+        "default_dtype": "torch.float32",
+        "autocast_enabled": false,
+        "matmul_allow_tf32": false,
+        "cudnn_allow_tf32": true,
+        "cudnn_deterministic": true,
+        "cudnn_benchmark": false,
+        "cpu_threads": 2
+      },
+      "started_at_utc": "2026-12-15T02:54:40+00:00",
+      "completed_at_utc": "2026-12-15T03:12:19+00:00",
+      "amp_skips": [
+        {
+          "epoch": 85,
+          "batch": 109,
+          "scale_before": 2097152.0,
+          "scale_after": 1048576.0,
+          "gradient_tensors": [
+            "backbone.output_heads.1.weight"
+          ]
+        },
+        {
+          "epoch": 103,
+          "batch": 85,
+          "scale_before": 2097152.0,
+          "scale_after": 1048576.0,
+          "gradient_tensors": [
+            "backbone.output_heads.2.weight"
+          ]
+        },
+        {
+          "epoch": 122,
+          "batch": 43,
+          "scale_before": 2097152.0,
+          "scale_after": 1048576.0,
+          "gradient_tensors": [
+            "backbone.output_heads.3.weight"
+          ]
+        },
+        {
+          "epoch": 139,
+          "batch": 91,
+          "scale_before": 2097152.0,
+          "scale_after": 1048576.0,
+          "gradient_tensors": [
+            "backbone.output_heads.5.weight"
+          ]
+        },
+        {
+          "epoch": 159,
+          "batch": 9,
+          "scale_before": 2097152.0,
+          "scale_after": 1048576.0,
+          "gradient_tensors": [
+            "backbone.output_heads.1.weight",
+            "backbone.output_heads.3.weight"
+          ]
+        },
+        {
+          "epoch": 176,
+          "batch": 114,
+          "scale_before": 2097152.0,
+          "scale_after": 1048576.0,
+          "gradient_tensors": [
+            "backbone.output_heads.3.weight"
+          ]
+        }
+      ],
+      "initial_backbone_sha256": "5fe1578709ce787c0ff1f651579d0587eadd2c6aba095d068096c9f529916a34",
+      "checkpoint_sha256": "9a74fa4d8000b08a17d3faace8fdd3151d1249aa68bb4a0af72ac9b2f7f3c7ef",
+      "history_sha256": "92a979ecda9fcb500477aee65022c28f5a408feee24e47bb2dbae6df04e94eb5",
+      "initial_bands_sha256": "e5132ad4418dc674335f8d4ab56bb8af9799301bfa8089fd7a3fdecbfd61c19c",
+      "intent_sha256": "f1cdcad586a1ddeb1a645189f26948c9738f49405d44cd3a642b80cdb5187e3b"
+    },
+    {
+      "method": "patch_transformer",
+      "arm": "e",
+      "seed": 20261203,
+      "parameters": 853299,
+      "selected_epoch": 93,
+      "trained_epochs": 103,
+      "selected_val_mpjpe": 0.08482560067209624,
+      "selected_bands": [],
+      "receipt_sha256": "e86fd28f11ca0db2c820a6cafc366f3fe85faa997c73174eb5fc55af5d030275",
+      "runtime": {
+        "device_type": "cuda",
+        "device_name": "NVIDIA RTX A6000",
+        "pytorch": "2.6.0+cu124",
+        "cuda": "12.4",
+        "cudnn": 90100,
+        "default_dtype": "torch.float32",
+        "autocast_enabled": false,
+        "matmul_allow_tf32": false,
+        "cudnn_allow_tf32": true,
+        "cudnn_deterministic": true,
+        "cudnn_benchmark": false,
+        "cpu_threads": 2
+      },
+      "started_at_utc": "2026-12-15T03:03:48+00:00",
+      "completed_at_utc": "2026-12-15T03:13:57+00:00",
+      "amp_skips": [
+        {
+          "epoch": 88,
+          "batch": 109,
+          "scale_before": 2097152.0,
+          "scale_after": 1048576.0,
+          "gradient_tensors": [
+            "backbone.output_heads.5.weight"
+          ]
+        }
+      ],
+      "initial_backbone_sha256": "6e976360c598f2e3af1f6e89a9074b209f988a742a5e2775282d9d6059348766",
+      "checkpoint_sha256": "41c760e20e2367cd44fa60e9756cf0a5214bdf3ba62aa4450a6261c66ac98eda",
+      "history_sha256": "a70820445ad48f225d6372ef57fea6285238d549a65c86905daf7d119e7db385",
+      "initial_bands_sha256": "e5132ad4418dc674335f8d4ab56bb8af9799301bfa8089fd7a3fdecbfd61c19c",
+      "intent_sha256": "f709f0f8c4ecbd7bfc2aa9e82fcb5ddec05758f81999374f1e845a007a189156"
+    },
+    {
+      "method": "patch_transformer",
+      "arm": "eb",
+      "seed": 20261201,
+      "parameters": 859062,
+      "selected_epoch": 128,
+      "trained_epochs": 138,
+      "selected_val_mpjpe": 0.07442434150678438,
+      "selected_bands": [
+        {
+          "band": 1,
+          "lambda": 11.086071968078613,
+          "mean_lag_frames": 1.5324514606618322e-05,
+          "effective_support_frames": 1,
+          "last_tap_weight": 8.45073161174798e-25
+        },
+        {
+          "band": 2,
+          "lambda": 11.046606063842773,
+          "mean_lag_frames": 1.594141394889448e-05,
+          "effective_support_frames": 1,
+          "last_tap_weight": 1.0294184176342097e-24
+        },
+        {
+          "band": 3,
+          "lambda": 11.042791366577148,
+          "mean_lag_frames": 1.6002344636945054e-05,
+          "effective_support_frames": 1,
+          "last_tap_weight": 1.0492415061062822e-24
+        }
+      ],
+      "receipt_sha256": "2757b030ad0cf2f31f8cbf8c5b819f0ec80a8d5b6d873a01ffa67b81d18e0bff",
+      "runtime": {
+        "device_type": "cuda",
+        "device_name": "NVIDIA RTX A6000",
+        "pytorch": "2.6.0+cu124",
+        "cuda": "12.4",
+        "cudnn": 90100,
+        "default_dtype": "torch.float32",
+        "autocast_enabled": false,
+        "matmul_allow_tf32": false,
+        "cudnn_allow_tf32": true,
+        "cudnn_deterministic": true,
+        "cudnn_benchmark": false,
+        "cpu_threads": 2
+      },
+      "started_at_utc": "2026-12-15T03:13:11+00:00",
+      "completed_at_utc": "2026-12-15T03:32:17+00:00",
+      "amp_skips": [
+        {
+          "epoch": 85,
+          "batch": 118,
+          "scale_before": 2097152.0,
+          "scale_after": 1048576.0,
+          "gradient_tensors": [
+            "backbone.output_heads.3.weight"
+          ]
+        },
+        {
+          "epoch": 104,
+          "batch": 76,
+          "scale_before": 2097152.0,
+          "scale_after": 1048576.0,
+          "gradient_tensors": [
+            "backbone.output_heads.2.weight"
+          ]
+        },
+        {
+          "epoch": 121,
+          "batch": 83,
+          "scale_before": 2097152.0,
+          "scale_after": 1048576.0,
+          "gradient_tensors": [
+            "backbone.output_heads.2.weight"
+          ]
+        }
+      ],
+      "initial_backbone_sha256": "95a4954bc22e4742de576b757ed4e63477c31f94c4150f613aecb6aa3c288725",
+      "checkpoint_sha256": "dfa330f041de9c8198d7c2cdee0f2e8e9df05d7dc4bf262890d58c0939b7bd74",
+      "history_sha256": "c791fb78937ad582ae597beaba86d629483597be64a667a249fd274c669ad82d",
+      "initial_bands_sha256": "4eca517a58ba53c7a513744a9685bb42fa95f0187b6bbc8fbfc3706c6923103d",
+      "intent_sha256": "27ff3c5c5a4caab090773cf6c4140a1d8ad142d7c52cd3723f72d6698ae830ce"
+    },
+    {
+      "method": "patch_transformer",
+      "arm": "eb",
+      "seed": 20261202,
+      "parameters": 859062,
+      "selected_epoch": 141,
+      "trained_epochs": 151,
+      "selected_val_mpjpe": 0.07270380090811267,
+      "selected_bands": [
+        {
+          "band": 1,
+          "lambda": 11.385409355163574,
+          "mean_lag_frames": 1.1360160897311289e-05,
+          "effective_support_frames": 1,
+          "last_tap_weight": 1.8918748191088448e-25
+        },
+        {
+          "band": 2,
+          "lambda": 11.364787101745605,
+          "mean_lag_frames": 1.1596868716878816e-05,
+          "effective_support_frames": 1,
+          "last_tap_weight": 2.0973597728911427e-25
+        },
+        {
+          "band": 3,
+          "lambda": 11.358904838562012,
+          "mean_lag_frames": 1.1665285455819685e-05,
+          "effective_support_frames": 1,
+          "last_tap_weight": 2.159962048696252e-25
+        }
+      ],
+      "receipt_sha256": "9838040b355be83f4920ef10c672e0aebaf370e69fe8a66f2e357bf9b1ee8914",
+      "runtime": {
+        "device_type": "cuda",
+        "device_name": "NVIDIA RTX A6000",
+        "pytorch": "2.6.0+cu124",
+        "cuda": "12.4",
+        "cudnn": 90100,
+        "default_dtype": "torch.float32",
+        "autocast_enabled": false,
+        "matmul_allow_tf32": false,
+        "cudnn_allow_tf32": true,
+        "cudnn_deterministic": true,
+        "cudnn_benchmark": false,
+        "cpu_threads": 2
+      },
+      "started_at_utc": "2026-12-15T03:14:49+00:00",
+      "completed_at_utc": "2026-12-15T03:34:25+00:00",
+      "amp_skips": [
+        {
+          "epoch": 85,
+          "batch": 109,
+          "scale_before": 2097152.0,
+          "scale_after": 1048576.0,
+          "gradient_tensors": [
+            "backbone.output_heads.1.weight"
+          ]
+        },
+        {
+          "epoch": 103,
+          "batch": 7,
+          "scale_before": 2097152.0,
+          "scale_after": 1048576.0,
+          "gradient_tensors": [
+            "backbone.output_heads.1.weight",
+            "backbone.output_heads.3.weight"
+          ]
+        },
+        {
+          "epoch": 120,
+          "batch": 19,
+          "scale_before": 2097152.0,
+          "scale_after": 1048576.0,
+          "gradient_tensors": [
+            "backbone.output_heads.2.weight"
+          ]
+        },
+        {
+          "epoch": 138,
+          "batch": 70,
+          "scale_before": 2097152.0,
+          "scale_after": 1048576.0,
+          "gradient_tensors": [
+            "backbone.output_heads.5.weight"
+          ]
+        }
+      ],
+      "initial_backbone_sha256": "5fe1578709ce787c0ff1f651579d0587eadd2c6aba095d068096c9f529916a34",
+      "checkpoint_sha256": "05622597104159f8b1bac212e10a09cc468613234083a08617aabe16a8cb82ee",
+      "history_sha256": "b6d62e823f2474b577e588b12109ff8b36d6ee6aa9f0646ea51e4012b617e597",
+      "initial_bands_sha256": "4eca517a58ba53c7a513744a9685bb42fa95f0187b6bbc8fbfc3706c6923103d",
+      "intent_sha256": "e4429cacf87d8f3894c2207fa0f3bf26473815f55b056d0a63066088667999a2"
+    },
+    {
+      "method": "patch_transformer",
+      "arm": "eb",
+      "seed": 20261203,
+      "parameters": 859062,
+      "selected_epoch": 156,
+      "trained_epochs": 166,
+      "selected_val_mpjpe": 0.07342724989274993,
+      "selected_bands": [
+        {
+          "band": 1,
+          "lambda": 12.784916877746582,
+          "mean_lag_frames": 2.80273707176093e-06,
+          "effective_support_frames": 1,
+          "last_tap_weight": 1.7294376640348573e-28
+        },
+        {
+          "band": 2,
+          "lambda": 12.753021240234375,
+          "mean_lag_frames": 2.893573764595203e-06,
+          "effective_support_frames": 1,
+          "last_tap_weight": 2.0284534545992877e-28
+        },
+        {
+          "band": 3,
+          "lambda": 12.753155708312988,
+          "mean_lag_frames": 2.8931845008628443e-06,
+          "effective_support_frames": 1,
+          "last_tap_weight": 2.027091822128606e-28
+        }
+      ],
+      "receipt_sha256": "798d32c8d5a4c51735714eb7953bbfe0874e832e682839a6ba9cedb47a8b974a",
+      "runtime": {
+        "device_type": "cuda",
+        "device_name": "NVIDIA RTX A6000",
+        "pytorch": "2.6.0+cu124",
+        "cuda": "12.4",
+        "cudnn": 90100,
+        "default_dtype": "torch.float32",
+        "autocast_enabled": false,
+        "matmul_allow_tf32": false,
+        "cudnn_allow_tf32": true,
+        "cudnn_deterministic": true,
+        "cudnn_benchmark": false,
+        "cpu_threads": 2
+      },
+      "started_at_utc": "2026-12-15T03:33:33+00:00",
+      "completed_at_utc": "2026-12-15T03:55:08+00:00",
+      "amp_skips": [
+        {
+          "epoch": 87,
+          "batch": 86,
+          "scale_before": 2097152.0,
+          "scale_after": 1048576.0,
+          "gradient_tensors": [
+            "backbone.output_heads.3.weight"
+          ]
+        },
+        {
+          "epoch": 95,
+          "batch": 77,
+          "scale_before": 1048576.0,
+          "scale_after": 524288.0,
+          "gradient_tensors": [
+            "backbone.output_heads.0.weight"
+          ]
+        },
+        {
+          "epoch": 129,
+          "batch": 75,
+          "scale_before": 2097152.0,
+          "scale_after": 1048576.0,
+          "gradient_tensors": [
+            "backbone.output_heads.4.weight"
+          ]
+        },
+        {
+          "epoch": 146,
+          "batch": 78,
+          "scale_before": 2097152.0,
+          "scale_after": 1048576.0,
+          "gradient_tensors": [
+            "backbone.output_heads.5.weight"
+          ]
+        },
+        {
+          "epoch": 164,
+          "batch": 87,
+          "scale_before": 2097152.0,
+          "scale_after": 1048576.0,
+          "gradient_tensors": [
+            "backbone.output_heads.2.weight"
+          ]
+        }
+      ],
+      "initial_backbone_sha256": "6e976360c598f2e3af1f6e89a9074b209f988a742a5e2775282d9d6059348766",
+      "checkpoint_sha256": "615d623fc769a25a74606db7775bf45935b9d9648ae4c8aa331d06ec65b6ed51",
+      "history_sha256": "a95dd1c09c5f0073ab6b0cdc7b3bae7ce095f8b7feb3fa87ef2e6ecc92050e3f",
+      "initial_bands_sha256": "4eca517a58ba53c7a513744a9685bb42fa95f0187b6bbc8fbfc3706c6923103d",
+      "intent_sha256": "5de2fb2d4179b1710cd85d259a817d04ea75e77215c77056b802bd2f9677ce94"
+    },
+    {
+      "method": "saits",
+      "arm": "e",
+      "seed": 20261201,
+      "parameters": 1407134,
+      "selected_epoch": 108,
+      "trained_epochs": 118,
+      "selected_val_mpjpe": 0.07916689972116525,
+      "selected_bands": [],
+      "receipt_sha256": "8856b928dc08bdcf17baf798ef72f4ef8025080cdced16ab7709b986efb5c45a",
+      "runtime": {
+        "device_type": "cuda",
+        "device_name": "NVIDIA RTX A6000",
+        "pytorch": "2.6.0+cu124",
+        "cuda": "12.4",
+        "cudnn": 90100,
+        "default_dtype": "torch.float32",
+        "autocast_enabled": false,
+        "matmul_allow_tf32": false,
+        "cudnn_allow_tf32": true,
+        "cudnn_deterministic": true,
+        "cudnn_benchmark": false,
+        "cpu_threads": 2
+      },
+      "started_at_utc": "2026-12-15T03:38:22+00:00",
+      "completed_at_utc": "2026-12-15T03:47:44+00:00",
+      "amp_skips": [
+        {
+          "epoch": 68,
+          "batch": 115,
+          "scale_before": 1048576.0,
+          "scale_after": 524288.0,
+          "gradient_tensors": [
+            "backbone.backbone.reduce_dim_z.weight"
+          ]
+        },
+        {
+          "epoch": 86,
+          "batch": 2,
+          "scale_before": 1048576.0,
+          "scale_after": 524288.0,
+          "gradient_tensors": [
+            "backbone.backbone.reduce_dim_z.weight"
+          ]
+        },
+        {
+          "epoch": 103,
+          "batch": 4,
+          "scale_before": 1048576.0,
+          "scale_after": 524288.0,
+          "gradient_tensors": [
+            "backbone.backbone.reduce_dim_z.weight"
+          ]
+        }
+      ],
+      "initial_backbone_sha256": "ecfe98a8f2555382533403e7d883962a125197058ffa62f8833c85a2c69742ee",
+      "checkpoint_sha256": "a60e5e65eee711b5a926e6689a54f3e15bab79089f1aae87440ce90c1e026b02",
+      "history_sha256": "c80fb185ef0d1cbc016a36143e2e543ad89e12903710449131f043e96e286101",
+      "initial_bands_sha256": "e5132ad4418dc674335f8d4ab56bb8af9799301bfa8089fd7a3fdecbfd61c19c",
+      "intent_sha256": "7fa5afc9ed4facbe958419bef71ac40922040f0a71240d4bd2f531735daedef0"
+    },
+    {
+      "method": "saits",
+      "arm": "e",
+      "seed": 20261202,
+      "parameters": 1407134,
+      "selected_epoch": 128,
+      "trained_epochs": 138,
+      "selected_val_mpjpe": 0.07977073142401445,
+      "selected_bands": [],
+      "receipt_sha256": "f0b0bc9239bb4e1b4eba9843808abb43777e8cec2efe83c7a0ddfbe486dd8cca",
+      "runtime": {
+        "device_type": "cuda",
+        "device_name": "NVIDIA RTX A6000",
+        "pytorch": "2.6.0+cu124",
+        "cuda": "12.4",
+        "cudnn": 90100,
+        "default_dtype": "torch.float32",
+        "autocast_enabled": false,
+        "matmul_allow_tf32": false,
+        "cudnn_allow_tf32": true,
+        "cudnn_deterministic": true,
+        "cudnn_benchmark": false,
+        "cpu_threads": 2
+      },
+      "started_at_utc": "2026-12-15T03:50:44+00:00",
+      "completed_at_utc": "2026-12-15T04:01:38+00:00",
+      "amp_skips": [
+        {
+          "epoch": 70,
+          "batch": 45,
+          "scale_before": 1048576.0,
+          "scale_after": 524288.0,
+          "gradient_tensors": [
+            "backbone.backbone.reduce_dim_z.weight"
+          ]
+        },
+        {
+          "epoch": 87,
+          "batch": 78,
+          "scale_before": 1048576.0,
+          "scale_after": 524288.0,
+          "gradient_tensors": [
+            "backbone.backbone.reduce_dim_z.weight"
+          ]
+        },
+        {
+          "epoch": 97,
+          "batch": 41,
+          "scale_before": 524288.0,
+          "scale_after": 262144.0,
+          "gradient_tensors": [
+            "backbone.backbone.embedding_1.embedding_layer.weight",
+            "backbone.backbone.embedding_1.embedding_layer.bias",
+            "backbone.backbone.layer_stack_for_first_block.0.slf_attn.w_qs.weight"
+          ]
+        },
+        {
+          "epoch": 137,
+          "batch": 95,
+          "scale_before": 1048576.0,
+          "scale_after": 524288.0,
+          "gradient_tensors": [
+            "backbone.backbone.reduce_dim_z.weight"
+          ]
+        }
+      ],
+      "initial_backbone_sha256": "aa75c424fb436452bdd293341db1a433543204f702e8e2eef0af4905ca1ab5bd",
+      "checkpoint_sha256": "949bce81637383ef29bb343c5e6b57cabcd0927038479acdbfeaa0a430f8cb0f",
+      "history_sha256": "e2e1d5c9fc2883761a122aaf43cda2303f9ac30165d40a6e26ca8f8917912e57",
+      "initial_bands_sha256": "e5132ad4418dc674335f8d4ab56bb8af9799301bfa8089fd7a3fdecbfd61c19c",
+      "intent_sha256": "d265b084a0825973b485b3b54691eb2f6e994f78109cfa6d641a28869383f74f"
+    },
+    {
+      "method": "saits",
+      "arm": "e",
+      "seed": 20261203,
+      "parameters": 1407134,
+      "selected_epoch": 133,
+      "trained_epochs": 143,
+      "selected_val_mpjpe": 0.07922746915491664,
+      "selected_bands": [],
+      "receipt_sha256": "247449b78ae95b104525a4fc1be631fd9a28c5814da5bbbbf85b7d51fe4b2fa3",
+      "runtime": {
+        "device_type": "cuda",
+        "device_name": "NVIDIA RTX A6000",
+        "pytorch": "2.6.0+cu124",
+        "cuda": "12.4",
+        "cudnn": 90100,
+        "default_dtype": "torch.float32",
+        "autocast_enabled": false,
+        "matmul_allow_tf32": false,
+        "cudnn_allow_tf32": true,
+        "cudnn_deterministic": true,
+        "cudnn_benchmark": false,
+        "cpu_threads": 2
+      },
+      "started_at_utc": "2026-12-15T03:57:56+00:00",
+      "completed_at_utc": "2026-12-15T04:09:42+00:00",
+      "amp_skips": [
+        {
+          "epoch": 72,
+          "batch": 3,
+          "scale_before": 1048576.0,
+          "scale_after": 524288.0,
+          "gradient_tensors": [
+            "backbone.backbone.reduce_dim_z.weight"
+          ]
+        },
+        {
+          "epoch": 89,
+          "batch": 92,
+          "scale_before": 1048576.0,
+          "scale_after": 524288.0,
+          "gradient_tensors": [
+            "backbone.backbone.reduce_dim_z.weight"
+          ]
+        },
+        {
+          "epoch": 106,
+          "batch": 106,
+          "scale_before": 1048576.0,
+          "scale_after": 524288.0,
+          "gradient_tensors": [
+            "backbone.backbone.reduce_dim_z.weight"
+          ]
+        },
+        {
+          "epoch": 124,
+          "batch": 72,
+          "scale_before": 1048576.0,
+          "scale_after": 524288.0,
+          "gradient_tensors": [
+            "backbone.backbone.reduce_dim_z.weight"
+          ]
+        },
+        {
+          "epoch": 142,
+          "batch": 41,
+          "scale_before": 1048576.0,
+          "scale_after": 524288.0,
+          "gradient_tensors": [
+            "backbone.backbone.reduce_dim_z.weight"
+          ]
+        }
+      ],
+      "initial_backbone_sha256": "75aa1fa72b26d8e242c5223d3f26ce4cb6fdfc55859521cc852e588e596af0ff",
+      "checkpoint_sha256": "efbbe8571b57459c524a5d90758573102873e21016581e754369e476ae8bfd7c",
+      "history_sha256": "6092bb0b7fa3b07df0d36d846b6de7a33bdbac279186efdac403fbab27116337",
+      "initial_bands_sha256": "e5132ad4418dc674335f8d4ab56bb8af9799301bfa8089fd7a3fdecbfd61c19c",
+      "intent_sha256": "1c4949b530be819c47ab1ff396d187526f0e0f14fd3d1f877b80ce7f950c7b2c"
+    },
+    {
+      "method": "saits",
+      "arm": "eb",
+      "seed": 20261201,
+      "parameters": 1485473,
+      "selected_epoch": 107,
+      "trained_epochs": 117,
+      "selected_val_mpjpe": 0.07835224641546645,
+      "selected_bands": [
+        {
+          "band": 1,
+          "lambda": 13.81636905670166,
+          "mean_lag_frames": 9.991430260924972e-07,
+          "effective_support_frames": 0,
+          "last_tap_weight": 9.95712928253854e-31
+        },
+        {
+          "band": 2,
+          "lambda": 13.81562328338623,
+          "mean_lag_frames": 9.998884706874378e-07,
+          "effective_support_frames": 0,
+          "last_tap_weight": 9.994346374081054e-31
+        },
+        {
+          "band": 3,
+          "lambda": 13.815425872802734,
+          "mean_lag_frames": 1.0000858310377225e-06,
+          "effective_support_frames": 1,
+          "last_tap_weight": 1.0004187612786138e-30
+        }
+      ],
+      "receipt_sha256": "5b3b016eb9e4da291cf160fe9038dca8e39c62c4cb63e20b970dd23b67fc5525",
+      "runtime": {
+        "device_type": "cuda",
+        "device_name": "NVIDIA RTX A6000",
+        "pytorch": "2.6.0+cu124",
+        "cuda": "12.4",
+        "cudnn": 90100,
+        "default_dtype": "torch.float32",
+        "autocast_enabled": false,
+        "matmul_allow_tf32": false,
+        "cudnn_allow_tf32": true,
+        "cudnn_deterministic": true,
+        "cudnn_benchmark": false,
+        "cpu_threads": 2
+      },
+      "started_at_utc": "2026-12-15T04:04:22+00:00",
+      "completed_at_utc": "2026-12-15T04:16:19+00:00",
+      "amp_skips": [
+        {
+          "epoch": 68,
+          "batch": 105,
+          "scale_before": 1048576.0,
+          "scale_after": 524288.0,
+          "gradient_tensors": [
+            "backbone.backbone.reduce_dim_z.weight"
+          ]
+        },
+        {
+          "epoch": 86,
+          "batch": 39,
+          "scale_before": 1048576.0,
+          "scale_after": 524288.0,
+          "gradient_tensors": [
+            "backbone.backbone.reduce_dim_z.weight"
+          ]
+        },
+        {
+          "epoch": 103,
+          "batch": 108,
+          "scale_before": 1048576.0,
+          "scale_after": 524288.0,
+          "gradient_tensors": [
+            "backbone.backbone.reduce_dim_z.weight"
+          ]
+        },
+        {
+          "epoch": 116,
+          "batch": 70,
+          "scale_before": 524288.0,
+          "scale_after": 262144.0,
+          "gradient_tensors": [
+            "backbone.backbone.embedding_1.embedding_layer.weight",
+            "backbone.backbone.embedding_1.embedding_layer.bias",
+            "backbone.backbone.embedding_1.embedding_layer.boundary_weight",
+            "backbone.backbone.layer_stack_for_first_block.0.slf_attn.w_qs.weight"
+          ]
+        }
+      ],
+      "initial_backbone_sha256": "ecfe98a8f2555382533403e7d883962a125197058ffa62f8833c85a2c69742ee",
+      "checkpoint_sha256": "5c0adc0ee0c82eed2f13953253c4c6e83cf3d3cc1486d19d4689d25eebd100b5",
+      "history_sha256": "d29ff491c111a717cdf5979af4dd3aea6b6673a19352feac31d43a52a873de14",
+      "initial_bands_sha256": "4eca517a58ba53c7a513744a9685bb42fa95f0187b6bbc8fbfc3706c6923103d",
+      "intent_sha256": "4a7cee68e00382abaefee2b27abf9a581e990a266b70483aec98fc6736d9f593"
+    },
+    {
+      "method": "saits",
+      "arm": "eb",
+      "seed": 20261202,
+      "parameters": 1485473,
+      "selected_epoch": 80,
+      "trained_epochs": 90,
+      "selected_val_mpjpe": 0.08230726154552218,
+      "selected_bands": [
+        {
+          "band": 1,
+          "lambda": 13.815491676330566,
+          "mean_lag_frames": 1.0000200063586817e-06,
+          "effective_support_frames": 1,
+          "last_tap_weight": 1.0000906572954123e-30
+        },
+        {
+          "band": 2,
+          "lambda": 13.81511116027832,
+          "mean_lag_frames": 1.0004006298913737e-06,
+          "effective_support_frames": 1,
+          "last_tap_weight": 1.0019999422397919e-30
+        },
+        {
+          "band": 3,
+          "lambda": 13.815631866455078,
+          "mean_lag_frames": 9.99879830487771e-07,
+          "effective_support_frames": 0,
+          "last_tap_weight": 9.993964573515907e-31
+        }
+      ],
+      "receipt_sha256": "e80c8c439747d04233f0081706d638a464b6600f03942b9c34e64e5cff537a07",
+      "runtime": {
+        "device_type": "cuda",
+        "device_name": "NVIDIA RTX A6000",
+        "pytorch": "2.6.0+cu124",
+        "cuda": "12.4",
+        "cudnn": 90100,
+        "default_dtype": "torch.float32",
+        "autocast_enabled": false,
+        "matmul_allow_tf32": false,
+        "cudnn_allow_tf32": true,
+        "cudnn_deterministic": true,
+        "cudnn_benchmark": false,
+        "cpu_threads": 2
+      },
+      "started_at_utc": "2026-12-15T04:12:23+00:00",
+      "completed_at_utc": "2026-12-15T04:22:39+00:00",
+      "amp_skips": [
+        {
+          "epoch": 72,
+          "batch": 75,
+          "scale_before": 1048576.0,
+          "scale_after": 524288.0,
+          "gradient_tensors": [
+            "backbone.backbone.reduce_dim_z.weight"
+          ]
+        }
+      ],
+      "initial_backbone_sha256": "aa75c424fb436452bdd293341db1a433543204f702e8e2eef0af4905ca1ab5bd",
+      "checkpoint_sha256": "1e6666c70e38ad23fecf4417edd4dea5147749017d80684617551691b065aaf1",
+      "history_sha256": "dd754d82168cba0cd3da2d78caf2e6c67c35c6646d4a179e19113fb216b553ce",
+      "initial_bands_sha256": "4eca517a58ba53c7a513744a9685bb42fa95f0187b6bbc8fbfc3706c6923103d",
+      "intent_sha256": "88dcaeec6e5cf6b78e9f5132c3ca8b82fd38d205e7687cebf1df017041bbd01c"
+    },
+    {
+      "method": "saits",
+      "arm": "eb",
+      "seed": 20261203,
+      "parameters": 1485473,
+      "selected_epoch": 70,
+      "trained_epochs": 80,
+      "selected_val_mpjpe": 0.0828890111571622,
+      "selected_bands": [
+        {
+          "band": 1,
+          "lambda": 13.816884994506836,
+          "mean_lag_frames": 9.986275699702674e-07,
+          "effective_support_frames": 0,
+          "last_tap_weight": 9.931485638176481e-31
+        },
+        {
+          "band": 2,
+          "lambda": 13.816388130187988,
+          "mean_lag_frames": 9.9912392670376e-07,
+          "effective_support_frames": 0,
+          "last_tap_weight": 9.956218039317782e-31
+        },
+        {
+          "band": 3,
+          "lambda": 13.815353393554688,
+          "mean_lag_frames": 1.000158363240189e-06,
+          "effective_support_frames": 1,
+          "last_tap_weight": 1.0007852333974261e-30
+        }
+      ],
+      "receipt_sha256": "4c20af3547884d2239f88c4db23cfa3986138ba20e6d2ed4dc5114f56a8ab22c",
+      "runtime": {
+        "device_type": "cuda",
+        "device_name": "NVIDIA RTX A6000",
+        "pytorch": "2.6.0+cu124",
+        "cuda": "12.4",
+        "cudnn": 90100,
+        "default_dtype": "torch.float32",
+        "autocast_enabled": false,
+        "matmul_allow_tf32": false,
+        "cudnn_allow_tf32": true,
+        "cudnn_deterministic": true,
+        "cudnn_benchmark": false,
+        "cpu_threads": 2
+      },
+      "started_at_utc": "2026-12-15T04:18:55+00:00",
+      "completed_at_utc": "2026-12-15T04:28:59+00:00",
+      "amp_skips": [
+        {
+          "epoch": 71,
+          "batch": 48,
+          "scale_before": 1048576.0,
+          "scale_after": 524288.0,
+          "gradient_tensors": [
+            "backbone.backbone.reduce_dim_z.weight"
+          ]
+        }
+      ],
+      "initial_backbone_sha256": "75aa1fa72b26d8e242c5223d3f26ce4cb6fdfc55859521cc852e588e596af0ff",
+      "checkpoint_sha256": "2243a1569dea297fe40e7ec01f1ac7584471dda55c96162341a3ad7a7a2f142e",
+      "history_sha256": "21aa7087ab88c1fc79f121b232f89d86be4ea7b4800c6cbe4e05acead388cdc1",
+      "initial_bands_sha256": "4eca517a58ba53c7a513744a9685bb42fa95f0187b6bbc8fbfc3706c6923103d",
+      "intent_sha256": "9bad76a368694d21fe62f3865ffe0c48007613bdcff9cbcd7efeb6fce04d9373"
+    }
+  ],
+  "boundary_kernel": {
+    "taps": 6,
+    "max_lag_frames": 5,
+    "initial_mean_lag_frames": [
+      0.04,
+      0.2,
+      0.52
+    ],
+    "rate_multiplier": 10,
+    "diagnostic_support_threshold": 1e-06,
+    "note": "Truncated exponential kernel. Check selected bands for mass near the imposed 5-frame boundary."
+  },
+  "selection_and_screen_reuse_validation_sequences": true,
+  "trajectory_rows": 3013,
+  "trajectory_sha256": "9fe69e870be4edff7532095d874e4c03ceedcad54eb0043f79bf2963852158c3"
+}

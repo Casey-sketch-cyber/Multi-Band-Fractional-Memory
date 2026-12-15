@@ -1,0 +1,78 @@
+{
+  "analysis_role": "development",
+  "test_set_accessed": false,
+  "fold": 0,
+  "stage": "validation",
+  "cause": "cuda_oom_before_first_cell_at_model_load",
+  "interrupted_model": [
+    "patch_transformer_e",
+    20261202
+  ],
+  "interrupted_cell_intents": 0,
+  "original_status_sha256": "2b7b4e716e15e1d7482c790d39d20bca6eb760bb4f5fddd8254f8b4d6fe3ba75",
+  "initial_log_sha256": "650b36ba0a2280d8de2c7dc97776f236b9ca78dfd8540f8eb2a8ea52f9b27401",
+  "input_manifest_sha256": "9755dc3440373d9bafec9d58be5f56c9b593863b808d3bfb0e902790711feb42",
+  "runner_sha256": "99b105bed5fc62ea1b8a73a86b4461781003608eeec4499e20b3bf3cbd479afa",
+  "scorer_sha256": "d78786e526edbf0c099da0ead467c660d19c0660bb6c82fe200f208a911e58bf",
+  "wrapper_sha256": "82151592ef465d56fbfd852e6f15cf139f4191f734b96d1fcc43816bc381d508",
+  "preserved_cells": 100,
+  "preserved_files_sha256": "d5fd78aacbe66d41bf9cf3b370af26f81a27c780c1bf1a8e89e71b8b2f698e80",
+  "remaining_models": [
+    [
+      "patch_transformer_e",
+      20261202
+    ],
+    [
+      "patch_transformer_e",
+      20261203
+    ],
+    [
+      "patch_transformer_eb",
+      20261201
+    ],
+    [
+      "patch_transformer_eb",
+      20261202
+    ],
+    [
+      "patch_transformer_eb",
+      20261203
+    ],
+    [
+      "saits_e",
+      20261201
+    ],
+    [
+      "saits_e",
+      20261202
+    ],
+    [
+      "saits_e",
+      20261203
+    ],
+    [
+      "saits_eb",
+      20261201
+    ],
+    [
+      "saits_eb",
+      20261202
+    ],
+    [
+      "saits_eb",
+      20261203
+    ]
+  ],
+  "mode": "serial_single_process_reseed_before_each_model",
+  "started_at_utc": "2026-12-15T04:55:57+00:00",
+  "state": "completed",
+  "completed_at_utc": "2026-12-15T05:04:31+00:00",
+  "completed_cells": 210,
+  "completed_models": 21,
+  "scored_in_recovery": 110,
+  "recovery_intent_sha256": "930652b52dfdb7dda0f412e03c88b9833802e045db4bc943fa2239d638c376d7",
+  "combined_files_sha256": "1eb9e8ab8f7f5fadf37f846d7631b1502bf9d2ed613eb58e6166efb83cc8c697",
+  "published_manifest_sha256": "a0ee21090ea85340a0802181be46ac0cf68a10123118af533db40cafa426b536",
+  "preserved_receipts_unchanged": true,
+  "prior_run_reviewed_by": "executing_agent"
+}
