@@ -27,7 +27,7 @@ CSV_NAMES = ("scores", "effects", "splits", "fits", "profiles", "timing", "train
              "diagnostics", "pcr_training", "pcr_effects", "transfer")
 JSON_NAMES = ("manifest", "diagnostics_manifest", "pcr_manifest", "implementation_checks",
               "theory_checks", "fixed_field_checks", "paired_length_checks", "metric_checks", "training_archive",
-              "reconstruction", "portable_checks")
+              "reconstruction", "portable_checks", "inputs")
 DRAFT = re.compile(r"\\todo\b|NEEDS EVIDENCE|SYNTHETIC LAYOUT ONLY|\\textcolor\{red\}|TBD\b|FIXME")
 FORBIDDEN = re.compile(rb"(?i)(?:-----BEGIN (?:OPENSSH|RSA|EC) PRIVATE KEY|github_pat_[A-Za-z0-9_]{20,}|"
                        rb"gh[pousr]_[A-Za-z0-9_]{25,}|/mnt/[de]/projects/|[A-Z]:[\\/]CodexData[\\/]|"
@@ -93,7 +93,8 @@ def supplement(dest, code_only):
     files = source_closure() + [KIT / name for name in
                                ("PROTOCOL.md", "example.py", "check_fixed_fields.py", "check_paired_lengths.py",
                                 "check_metrics.py", "verify_tables.py", "render_results.py",
-                                "check_transfer.py", "check_run_tables.py", "numpy_mbc.py", "check_portable.py")]
+                                "check_transfer.py", "check_run_tables.py", "numpy_mbc.py", "check_portable.py",
+                                "check_cache.py")]
     files.extend([ART / "plot_envelope.py", *(RESULTS / f"splits/primary/fold{f}.json" for f in range(5))])
     if not code_only:
         files.extend(RESULTS / f"boundary_{n}.csv" for n in CSV_NAMES)

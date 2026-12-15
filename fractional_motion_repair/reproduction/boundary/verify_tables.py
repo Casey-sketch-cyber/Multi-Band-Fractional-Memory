@@ -179,6 +179,27 @@ def validate_profiles(t):
     return worst_gap
 
 
+def check_inputs(root, manifest, source):
+    info = objects(root, "boundary_inputs.json")
+    script = Path(__file__).with_name("check_cache.py").read_bytes()
+    require(info["script_sha256"] == hashlib.sha256(script).hexdigest() and
+            info["subject5_accessed"] is False, "Input summary changed")
+    for name, value in info["aist"]["cache_sha256"].items():
+        require(value == source["cache_sha256"][name], "AIST++ normalized archive mismatch")
+    for data, frames, n in (("aist", 1078024, 8974), ("lafan", 406819, 3206)):
+        require(info[data]["frames"] == frames and info[data]["evaluation_windows"] == n,
+                "Different motion or window counts")
+    require(info["aist"]["coordinates_at_limit"] == 3, "Different normalized AIST++ inputs")
+    for item in manifest["splits"]:
+        dataset, f = item["dataset"], item["fold"]
+        roles = info[dataset]["folds_in_order"][f if dataset == "aist" else f-1]
+        if dataset == "lafan":
+            require(item["input_hashes"] == info[dataset]["cache_sha256"], "LaFAN1 data mismatch")
+        for idx, name in enumerate(("calibration", "evaluation"), 1):
+            require(roles[name+"_windows"] == item[name]["windows"] and
+                    roles["sequences"][idx] == item[name]["sequences"], "Wrong window stream")
+
+
 def check(root, primary_only=False):
     tables = load_tables(root, primary_only)
     manifest = objects(root, "boundary_manifest.json")
@@ -186,6 +207,7 @@ def check(root, primary_only=False):
     gap = validate_profiles(tables)
     if all(item["role"] != "independent_refit" for item in manifest["splits"]):
         source = objects(root, "boundary_training_archive.json")
+        check_inputs(root, manifest, source)
         archive = pd.DataFrame(source["training_receipts"]).set_index(KEY[1:], verify_integrity=True)
         models = tables["fits"].query("dataset == 'aist'").set_index(KEY[1:])
         require(len(archive) == 60 and set(archive.index) == set(models.index), "AIST++ roster mismatch")

@@ -53,6 +53,7 @@ Files in `fractional_motion_repair/results/revision` have the prefix `boundary_`
 
 | File ending | Contents |
 |---|---|
+| inputs.json | Aggregate dimensions, split sizes, window counts and cache fingerprints |
 | scores.csv | Per-condition and task means, including numbers of sequences supporting each depth range |
 | effects.csv | Paired contrasts of MBC with named comparators and conditional AIST++ bootstrap intervals |
 | splits.csv | Split, seed and task means. The interpolation methods each have seed 0 |
@@ -108,6 +109,7 @@ export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2
 export TMPDIR="$RUN/tmp" PYTHONDONTWRITEBYTECODE=1
 python "$SRC/build_raw_cache.py" --raw-3d-dir "$AIST3D" --keypoints2d-zip "$AIST2D" --output-dir "$RUN/aist-cache"
 python "$SRC/build_lafan1_cache.py" --archive "$LAFANZIP" --output-dir "$RUN/lafan-cache"
+python fractional_motion_repair/reproduction/boundary/check_cache.py --aist "$RUN/aist-cache" --lafan "$RUN/lafan-cache" --output "$RUN/boundary_inputs.json"
 aist=(--dataset aist --cache "$RUN/aist-cache" --ignore-list "$IGNORE" --runs "$RUN")
 lafan=(--dataset lafan --cache "$RUN/lafan-cache" --runs "$RUN")
 python "$SRC/reproduce_boundary.py" "${aist[@]}" --stage core
@@ -127,7 +129,7 @@ cp "$RUN"/{publication,verified,secondary}/boundary_* "$RUN/combined/"
 python fractional_motion_repair/reproduction/boundary/render_results.py --data "$RUN/combined" --output "$RUN/typeset"
 ```
 
-The two final checks read completed outputs. The first recomputes changes from paired split rows. The second uses NumPy to reconstruct the position and motion-quality tables from per-sequence sums and counts. It repeats sampled groups directly to verify the bootstrap limits, checks gain profiles against extrema over contiguous intervals and saves only summaries and hashes. It can also run with `--primary-only` before the PCR comparison or `--fits-only aist` after all AIST++ calibration profiles are frozen. Sequence data stay on the data host.
+The cache check summarizes the normalized data before training. It counts only AIST++ sequences retained in the five evaluation partitions and rejects any LaFAN1 cache other than the four-subject development roster. The two final checks read completed outputs. The first recomputes changes from paired split rows. The second uses NumPy to reconstruct the position and motion-quality tables from per-sequence sums and counts. It repeats sampled groups directly to verify the bootstrap limits, checks gain profiles against extrema over contiguous intervals and saves only summaries and hashes. It can also run with `--primary-only` before the PCR comparison or `--fits-only aist` after all AIST++ calibration profiles are frozen. Sequence data stay on the data host.
 
 These commands use the independent-refit entry point. It retrains the AIST++ networks, which were already available as frozen checkpoints in the original computation. It also rebuilds the LaFAN1 predictors. It checks the supplied fold manifests and data provenance, records the local device and input hashes, and labels the run `independent_refit`. It injects the locally trained models into the same fitting and scoring functions. The original archive entry points in `boundary_experiment.py`, `boundary_diagnostics.py` and `boundary_pcr.py` retain checks for the original environment and are provided for inspection. The development-record hashes are listed in `PROTOCOL.md`. Independent refitting can change the selected epoch, the weights and the exact numbers. Runtime and bitwise identity depend on hardware and software.
 

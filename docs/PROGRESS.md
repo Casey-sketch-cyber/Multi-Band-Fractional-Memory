@@ -86,6 +86,11 @@
 
 ## 工作记录
 
+### 2026-12-15 · Codex · 按实际缓存和分区复核帧数及归一化
+
+- [检查程序](../fractional_motion_repair/reproduction/boundary/check_cache.py)核对五折名册、四人开发缓存、连续帧索引以及校准与评估窗口数。AIST++ 共 1,078,024 帧和 8974 个评估窗口，三个标量坐标达到归一化截断端点。LaFAN1 共 406,819 帧和 3206 个评估窗口，髋根恒零。
+- 仅发布[汇总及校验值](../fractional_motion_repair/results/revision/boundary_inputs.json)，已核对 AIST++ 文件与旧训练档案相符。独立测试故意改变分区数时验证程序拒绝。正文及附录补足预处理、窗口抽取、训练损失细节。
+
 ### 2026-12-15 · Codex · 发布仅依赖 NumPy 的拟合与推理示例
 
 - [参考实现](../fractional_motion_repair/reproduction/boundary/numpy_mbc.py)通过逐个缺失区间计算修正，从完整校准窗口拟合后，只给预测、观测和可见掩码即可修正任意新窗口。保留已冻结实验程序，便于独立核对。

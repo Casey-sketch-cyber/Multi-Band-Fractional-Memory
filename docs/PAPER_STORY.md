@@ -75,6 +75,7 @@
 | 同时给定两端长度后的增益上限与评分权重 | 附录 A 的命题、boundary_paired_length_checks.json 及 boundary_metric_checks.json | 512 个极值问题和两种骨架的 264 项独立评分检查通过 |
 | 轻量实现与既定实验程序的一致性 | numpy_mbc.py、check_portable.py 和 boundary_portable_checks.json | 576 个合成校准窗口与 512 种推理掩码通过 |
 | 保序解的独立验证 | 附录 A 的区间公式与 check_run_tables.py | 2048 个合成问题和 AIST++ 全部 60 份拟合通过，余项随汇总复核 |
+| 归一化输入与窗口数 | check_cache.py 和 boundary_inputs.json | AIST++ 1363 条、8974 个评估窗口，LaFAN1 64 条、3206 个评估窗口 |
 | 校准最优及实际收益 | fractional_motion_repair/results/revision/boundary_fits.csv 与 boundary_profiles.csv | 待核 |
 | 外层比较与运动代价 | 同目录 boundary_scores.csv、boundary_effects.csv 和 boundary_splits.csv | 待核 |
 | 代价与训练 | 同目录 boundary_timing.csv、boundary_training.csv、boundary_manifest.json | 待核 |
