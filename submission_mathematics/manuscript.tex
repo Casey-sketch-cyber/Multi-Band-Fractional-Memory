@@ -18,11 +18,13 @@
 \setlength{\headheight}{20pt}
 \newcommand{\RR}{\mathbb{R}}
 \newcommand{\norm}[1]{\lVert #1\rVert}
-\newcommand{\todo}[1]{\textcolor{red}{#1}}
 
 % Use the vector copy of the template logo without invoking an EPS converter.
 \makeatletter
 \patchcmd{\@maketitle}{Definitions/logo-mdpi.eps}{Definitions/logo-mdpi-eps-converted-to.pdf}{}{}
+% In class 7.0a the negative end skip for tables accumulates at the call site
+% of top floats. Preserve the normal baseline between adjacent paragraphs.
+\@ifundefined{mdpi@table@afterskip}{}{\renewcommand{\mdpi@table@afterskip}{}}
 \makeatother
 % The publisher has not assigned a DOI.
 \rfoot{}
@@ -36,7 +38,7 @@
 \affiliation{2}{Institute of Ultrasonic Technology, Shenzhen Polytechnic University, Shenzhen 518055, China}}
 \corres{Correspondence: liangzhantu@szpu.edu.cn}
 
-\abstract{\todo{Abstract to be completed from verified measurements.}}
+\abstract{A boundary correction can improve an imputed pose near observations yet increase error deeper inside a gap. We propose monotone boundary correction (MBC) for skeletal motion. The method interpolates discrepancies between one-step forecasts and a frozen imputer at the first and last missing frames. For each gap condition and depth, two weighted statistics give the sharp worst-case change in unsquared Euclidean error over compatible residuals and shifts. They determine both the objective and the gain limits in a constrained minimax problem. The optimal gain at each depth is at least half the largest feasible value. The limits therefore determine where the correction stops. A linear-time pooling algorithm fits nonincreasing gains with a guaranteed improvement bound for every interior tail. Across 84 fits, imposing the limits reduced the mean calibration improvement by less than 0.08 percentage points on each dataset. For long limb gaps, MBC reduced the position error of the self-attention imputer SAITS by 7.54\% on AIST++ and 9.20\% on LaFAN1 development subjects. Across models at depths of 17 frames or more, error increased in nine of 168 transfer comparisons without the limits and in none with MBC. The guarantee concerns calibration groups with the specified statistics.}
 \keyword{skeletal motion imputation; robust optimization; isotonic regression; calibration; missing data}
 \MSC{90C47; 90C17; 90C25}
 
@@ -54,7 +56,7 @@
 
 \supplementary{The supplementary archive contains the correction and evaluation code, numerical checks of the proofs, aggregate results by condition and split, fitted gain profiles, and scripts for the figures.}
 
-\authorcontributions{L.L. and Z.L. developed the concept and worked on the manuscript. L.L. contributed to the investigation, resources, project administration and funding acquisition. Z.L. contributed to the methodology, software, validation, formal analysis, data curation, visualization and supervision.}
+\authorcontributions{L.L. and Z.L. contributed to conceptualization, preparation of the original draft, review and editing. L.L. contributed to the investigation, resources, project administration and funding acquisition. Z.L. contributed to the methodology, software, validation, formal analysis, data curation, visualization and supervision.}
 
 \funding{This research was supported by the Scientific Research Program Funded by the Education Department of Shaanxi Provincial Government, grant number 25JK0277.}
 
@@ -62,7 +64,7 @@
 
 \informedconsent{Not applicable.}
 
-\dataavailability{AIST++ is available at \url{https://google.github.io/aistplusplus_dataset/} and LaFAN1 at \url{https://github.com/ubisoft/ubisoft-laforge-animation-dataset} (both accessed on 15 December 2026). The AIST++ annotations derive from the AIST Dance Video Database, subject to its \href{https://aistdancedb.ongaaccel.jp/terms_of_use/}{terms of use}. The AIST Dance DB research-use form was submitted on 15 December 2026, after work with the AIST++ annotations had begun. Ubisoft distributes LaFAN1 under CC BY-NC-ND 4.0. The supplementary archive supplies source code and aggregate numerical results. It excludes raw motion, sequence-level outputs and trained weights.}
+\dataavailability{The AIST++ annotations are available at \url{https://google.github.io/aistplusplus_dataset/} and LaFAN1 at \url{https://github.com/ubisoft/ubisoft-laforge-animation-dataset} (both accessed on 15 December 2026). The AIST++ annotations derive from the AIST Dance Video Database, subject to its \href{https://aistdancedb.ongaaccel.jp/terms_of_use/}{terms of use}. The AIST Dance DB research-use form was submitted on 15 December 2026, after work with the AIST++ annotations had begun. Ubisoft distributes LaFAN1 under CC BY-NC-ND 4.0. The supplementary archive supplies source code and aggregate numerical results. It excludes raw motion, sequence-level outputs and trained weights.}
 
 \acknowledgments{We thank the teams behind AIST Dance DB, AIST++ and LaFAN1. OpenAI Codex (GPT-6.3-Astra) assisted with the optimization method, proofs, software, numerical evaluation, graphics and drafting. Earlier work used Codex (GPT-6.2-Sol) for implementation and experiments, Anthropic Claude (Opus 5.5) for planning and review, and Google Gemini (4 Neon) for discussion of research directions. The requests concerned improving imputation, checking the evidence and preparing the article. Section~\ref{sec:assistance} describes the checks on these outputs. The authors are responsible for the content.}
 
@@ -80,7 +82,10 @@
 \renewcommand{\theHfigure}{app.\arabic{figure}}
 \input{sections/appendix_a_proofs}
 \input{sections/appendix_b_implementation}
+% Keep the opening text of Appendix C with its tables when space is limited.
+\par\ifdim\pagetotal>.65\textheight\clearpage\fi
 \input{sections/appendix_c_supplementary_tables}
+\clearpage
 
 \begin{adjustwidth}{-\extralength}{0cm}
 \reftitle{References}

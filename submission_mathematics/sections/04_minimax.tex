@@ -94,8 +94,7 @@ Let $c=\sum_{r_i=0}\alpha_i\norm{z_i}$ and $y=B+c$. Cauchy--Schwarz gives $|y|\l
 \end{align}
 Adding $cw-R$ gives a function of $y\in[\max(B,-s),s]$. This bound is attainable at every such $y$. Use Equation~\eqref{eq:witness} with $B$ replaced by $y$ and mass $M/2$ in place of $M$. Assign the remaining mass $M/2$ to an exact prediction with $\norm{z}=2(y-B)/M$. These two atoms preserve $A$, $B$ and $R$.
 
-For $w>0$, the resulting function increases up to $y=Aw$ and decreases thereafter. Indeed, its derivative wherever the square root is positive equals
-$w(1-R/\sqrt{R^2+2R(Aw^2-yw)})$. Continuity covers a zero radicand. Clipping $Aw$ to the interval gives $y_*$. For $w=0$ the increment vanishes.
+For $w>0$, write $S(y)=\sqrt{R^2+2R(Aw^2-yw)}$. Wherever $S(y)>0$, the derivative of the bound with respect to $y$ is $w(1-R/S(y))$. It is positive for $y<Aw$ and negative for $y>Aw$. Continuity covers a zero radicand. Clipping $Aw$ to the interval gives $y_*$. For $w=0$ the increment vanishes.
 
 If $w>0$ and $Q(w)\leq0$, then $Aw\leq B\leq s$, so $y_*=B$ and Equation~\eqref{eq:limit} gives the sign. When $Q(w)>0$ and $B\geq0$, taking $y=B$ already gives a positive increment. For $B<0$, the admissible choice $y=0$ gives a positive linear term and a nonnegative square-root increment. Finally, $R=0$ means all positive mass lies on exact predictions.
 \end{proof}

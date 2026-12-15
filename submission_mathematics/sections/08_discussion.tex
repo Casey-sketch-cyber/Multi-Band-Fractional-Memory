@@ -14,10 +14,16 @@ The summary is sensitive to small nonzero residuals. A shift of fixed norm appli
 \subsection{What the Order Constraint Buys}
 
 % Interpretation
-Monotonicity encodes a preference for corrections that weaken with distance from observed motion. It couples decisions across depths. If the evidence at one depth rules out every positive gain, all deeper gains are zero, even when another condition would benefit from a positive update there. A fitted exponential has fewer degrees of freedom, but it cannot stop at an intermediate depth and remain positive at several shallower depths. A single unrestricted gain per depth has the opposite limitation. It can increase again where fewer windows supply observations.
+Monotonicity encodes a preference for corrections that weaken with distance from observed motion. It couples decisions across depths. A single condition can rule out a positive gain at one depth and thereby stop all deeper corrections. Proposition~\ref{prop:reach} gives the converse as well. The curve cannot stop before it encounters such a restriction within the supported depths. Changing the weights of the gap types can alter the amplitudes but cannot move this stopping point. A fitted exponential has fewer degrees of freedom, but it cannot stop at an intermediate depth and remain positive at several shallower depths. A single unrestricted gain per depth has the opposite limitation. It can increase again where fewer windows supply observations.
 
 % Application
 For an existing imputation service, fitting requires complete reference trajectories that can be masked under the anticipated gap conditions. Inference then needs only two directional scans and a table lookup. The one-step forecasts are most useful when the motion close to an anchor is predictable from its immediately preceding displacement. A sharp turn, an impact or a noisy anchor can defeat that assumption. The fitted multiplier and gains reduce the influence of these proposals on average. They cannot detect that a particular occurrence is unreliable.
+
+% Interpretation
+The two principal imputers illustrate why the choice of gain cannot be read off the size of the first error. On AIST++ both used a median gain of one at depth one. At depth 24 the median SAITS gain was 0.38 and the median patch Transformer gain was zero. Even with similar endpoint accuracy after correction, the fitted distance over which the boundary information propagated depended on the imputer.
+
+% Limitation
+The regional counts also show that the caps can remove a small gain as well as avert a loss. On the deepest group the uncapped ordered fit improved 159 of 168 comparisons, whereas MBC improved 138. Setting gains to zero can therefore remove useful adjustments along with harmful ones. A user concerned only with mean error may prefer the uncapped fit, particularly when a small increase deep in a gap has little cost.
 
 \subsection{Transfer and Measurement Limits}
 
@@ -26,3 +32,6 @@ The guarantee concerns a weighted stratum. A single joint, a whole sequence or a
 
 % Limitation
 Our measurements use artificial occlusions of normalized reference positions. In camera data, rapid motion can affect both the chance of occlusion and the noise in the last visible samples. Neither mechanism is encoded by drawing a uniformly placed block. The construction also requires no skeletal parameters, so a reduction in position error does not ensure that link lengths or foot contacts are preserved. A subsequent projection onto a kinematic model changes the displacement and would require a new loss calculation.
+
+% Limitation
+The same dancer can appear in several AIST++ choreography groups, and the LaFAN1 development rotations cover only four people. These evaluations target transfer across movement patterns and individuals. We did not compare performance by sex or gender because the splits were not designed to balance these attributes across independent performers. We did not infer either attribute from motion.

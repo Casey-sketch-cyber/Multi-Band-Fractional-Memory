@@ -1,3 +1,10 @@
 \section{Conclusions}\label{sec:conclusions}
 
-\todo{W7: Concise conclusions aligned with confirmatory evidence and scope boundaries.}
+% Synthesis
+How far a boundary correction should travel depends on the error it can introduce at each depth. For unsquared Euclidean distance we found that two statistics suffice to determine a sharp upper bound on that error change. They give both the optimization objective and a separate limit for each group that the correction must protect. Pooling neighboring depths fits a single nonincreasing profile in linear time. The first zero cap determines where the correction stops. Before that point the profile uses at least half of the largest feasible gain at each depth. The same caps give a lower bound on improvement after discarding any number of shallow layers.
+
+% Evidence
+In long limb gaps the resulting correction reduced the position error of SAITS by 7.54\% on AIST++ and 9.20\% on the LaFAN1 development subjects. For the patch Transformer the reductions were smaller and the fitted curves generally stopped earlier. An unrestricted full displacement often gave better averages for whole-body gaps. Its advantage in the mean came with more frequent losses far from the observations.
+
+% Limitation
+The mathematical guarantee ends at the specified calibration statistics. For use with tracked motion, an important next step is to calibrate with noisy anchors and test the frozen correction on naturally occurring gaps. This would address a source of error that artificial masks on complete trajectories cannot measure.

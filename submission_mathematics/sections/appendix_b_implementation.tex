@@ -5,7 +5,7 @@
 % Method
 Table~\ref{tab:splits} lists the split sizes. For AIST++ we shuffled the choreography identifiers within genres and assigned every fifth identifier to an outer fold. A separate shuffle within the remaining groups selected the calibration set. Both shuffles derive their seeds from 20261112, the genre and, for calibration, the fold. We used training seeds 20261201, 20261202 and 20261203. The evaluation sequence order was identical for all predictors within each split. Before clipping AIST++ coordinates, the cache builder used torso lengths exceeding $10^{-6}$ to determine the scale. It used unit scale if no such finite length existed, replaced missing numeric coordinates by zero and mapped infinities to the corresponding clipping limits.
 
-\begin{table}[h]
+\begin{table}[ht]
 \caption{Sequence counts by role. Parentheses give the AIST++ choreography counts. The LaFAN1 row identifies the evaluation subject. Each sequence appears in the evaluation column once.}\label{tab:splits}
 \centering
 \begin{tabular}{@{}lrrr@{}}

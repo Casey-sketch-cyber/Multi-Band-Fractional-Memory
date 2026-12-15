@@ -80,6 +80,28 @@ Suppose adjacent blocks with isolated minima $\ell_I<\ell_J$ take strictly order
 In Figure~\ref{fig:construction} the four $A_d$ equal one, the $B_d$ are $(1.6,0.4,1.2,0.2)$, and the caps are $(0.9,0.3,0.7,0.15)$. The unconstrained second and third levels are $0.2$ and $0.6$. The merged level is $\min(0.3,1.6/4)=0.3$, so $w=(0.8,0.3,0.3,0.1)$. The left shift of $-3.5$ therefore moves the first hidden prediction from $5.5$ to $2.7$. At frame 4 the shift is $-0.5$ and the change is only $-0.05$.
 \end{Example}
 
+\subsection{How Far Does the Correction Extend?}\label{sec:reach}
+
+% Opening
+The largest feasible gain at depth $d$ is $U_d=\min_{j\leq d}u_j$. Indeed, the vector $U$ itself is feasible, and the order prevents any gain from exceeding an earlier cap. The special form of the caps in Equation~\eqref{eq:jointcaps} also gives a lower bound on the fitted gains.
+
+\begin{Proposition}[Gain bounds and stopping depth]\label{prop:reach}
+Let $w$ solve Equation~\eqref{eq:program} and let $v$ solve the same problem with all caps set to one. Then
+\begin{equation}\label{eq:reach}
+ \tfrac12 U_d \leq w_d \leq \min(U_d,v_d)\qquad (1\leq d\leq D).
+\end{equation}
+The positive gains end immediately before the first zero cap, or at $D$ if all caps are positive. This stopping depth is independent of the positive condition weights $\pi_g$. The factor $1/2$ cannot be increased.
+\end{Proposition}
+
+\begin{proof}
+Whenever $U_d>0$, every position stratum at depth $d$ satisfies $B_{gd}\geq A_{gd}U_d$ by Equation~\eqref{eq:cap}. Hence $B_d\geq A_dU_d$. The quadratic at depth $d$ is strictly decreasing up to $U_d/2$. The coordinatewise maximum of $w$ and $U/2$ is feasible. It would give a strict improvement if any coordinate of $w$ were below $U_d/2$.
+
+For the other inequality, the coordinatewise minimum of $w$ and $v$ satisfies the original constraints. Their maximum satisfies the relaxed constraints. By separability the sum of the two objective values is unchanged by this exchange. Both new vectors must therefore be optimal in their respective problems. Uniqueness gives $w\leq v$. Finally, the caps and the condition $A_d>0$ are independent of the choice of strictly positive weights. One depth with $A=B=1$ gives $U_1=1$ and $w_1=1/2$.
+\end{proof}
+
+% Interpretation
+Clipping $v$ to $U$ can lose the entire improvement. Consider two depths and two equally weighted conditions, with all $A_{gd}=1$ and no additional junction restriction. At depth one, $B_{g1}=1/2$ in both conditions. At depth two the two values of $B_{g2}$ are $0$ and $3$. The pooled coefficients are $B=(1/2,3/2)$, so $v=(1/2,1/2)$ and $U=(1/2,0)$. Clipping gives $(1/2,0)$ with $F=0$. Solving the constrained problem gives $(1/4,0)$ with $F=-1/16$. For a unit-weight first-depth pair with $e=(1/8,0)$ and $z=(1/2,0)$ in each condition, clipping leaves the error at $1/8$ while the optimized gain removes it.
+
 \subsection{A Guarantee for Every Interior Tail}\label{sec:tail}
 
 % Opening
@@ -98,7 +120,14 @@ Multiply $w_k,\dots,w_D$ by $1-\tau$ for $0\leq\tau\leq1$. This change preserves
 \end{proof}
 
 % Advantage
-If any gain in the tail is positive, the last sum is strictly positive. The result extends to nonnegative weights that increase with depth, since each such sequence is a nonnegative sum of tail indicators. The same derivative argument does not apply to an arbitrary interior block. Appendix~\ref{app:proofs} gives a counterexample and a bound for transfer when the two statistics change.
+By Equation~\eqref{eq:reach}, the caps and quadratic coefficients suffice to bound the reduction before solving for the profile. We obtain
+\begin{equation}\label{eq:prebound}
+ -\sum_{d=k}^D\Delta_d(w_d)\ \geq\ \tfrac14\sum_{d=k}^D A_dU_d^2 .
+\end{equation}
+The constant is sharp. With one depth and $A=B=1$, the worst-case reduction at the optimum $1/2$ is exactly $1/4$ by Theorem~\ref{thm:sharp}. Thus a positive cap at every depth through $k$ guarantees a positive improvement over the tail starting at $k$.
+
+% Interpretation
+Both bounds extend to nonnegative weights that are nondecreasing with depth, since each such sequence is a nonnegative sum of tail indicators. The same derivative argument does not apply to an arbitrary interior block. Appendix~\ref{app:proofs} gives a counterexample and a bound for transfer when the two statistics change.
 
 \subsection{How Much Can a Direct Fit Improve the Calibration Loss?}\label{sec:regret}
 
@@ -106,7 +135,7 @@ If any gain in the tail is positive, the last sum is strictly positive. The resu
 Equation~\eqref{eq:program} minimizes the worst-case increment given two statistics. If the individual calibration errors are still available, it is useful to bound what could be gained by directly minimizing their unsquared loss on the same feasible set.
 
 \begin{Proposition}[A computable optimality gap]\label{prop:regret}
-Let $L(v)=\sum_{d=1}^D\Delta_d(v_d)$ be the actual calibration increment and $g\in\partial L(w)$ any subgradient at a feasible $w$. Put $U_i=\min_{j\leq i}u_j$, $U_{D+1}=0$, $G_0=0$ and $G_k=\sum_{j=1}^k g_j$. Then
+Let $L(v)=\sum_{d=1}^D\Delta_d(v_d)$ be the actual calibration increment and $g\in\partial L(w)$ any subgradient at a feasible $w$. Use the running caps $U_i$ from Section~\ref{sec:reach} and put $U_{D+1}=0$, $G_0=0$ and $G_k=\sum_{j=1}^k g_j$. Then
 \begin{equation}\label{eq:regret}
  0\leq L(w)-\min_{v\in\mathcal C}L(v)
  \leq \langle g,w\rangle-
