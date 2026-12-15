@@ -73,7 +73,8 @@
 | 端部定义与特殊情况 | fractional_motion_repair/src/boundary_correction.py 与 check_boundary_correction.py | 合成核对完成 |
 | 上确界、有限误差、固定一侧向量场的保护上限 | 定理 1–2 和推论 1，boundary_implementation_checks.json、boundary_fixed_field_checks.json | 已用两组各 2048 个合成例和 256 个线性规划复核 |
 | 已知修正分布后的最坏损失与不可拆分的差别 | 定理 3、boundary_shift_law_checks.json | 2048 组向量和 128 个有限线性规划通过 |
-| 同时给定两端长度后的增益上限与评分权重 | 附录 A 的命题、boundary_paired_length_checks.json 及 boundary_metric_checks.json | 512 个极值问题和两种骨架的 264 项独立评分检查通过 |
+| 原误差总量与修正长度总量联合给定后的紧界 | 附录 A.1、check_joint_information.py 与 boundary_joint_checks.json | 2048 组合成向量与 128 个线性规划通过，算法仍使用两个统计量 |
+| 同时给定每个位置的误差和修正长度后的增益上限与评分权重 | 附录 A 的命题、boundary_paired_length_checks.json 及 boundary_metric_checks.json | 512 个极值问题和两种骨架的 264 项独立评分检查通过 |
 | 轻量实现与既定实验程序的一致性 | numpy_mbc.py、check_portable.py 和 boundary_portable_checks.json | 576 个合成校准窗口与 512 种推理掩码通过 |
 | 保序解的独立验证 | 附录 A 的区间公式与 check_run_tables.py | 2048 个合成问题和 AIST++ 全部 60 份拟合通过，余项随汇总复核 |
 | 归一化输入与窗口数 | check_cache.py 和 boundary_inputs.json | AIST++ 1363 条、8974 个评估窗口，LaFAN1 64 条、3206 个评估窗口 |
