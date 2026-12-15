@@ -1,6 +1,6 @@
 # Skeletal motion imputation · manuscript plan
 
-采用 paperwrite 的 research-paper-story-writing 步骤。按作者本轮要求，由 Codex 同时完成算法、图和英文稿，并自行复核。外审、投稿与合并均未发生。数字从文末列明的本项目汇总表读取，作者信息沿用归档稿，须作者本人核定。
+采用 paperwrite 的 research-paper-story-writing 步骤。按作者本轮要求，由 Codex 同时完成算法、图和英文稿，并自行复核。外审、投稿与合并均未发生。数字从文末列明的本项目汇总表读取，按作者确认保留归档稿署名、通讯作者和基金号。具体分工、AI 辅助输出、投稿声明和既往数据使用手续需在投稿前由作者核对。
 
 ## 1. 主线
 
