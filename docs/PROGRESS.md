@@ -13,7 +13,7 @@
 ## 待办
 
 - **待处理的 PR（执行智能体开工前先看）**：
-  - **G2 已定案（作者 2026-12-11）：走优化路线，进入 H 组。** 目标是做出在长缺口上打赢最强基线的方法（端点投影可训练化 + 缺口边缘边界层特征，接到 Patch Transformer 或 SAITS 上），LAFAN1 作确证数据集，期刊不变，题目等实验做完再定。**进度（2026-12-13）**：H1 计划（PR #57）已批准，Codex 开始 H1 的 12 次训练和筛选评分；H3a（PR #58，骨架配置与 LaFAN1 开发缓存）已合并。H3b 协议等 H1 通过后再交，交之前需补 SAITS 22 关节检查，并在协议里定下 Hips 恒为零的处理方式（见 PR #58 审查意见）。G6 照做，G5 暂缓，长记忆诊断不做。
+  - **G2 已定案（作者 2026-12-11）：走优化路线，进入 H 组。** 目标是做出在长缺口上打赢最强基线的方法（端点投影可训练化 + 缺口边缘边界层特征，接到 Patch Transformer 或 SAITS 上），LAFAN1 作确证数据集，期刊不变，题目等实验做完再定。H1 计划（PR #57）及 H3a（PR #58，骨架配置与 LaFAN1 开发缓存）已合并。H1 已结束 12 次训练和 210 个评分单元，开发重放结果见[独立 PR #59](https://github.com/Casey-sketch-cyber/Multi-Band-Fractional-Memory/pull/59)，不纳入本稿。H3b 协议等 H1 通过后再交，交之前需补 SAITS 22 关节检查，并在协议里定下 Hips 恒为零的处理方式（见 PR #58 审查意见）。G6 照做，G5 暂缓，长记忆诊断不做。
   - **D1b 主表已合并（PR #42，2026-12-10）。G2 已触发**：Patch Transformer 在 7 个单肢条件和 mixed 上都优于 ECB-TGL（L −4.84% [−5.92, −3.83]，W −0.61% [−1.85, +0.55]）；SAITS 在 limb60–96 上更优（L −3.98%），W 明显更差。作者已决定先做 G 组实验。
   - **G2：作者 2026-12-10 决定先做实验，看结果再定写法。** 两处写法分歧（正文是否放跨架构对比；效率怎么写）暂缓。Codex 按 [实验收尾队列](revision/EXPERIMENT_QUEUE.md) 的 G 组执行：P0 包括 G1 EVJ 区间、G2a P3 真实数据统计、G3 可学习 λ 指数核、G4 零训练投影套四个基线；P1 包括 G5 真实遮挡、G6 `ignore_list` 零重训推理。P0 的 G1、G2a、G3、G4 分别提交分析计划，逐项等待 Claude 批准并合并到 main。P0 结果交完后进入 P1。
   - **G1、G2a 的事后结果已合并（2026-12-10）**。G1 的 180 项 EVJ 配对比较见 [PR #53](https://github.com/Casey-sketch-cyber/Multi-Band-Fractional-Memory/pull/53)，G2a 的 P3 掩码几何结果见 [PR #54](https://github.com/Casey-sketch-cyber/Multi-Band-Fractional-Memory/pull/54)。
@@ -85,6 +85,13 @@
 - **全文数据图的方法标记以 F4 为准**：CT 方块、ECB-K0 叉、ECB-U 圆、ECB-U′ 上三角、ECB-GL 下三角、ECB-Exp 加号、ECB-TGL 菱形（青色突出）、ECB-Free 六边形、ECB-TGL1 右三角。
 
 ## 工作记录
+
+### 2026-12-15 · Codex · 核对 84 条曲线及两套数据的开发评测
+
+- 在两张 RTX A6000 上复用 60 份 AIST++ 冻结网络，完成 24 次 LaFAN1 开发训练（3865 轮）。两组主评分分别完成 65/65 和 28/28，未使用 LaFAN1 受试者 5。
+- [校准复算](../fractional_motion_repair/results/revision/boundary_diagnostics.csv)含 588 行，单调边界修正在 33432 个精确分组中未发生超过容差的误差增加。无上限的有序拟合有 2568 组增加。
+- [跨分区比较](../fractional_motion_repair/results/revision/boundary_transfer.csv)以六个粗深度段重新计数。单调修正的 1008 个比较中 978 个改善，30 个持平。9 个无上限有序拟合退步的比较都在最深段。补充报告退步幅度，未重新选模型或增益。
+- 另行证明同时给定误差总量与修正长度总量时的紧上界。附录 A.1 的算例和数值检查与两统计量实测方法分开。图 3 和图 4 直接用[汇总表](../fractional_motion_repair/results/revision/boundary_scores.csv)与增益曲线生成。
 
 ### 2026-12-15 · Codex · 保留短训练并补充种子间差异
 

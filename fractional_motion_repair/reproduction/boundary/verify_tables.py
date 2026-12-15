@@ -35,6 +35,12 @@ def equal(actual, expected, label, atol=1e-11):
     np.testing.assert_allclose(actual, expected, rtol=1e-11, atol=atol, equal_nan=False, err_msg=label)
 
 
+def unique_index(table, columns):
+    indexed = table.set_index(columns)
+    require(indexed.index.is_unique, f"Duplicate row for {columns}")
+    return indexed
+
+
 def objects(directory, name):
     return json.loads((directory / name).read_text(encoding="utf-8"))
 
@@ -43,6 +49,9 @@ def load_tables(root, primary_only=False):
     names = ["boundary_manifest.json"]
     if not primary_only:
         names.extend(["boundary_diagnostics_manifest.json", "boundary_pcr_manifest.json"])
+    # Keep round-trip precision for the gain bounds on older pandas versions.
+    version = tuple(map(int, pd.__version__.split(".")[:2]))
+    options = {} if version >= (3, 1) else {"float_precision": "round_trip"}
     tables = {}
     for filename in names:
         manifest = objects(root, filename)
@@ -51,7 +60,7 @@ def load_tables(root, primary_only=False):
             require(key in SIZES and name == "boundary_" + key + ".csv" and key not in tables, name)
             file = root / name
             require(hashlib.sha256(file.read_bytes()).hexdigest() == evidence["sha256"], "Hash error in " + name)
-            table = pd.read_csv(file, float_precision="round_trip")
+            table = pd.read_csv(file, **options)
             require(len(table) == evidence["rows"] == SIZES[key], "Incomplete table " + name)
             tables[key] = table
     need = set(SIZES) - ({"diagnostics", "pcr_training", "pcr_effects"} if primary_only else set())
@@ -76,8 +85,8 @@ def validate_splits(t, manifest):
                 and len(item["results_sha256"]) == 3 * len(MODELS[d]) + 1, "Incorrect model count")
     require(not splits, "Missing rotation")
     group = ["dataset", "backbone", "arm", "scope"]
-    scores = t["scores"].set_index(group, verify_integrity=True)
-    component = t["splits"].set_index(group + ["fold", "seed"], verify_integrity=True)
+    scores = unique_index(t["scores"], group)
+    component = unique_index(t["splits"], group + ["fold", "seed"])
     require(np.isfinite(scores[list(METRICS)].values).all() and (scores[list(METRICS)] > 0).all().all(),
             "Invalid main metrics")
     require(np.isfinite(component[list(METRICS)].values).all(), "Missing primary split values")
@@ -118,14 +127,14 @@ def validate_splits(t, manifest):
 
 def validate_profiles(t):
     from check_run_tables import interval_solution
-    fit = t["fits"].set_index(KEY, verify_integrity=True)
+    fit = unique_index(t["fits"], KEY)
     expected = {(d, f, m, s) for d in MODELS for f in SPLITS[d] for m in MODELS[d] for s in SEEDS}
     require(set(fit.index) == expected and fit.checkpoint_sha256.nunique() == 84, "Fit roster mismatch")
     require(fit.speed.between(0, 1).all() and fit.optimality_gap.max() < 1e-10
             and fit.max_protected_increase.max() < 1e-11, "Fit check failed")
     require((fit.groupby(level=["dataset", "fold"]).speed.nunique() == 1).all(), "Inconsistent velocity fit")
     worst_gap = 0.
-    unique = t["profiles"].set_index(KEY + ["depth"], verify_integrity=True)
+    unique = unique_index(t["profiles"], KEY + ["depth"])
     for key, table in unique.groupby(level=KEY):
         table = table.droplevel(KEY).sort_index()
         equal(table.index.values, np.arange(1, 128), "Depth grid")
@@ -153,7 +162,7 @@ def validate_profiles(t):
         gap = g @ w + np.diff(heights) @ minima
         require(abs(gap) < 1e-10, "Suboptimal ordered solution")
         worst_gap = max(worst_gap, abs(gap))
-    train = t["training"].set_index(KEY, verify_integrity=True)
+    train = unique_index(t["training"], KEY)
     require(set(train.index) == {k for k in expected if k[0] == "lafan"}, "Missing transfer training")
     equal(train.selected_epoch, fit.loc[train.index, "epoch"], "Checkpoint choice")
     require((train.selected_epoch <= train.epochs).all() and train.epochs.between(1, 300).all(),
@@ -163,7 +172,7 @@ def validate_profiles(t):
             and (timer.median_ms > 0).all() and (timer.q25_ms <= timer.median_ms).all()
             and (timer.q75_ms >= timer.median_ms).all(), "Timing check")
     if "diagnostics" in t:
-        diag = t["diagnostics"].set_index(KEY + ["arm"], verify_integrity=True)
+        diag = unique_index(t["diagnostics"], KEY + ["arm"])
         require(set(diag.index) == {(*k, a) for k in expected for a in PROFILES}, "Diagnostic grid")
         chosen = diag.xs("monotone", level="arm")
         equal(chosen.actual_reduction, fit.loc[chosen.index, "observed_reduction"], "Calibration replay")
@@ -205,8 +214,8 @@ def check_training(root, tables, pcr):
     script = Path(__file__).with_name("check_stopping.py").read_bytes()
     require(state["script_sha256"] == hashlib.sha256(script).hexdigest()
             and state["subject5_accessed"] is False, "Training check changed")
-    records = pd.DataFrame(state["lafan"]).set_index(KEY[1:], verify_integrity=True)
-    train = tables["training"].set_index(KEY[1:], verify_integrity=True)
+    records = unique_index(pd.DataFrame(state["lafan"]), KEY[1:])
+    train = unique_index(tables["training"], KEY[1:])
     require(len(records) == 24 and set(records.index) == set(train.index), "Training roster")
     records = records.loc[train.index]
     for field in ("epochs", "selected_epoch", "amp_skips"):
@@ -216,9 +225,9 @@ def check_training(root, tables, pcr):
     equal(records.updates + records.amp_skips, train.epochs * (train.train_windows // 16),
           "Incorrect update counts")
     cols = ["fold", "seed"]
-    secondary = pd.DataFrame(state["pcr"]).set_index(cols, verify_integrity=True)
-    trains = tables["pcr_training"].set_index(cols, verify_integrity=True)
-    weights = pd.DataFrame(pcr["records"]).set_index(cols, verify_integrity=True)
+    secondary = unique_index(pd.DataFrame(state["pcr"]), cols)
+    trains = unique_index(tables["pcr_training"], cols)
+    weights = unique_index(pd.DataFrame(pcr["records"]), cols)
     require(len(secondary) == 15 and set(secondary.index) == set(trains.index) == set(weights.index),
             "PCR training roster")
     for field in ("epochs", "selected_epoch"):
@@ -227,15 +236,43 @@ def check_training(root, tables, pcr):
             "PCR weights differ")
 
 
+def regional_summary(splits):
+    """Descriptive sizes of observed increases, after the registered count comparison."""
+    from check_transfer import BINS
+    index = KEY + ["scope", "arm"]
+    values = unique_index(splits.loc[splits.backbone != "interpolation"], index)
+    base = values.xs("original", level="arm")[list(BINS)].sort_index()
+    require(base.shape == (168, 6) and (base > 0).all().all(), "Regional denominators changed")
+    changes = {}
+    for arm in ("monotone", "ordered", "exponential", "full", "edge_only"):
+        other = values.xs(arm, level="arm")[list(BINS)].sort_index()
+        require(other.index.equals(base.index) and other.notna().all().all(), "Regional support")
+        changes[arm] = (other - base).to_numpy()
+    report = {}
+    tol = 1e-11
+    for arm, delta in changes.items():
+        higher = delta > tol
+        percent = (100 * delta / base.to_numpy())[higher]
+        report[arm] = dict(increased=int(higher.sum()), decreased=int((delta < -tol).sum()),
+                           tied=int((abs(delta) <= tol).sum()), increased_at_17_plus=int(higher[:, -1].sum()),
+                           min_increase_percent=float(percent.min()) if percent.size else None,
+                           max_increase_percent=float(percent.max()) if percent.size else None,
+                           mbc_improved_on_increases=int((changes["monotone"][higher] < -tol).sum()),
+                           mbc_tied_on_increases=int((abs(changes["monotone"][higher]) <= tol).sum()))
+    return report
+
+
 def check(root, primary_only=False):
     tables = load_tables(root, primary_only)
     manifest = objects(root, "boundary_manifest.json")
+    observed = None
     n = validate_splits(tables, manifest)
     gap = validate_profiles(tables)
     if all(item["role"] != "independent_refit" for item in manifest["splits"]):
+        observed = regional_summary(tables["splits"])
         source = objects(root, "boundary_training_archive.json")
         check_inputs(root, manifest, source)
-        archive = pd.DataFrame(source["training_receipts"]).set_index(KEY[1:], verify_integrity=True)
+        archive = unique_index(pd.DataFrame(source["training_receipts"]), KEY[1:])
         models = tables["fits"].query("dataset == 'aist'").set_index(KEY[1:])
         require(len(archive) == 60 and set(archive.index) == set(models.index), "AIST++ roster mismatch")
         archive = archive.loc[models.index]
@@ -277,7 +314,8 @@ def check(root, primary_only=False):
                 "PCR backbone set differs")
         require(len(diag["records"]) == 84 and len(pcr["records"]) == 15, "Incomplete auxiliary records")
     print(json.dumps({"verified_rows": {k: len(v) for k, v in tables.items()},
-                      "split_rows_recombined": n, "max_quadratic_linearization_gap": gap}, indent=2))
+                      "split_rows_recombined": n, "max_quadratic_linearization_gap": gap,
+                      "descriptive_regional_changes": observed}, indent=2))
     return tables
 
 

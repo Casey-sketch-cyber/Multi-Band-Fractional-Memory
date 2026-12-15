@@ -76,6 +76,8 @@ Files in `fractional_motion_repair/results/revision` have the prefix `boundary_`
 
 For each LaFAN1 subject and imputer, the positional reduction uses means pooled across the three seeds. The bracketed minimum and maximum come from paired reductions for each seed separately. They describe training variation. None of the fits are dropped. The transfer counts use a tolerance of 1e−11 in the original normalized units. A positive change in raw error counts as an increase. The all_depth_bins rows sum the six separate distance ranges, excluding junctions. Units reuse trajectories and are descriptive. They are not independent observations. Each task includes sequences with support in every constituent duration.
 
+The verification command also reports the size of regional increases as a percentage of the matching original error. This descriptive calculation uses the split tables and shows how MBC performed in the same comparisons. It does not alter calibration or the threshold for counting losses.
+
 The numerical CSV files contain decimal values without paper rounding. A positive percentage is a reduction. `monotone` identifies MBC, `ordered` removes the stratum caps, and `observed_bridge` interpolates discrepancies at the visible anchors before overwriting the network output. L and W use the durations listed in the accompanying protocol. Errors within each dataset are in the units defined in the manuscript. A blank estimate or interval denotes unavailable support or a quantity excluded by design. The figure code uses medians and interquartile ranges across fits for the gain curves. Depth-wise reductions use their own supports and denominators and should not be added to recover the overall percentage.
 
 ## 3. Test the implementation

@@ -7,8 +7,8 @@
 1. 补全器可以精确保留可见帧，第一帧缺失姿态依然可能突跳。
 2. 可见处的残差受输出覆盖机制影响。直接把同样的偏移量传给整个缺口，又会在深处引入偏差。
 3. 在第一和最后缺失点构造一步预测，用各深度的两个统计量求风险增量的最坏情形，进而确定不增风险的最大增益和一整条非增修正曲线。
-4. 数学结果包括上确界的紧性、线性时间求解和每个深度后缀的误差减小量下界。[NEEDS EVIDENCE: 尚待迁移评分核对实际量级。]
-5. 校准时可以控制每类缺口各深度的平均误差，同时区分由此得到的保证和迁移时的实际效果。
+4. 数学结果包括上确界的紧性、线性时间求解和每个深度后缀的误差减小量下界。与无上限的有序解相比，保护上限在两套数据上的平均校准降幅代价分别为 0.053 和 0.078 个百分点。
+5. 跨分区时，长肢体缺口的 SAITS 位置误差分别下降 7.54% 和 9.20%。全身缺口上修正后的 Patch 更强，整段修正这种简单对照的平均降幅更大。跨分区效果只作开发证据。
 
 核心认识是相同的两个统计量同时给出一个可实现的优化目标和一条不能普遍放宽的保护界。允许同一修正对应多个误差时，即便给定修正的边缘分布，可行域内的目标仍然是精确的最坏损失。最坏情况的抽象向量可以互不相容，不能解释为某个真实动作。
 
@@ -27,7 +27,7 @@
 
 ## 3. 题名和摘要
 
-- 候选题名为 Minimax Calibration of Monotone Boundary Corrections for Skeletal Motion Imputation 及 How Far Should a Motion Correction Travel? A Depthwise Minimax Rule for Skeletal Imputation。后者仅用于内部讨论。
+- 采用 Minimax Calibration of Monotone Boundary Corrections for Skeletal Motion Imputation。题名点明优化量、顺序约束和任务，不预设单一模型在所有遮挡上领先。
 - 关键词为 skeletal motion imputation, robust optimization, isotonic regression, calibration, missing data。
 - 摘要按缺口、统计量、极小极大目标、解法、效果与保证范围组织。期刊不要求独立 Highlights。
 
@@ -35,7 +35,7 @@
 
 - 引言先用一帧跳变说明实际问题，再解释可见点覆盖和整段平移的局限。随后给出可用信息、优化任务和相对已有方法的增量。
 - 方法依次定义观测约定与一步外推、平移方向、损失增量、最坏情形、分层约束、保序求解、后缀保证、推理实现。
-- 结果先回答数学界在实际校准中有多紧，再回答外层位置误差和接缝误差改变多少，最后考察对照、运动代价、短缺口及跨人迁移。具体措辞依数据确定。
+- 结果先回答数学界在实际校准中有多紧，再回答外层位置误差和接缝误差改变多少，最后考察对照、运动代价、短缺口及跨人迁移。按原模型和任务分别给出基准值、降幅及适用的不确定性说明。
 - 讨论分清统计量的紧性、物理可实现性、校准保护与迁移效果，说明协议局限、相近方法及代价。
 - 附录和电子材料给出算例、实现细节、完整汇总、参数与复核方式。
 
@@ -45,7 +45,8 @@
 |---|---|---|
 | 1 | 从哪一帧构造修正，约束如何让它向内衰减 | fractional_motion_repair/figures/boundary，手绘标量算例 |
 | 2 | 为什么是两统计量下的紧上界 | 论文定理的解析构造，公式生成 |
-| 3 及以后 | 修正的深度与外层结果 | 汇总表生成，见第 8 节 |
+| 3 | 两种补全器按深度保留了多少权重 | boundary_profiles.csv 的中位数与四分位区间 |
+| 4 | 误差降幅集中在哪些深度 | boundary_scores.csv，最后一档全身遮挡只含有支持的序列 |
 
 ## 6. 术语
 
@@ -76,11 +77,12 @@
 | 原误差总量与修正长度总量联合给定后的紧界 | 附录 A.1、check_joint_information.py 与 boundary_joint_checks.json | 2048 组合成向量与 128 个线性规划通过，算法仍使用两个统计量 |
 | 同时给定每个位置的误差和修正长度后的增益上限与评分权重 | 附录 A 的命题、boundary_paired_length_checks.json 及 boundary_metric_checks.json | 512 个极值问题和两种骨架的 264 项独立评分检查通过 |
 | 轻量实现与既定实验程序的一致性 | numpy_mbc.py、check_portable.py 和 boundary_portable_checks.json | 576 个合成校准窗口与 512 种推理掩码通过 |
-| 保序解的独立验证 | 附录 A 的区间公式与 check_run_tables.py | 2048 个合成问题和 AIST++ 全部 60 份拟合通过，余项随汇总复核 |
+| 保序解的独立验证 | 附录 A 的区间公式与 check_run_tables.py | 2048 个合成问题和两套数据的 84 份拟合通过，最大曲线差异小于 4e-16 |
 | 归一化输入与窗口数 | check_cache.py 和 boundary_inputs.json | AIST++ 1363 条、8974 个评估窗口，LaFAN1 64 条、3206 个评估窗口 |
-| 校准最优及实际收益 | fractional_motion_repair/results/revision/boundary_fits.csv 与 boundary_profiles.csv | 待核 |
-| 外层比较与运动代价 | 同目录 boundary_scores.csv、boundary_effects.csv 和 boundary_splits.csv | 待核 |
-| 代价与训练 | 同目录 boundary_timing.csv、boundary_training.csv、boundary_manifest.json | 待核 |
+| 校准最优及实际收益 | fractional_motion_repair/results/revision/boundary_fits.csv、boundary_profiles.csv 与 boundary_diagnostics.csv | 84 份拟合，588 行复算，33432 个保护组，零个实测增加越过容差 |
+| 外层比较与运动代价 | 同目录 boundary_scores.csv、boundary_effects.csv 和 boundary_splits.csv | 重算 768 行得分、1716 行分区汇总与 800 个配对比较，按 197 个编舞组重抽样 10000 次 |
+| 代价与训练 | 同目录 boundary_timing.csv、boundary_training.csv、boundary_manifest.json | 八组计时、24 次 LaFAN1 训练共 3865 轮，包含选中第 5 轮的短训练 |
+| 迁移到较深区域的代价 | boundary_transfer.csv 与由 boundary_splits.csv 复算的误差变化幅度 | 1008 个比较中 978 个改善、30 个在容差内不变。深度至少为 17 时，去掉上限有 9 个比较恶化，最大 0.874%。计数口径在本轮外层评分前确定，变化幅度为补充描述 |
 | 同骨干近邻方法 | 同目录 boundary_pcr_effects.csv、boundary_pcr_training.csv 与 boundary_pcr_manifest.json | 待核 |
 | 文献 | submission_mathematics/references.bib | [35 条来源](../submission_mathematics/CITATION_VERIFICATION.md)，29 条通过 DOI 元数据交叉核对，6 条使用会议、预印本与软件来源 |
 
