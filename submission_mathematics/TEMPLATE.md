@@ -16,3 +16,15 @@ pdflatex -interaction=nonstopmode -halt-on-error manuscript
 XeLaTeX with BibTeX works with the same source and is an alternative on Windows. The local pdfTeX 1.40.29 build also crashed on the publisher's unmodified template. The checked Windows build uses pdfTeX 1.40.28 with regenerated formats. This is a local toolchain observation, not a general compatibility requirement.
 
 Only the figures named in the current source belong in the author package. Earlier project images are preserved separately from the package.
+
+## Rebuild the journal files
+
+The top-level LaTeX file reads sections and publication tables from `sections`. Figure 1 is the worked scalar example. Figure 2 plots the analytic envelopes. Figures 3 and 4 use the fitted profiles and pooled errors. Both numerical figures and the numerical tables can be regenerated using the [reproduction guide](../fractional_motion_repair/reproduction/boundary/README.md). No motion files are required to render the release tables.
+
+To check a build and create upload archives, run this from the repository root. Use an output directory separate from the source. The argument after `--compiled` must contain the up-to-date LaTeX inputs and final PDF, BBL and log from the same build.
+
+```text
+python fractional_motion_repair/scripts/package_boundary.py --compiled submission_mathematics --out journal-files
+```
+
+The script compares all included LaTeX inputs byte for byte, checks the bibliography and typesetting log, and verifies the archives after writing. It exports the manuscript PDF, the LaTeX sources including the BBL, a separate figure archive, and the supplementary code and aggregate evidence. Author declarations and the cover letter require author review before submission.

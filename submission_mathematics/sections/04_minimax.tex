@@ -170,3 +170,26 @@ Knowing how large the shifts are limits the slope of the worst-case loss beyond 
 
 % Interpretation
 Joint information about both fields can help. For two unit-weight entries with $r_1=r_2=1$, shift lengths 1 and 3, and $B=4$, both angles must be zero. Then $A=5$ and the two-statistic cap is $0.8$, yet $\Delta(w)=|1-w|+|1-3w|-2$ is nonpositive throughout $[0,1]$. Appendix~\ref{app:joint} gives the exact envelope for paired lengths and a necessary and sufficient condition for this enlargement.
+
+% Summary
+Table~\ref{tab:information} separates the two questions a calibration method must answer. The first is where the guarantee ends. The second is how much improvement the available information certifies inside that interval.
+
+\begin{table}[ht]
+\caption{Effect of additional information about one stratum. Every row starts with the same $A,B$ and adds only the information in its first column. Here $u$ is the cap in Equation~\eqref{eq:cap} and the comparison concerns worst-case increments on $[0,u]$.}\label{tab:information}
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{.36\linewidth}p{.30\linewidth}p{.13\linewidth}l@{}}
+\toprule
+\textbf{Additional information} & \textbf{Worst increment} & \textbf{Gain cap} & \textbf{Result}\\
+\midrule
+None & $Q(w)$ & $u$ & Theorem~\ref{thm:sharp}\\
+Total baseline error $R>0$ & $\Psi_R(w)\leq Q(w)$ & $u$ & Theorem~\ref{thm:finite}\\
+Errors or shifts fixed by index & Can be below $Q(w)$ & $u$ & Corollary~\ref{cor:fixed}\\
+Shift distribution, masses divisible & $Q(w)$ & $u$ & Theorem~\ref{thm:marginal}\\
+Paired error and shift lengths & Equation~\eqref{eq:paired} for $w>0$ & At least $u$ & Proposition~\ref{prop:paired}\\
+\bottomrule
+\end{tabular}
+\end{adjustwidth}
+\end{table}

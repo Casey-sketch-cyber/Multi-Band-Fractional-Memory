@@ -139,4 +139,6 @@ Inspect an incomplete transaction before retrying. A complete calibration or eva
 
 ## Data and software availability
 
+The original software notice is included in `fractional_motion_repair/LICENSE` in the extracted archive. Dataset terms remain separate. For a repository checkout, the notice is in the root of the research code directory.
+
 The archive supplies source, checksums, split membership, aggregate results and figures. Obtain the datasets directly under the providers' conditions. No motion samples, trained parameters, per-sequence predictions or third-party wheels are distributed. PCR-SAITS is obtained separately from [PyPI](https://pypi.org/project/pcrsaits/1.1.0/) and its wheel is checked before import.

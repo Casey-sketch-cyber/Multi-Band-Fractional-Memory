@@ -64,8 +64,9 @@ def package(dest, payload, *, checksums=True):
     for name, path in sorted(payload.items()):
         require(".." not in Path(name).parts and not Path(name).is_absolute() and "\\" not in name, name)
         require(path.is_file() and not path.is_symlink() and path.stat().st_size > 0, name)
-        require(path.suffix.lower() in {".tex", ".cls", ".bst", ".sty", ".bib", ".bbl", ".png", ".eps",
-                                       ".pdf", ".svg", ".pptx", ".py", ".md", ".json", ".csv", ".txt"}, name)
+        allowed = {".tex", ".cls", ".bst", ".sty", ".bib", ".bbl", ".png", ".eps", ".pdf", ".svg",
+                   ".pptx", ".py", ".md", ".json", ".csv", ".txt"}
+        require(path == RESEARCH / "LICENSE" or path.suffix.lower() in allowed, name)
         data = path.read_bytes()
         if path.suffix.lower() in {".tex", ".bib", ".bbl", ".py", ".json", ".csv", ".md", ".txt", ".svg"}:
             require(not FORBIDDEN.search(data), "Check local identifiers in " + name)
@@ -101,6 +102,7 @@ def supplement(dest, code_only):
         files.extend(RESULTS / f"boundary_{n}.json" for n in JSON_NAMES)
     payload = {p.relative_to(ROOT).as_posix(): p for p in files}
     payload["README.md"] = KIT / "README.md"
+    payload["fractional_motion_repair/LICENSE"] = RESEARCH / "LICENSE"
     payload["fractional_motion_repair/figures/boundary/mbc_mechanism.svg"] = PAPER / "figures/mbc_mechanism.svg"
     package(dest / ("Code_Check_Only.zip" if code_only else "Supplementary_Materials.zip"), payload)
 
