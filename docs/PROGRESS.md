@@ -6,14 +6,14 @@
 
 该稿被 *Fractal and Fractional* 拒稿（意见为创新点不足），现改投 *Mathematics*，常规投稿（非特刊），全文重写。AIST++ 缓存已重建，旧固定划分上的 [T0.1b 复现](../fractional_motion_repair/results/revision/pipeline_rebuild_check.csv)通过 MPJPE 容差检查。同一验证集的 [T0.2](../fractional_motion_repair/results/revision/attribution_validation.csv) 和 [T0.3](../fractional_motion_repair/results/revision/band_diagnostics.csv) 已合并，作者确认通过 G0，按新协议进入阶段 2。
 
-**不设投稿截止日（作者 2026-11-16 决定），按完整计划执行。** 实验机为 NVIDIA RTX A6000（作者 2026-11-12 确认）；[一周排期](revision/ONE_WEEK_SCHEDULE.md)原按 RTX 4070 Super 估算，A6000 只会更宽裕。
+**作者本轮要求次日早 8 点前完成优化方法稿。** H1 只报告原方案的开发筛选结果。 实验机为 NVIDIA RTX A6000（作者 2026-11-12 确认）；[一周排期](revision/ONE_WEEK_SCHEDULE.md)原按 RTX 4070 Super 估算，A6000 只会更宽裕。
 
 **合并规则**：执行智能体开 PR，Claude 审查通过后直接合并，作者不需要操作。详见 `AGENTS.md` 第 7 条。
 
 ## 待办
 
 - **待处理的 PR（执行智能体开工前先看）**：
-  - **G2 已定案（作者 2026-12-11）：走优化路线，进入 H 组。** 目标是做出在长缺口上打赢最强基线的方法（端点投影可训练化 + 缺口边缘边界层特征，接到 Patch Transformer 或 SAITS 上），LAFAN1 作确证数据集，期刊不变，题目等实验做完再定。**进度（2026-12-13）**：H1 计划（PR #57）已批准，Codex 开始 H1 的 12 次训练和筛选评分；H3a（PR #58，骨架配置与 LaFAN1 开发缓存）已合并。H3b 协议等 H1 通过后再交，交之前需补 SAITS 22 关节检查，并在协议里定下 Hips 恒为零的处理方式（见 PR #58 审查意见）。G6 照做，G5 暂缓，长记忆诊断不做。
+  - **G2 已定案（作者 2026-12-11）：走优化路线，进入 H 组。** 目标是做出在长缺口上打赢最强基线的方法（端点投影可训练化 + 缺口边缘边界层特征，接到 Patch Transformer 或 SAITS 上），LAFAN1 作确证数据集，期刊不变，题目等实验做完再定。**进度（2026-12-15）**：[H1 筛选](revision/H1_RESULTS.md)在第 0 折开发集完成，结论为 GO，已保留异常与恢复证据，待复审。H3a（PR #58，骨架配置与 LaFAN1 开发缓存）已合并。H3b 协议等 H1 通过后再交，交之前需补 SAITS 22 关节检查，并在协议里定下 Hips 恒为零的处理方式（见 PR #58 审查意见）。G6 照做，G5 暂缓，长记忆诊断不做。
   - **D1b 主表已合并（PR #42，2026-12-10）。G2 已触发**：Patch Transformer 在 7 个单肢条件和 mixed 上都优于 ECB-TGL（L −4.84% [−5.92, −3.83]，W −0.61% [−1.85, +0.55]）；SAITS 在 limb60–96 上更优（L −3.98%），W 明显更差。作者已决定先做 G 组实验。
   - **G2：作者 2026-12-10 决定先做实验，看结果再定写法。** 两处写法分歧（正文是否放跨架构对比；效率怎么写）暂缓。Codex 按 [实验收尾队列](revision/EXPERIMENT_QUEUE.md) 的 G 组执行：P0 包括 G1 EVJ 区间、G2a P3 真实数据统计、G3 可学习 λ 指数核、G4 零训练投影套四个基线；P1 包括 G5 真实遮挡、G6 `ignore_list` 零重训推理。P0 的 G1、G2a、G3、G4 分别提交分析计划，逐项等待 Claude 批准并合并到 main。P0 结果交完后进入 P1。
   - **G1、G2a 的事后结果已合并（2026-12-10）**。G1 的 180 项 EVJ 配对比较见 [PR #53](https://github.com/Casey-sketch-cyber/Multi-Band-Fractional-Memory/pull/53)，G2a 的 P3 掩码几何结果见 [PR #54](https://github.com/Casey-sketch-cyber/Multi-Band-Fractional-Memory/pull/54)。
@@ -86,11 +86,17 @@
 
 ## 工作记录
 
+### 2026-12-15 · Codex · H1 完成全部内层验证，按原规则得到 GO
+
+- [结果简报](revision/H1_RESULTS.md)覆盖第 0 折 150 条验证序列、938 个固定窗、12 次训练和 210 个配对单元。SAITS + E 的 S 为 0.1611495。与三种原版参照比较，S 的相对降幅依次为 Patch Transformer 4.341%、SAITS 11.766%、ECB-TGL 3.995%。达到预先规定的继续条件，后续阶段仍需单独审查。
+- 12 组累计 1505 轮、37 次动态缩放跳步。保留混合精度首轮、重放和加载时显存分配异常。串行恢复前后 100 个既有单元的 200 份文件摘要完全一致，另完成 110 个未启动单元。
+- [汇总复算](../fractional_motion_repair/scripts/verify_h1_screen.py)通过，核对 672 个指标、配对支持、选点、18 个核频带和筛选结论。本轮自查未代替独立审查，不读取测试分区，不启动 H2、H3b。
+
 ### 2026-12-15 · Codex · H1 混合精度重放和历史核验
 
 - 已连通双 RTX A6000。首轮 1 组完整、2 组中止，均保留。按[重放规则](revision/analysis_plans/H1_AMP.md)修正梯度裁剪和跳步顺序，所有 12 组从头运行，只用第 0 折内层开发数据。
 - [逐轮比较](../fractional_motion_repair/results/revision/h1_screen_replay_comparison_post_hoc.json)核对三组初始权重、配置及数据一致。三个前缀从第 1 轮已有浮点差异，最大验证 MPJPE 绝对差约 0.000202。严格的相同历史判据未通过，首轮和新运行不得拼接。
-- CPU 注入 Inf、NaN 和有限梯度的范数溢出检查通过。重放的第 2、3 个种子首次跳步分别在第 85 和 88 轮，均自动降低损失缩放并完成训练。其余组、内层评分和筛选结论待齐，修正及结果交由 Claude 复审。
+- CPU 注入 Inf、NaN 和有限梯度的范数溢出检查通过。重放的第 2、3 个种子首次跳步分别在第 85 和 88 轮，均自动降低损失缩放并完成训练。12 组训练均完成。评分装载一个模型时出现 CUDA 分配失败，经执行者复核，100 个单元已完成，110 个从未开始。保留原状态与日志，使用原评分器在单进程内串行完成后续验证，规则见[恢复说明](revision/analysis_plans/H1_AMP.md)。
 
 ### 2026-12-13 · Codex · H1 执行代码就绪，待 A6000 连接恢复
 
