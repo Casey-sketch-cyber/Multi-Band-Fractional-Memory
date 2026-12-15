@@ -6,7 +6,7 @@
 
 该稿被 *Fractal and Fractional* 拒稿（意见为创新点不足），现改投 *Mathematics*，常规投稿（非特刊），全文重写。AIST++ 缓存已重建，旧固定划分上的 [T0.1b 复现](../fractional_motion_repair/results/revision/pipeline_rebuild_check.csv)通过 MPJPE 容差检查。同一验证集的 [T0.2](../fractional_motion_repair/results/revision/attribution_validation.csv) 和 [T0.3](../fractional_motion_repair/results/revision/band_diagnostics.csv) 已合并，作者确认通过 G0，按新协议进入阶段 2。
 
-**不设投稿截止日（作者 2026-11-16 决定），按完整计划执行。** 实验机为 NVIDIA RTX A6000（作者 2026-11-12 确认）；[一周排期](revision/ONE_WEEK_SCHEDULE.md)原按 RTX 4070 Super 估算，A6000 只会更宽裕。
+**作者要求于 2026-12-16 早 8 点前完成优化方法稿。** 本稿的单调边界修正按[独立开发设计](revision/analysis_plans/BoundaryCorrection.md)执行。H1 的开发重放记录在独立分支，两条路径都保留原数据边界。
 
 **合并规则**：执行智能体开 PR，Claude 审查通过后直接合并，作者不需要操作。详见 `AGENTS.md` 第 7 条。
 
@@ -85,6 +85,12 @@
 - **全文数据图的方法标记以 F4 为准**：CT 方块、ECB-K0 叉、ECB-U 圆、ECB-U′ 上三角、ECB-GL 下三角、ECB-Exp 加号、ECB-TGL 菱形（青色突出）、ECB-Free 六边形、ECB-TGL1 右三角。
 
 ## 工作记录
+
+### 2026-12-15 · Codex · 固定单调边界修正方法并验收实现
+
+- 以第一和最后一个缺失点的预报差为修正方向。以分层欧氏误差的二次上界构造保护上限，用有界保序回归拟合一条随深度衰减的曲线。
+- 先提交开发设计，再实现训练、校准冻结、评价与断点核验。已通过 256 个小规模穷举对照、512 种九帧掩码、17/22 关节合成数据和四个神经骨干的全流程检查。
+- AIST++ 外层属于事后开发，LaFAN1 受试者 1–4 用于交叉迁移，受试者 5 仍封存。
 
 ### 2026-12-11 · Codex · 完成 H3a 骨架配置和 LaFAN1 开发缓存
 
