@@ -1,5 +1,5 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%	MDPI class for LaTeX files	 27 July 2026
+%%%%	MDPI class for pdfLaTeX version
 %% %%	For any information please send an e-mail to:
 %% %%		latex@mdpi.com
 %% %%
@@ -18,13 +18,16 @@
 %% %%		v2.0 when Dr. Janine Daum started (March 2013)
 %% %%		v3.0 layout change September 2015
 %%%%		v4.0 layout change December 2020
-%%%%             v5.0 layout change December 2024
-%%%%             v6.0 layout change December 2025
+%%%%           v5.0 layout change December 2024
+%%%%           v6.0 layout change December 2025
+%%%%           v7.0 layout change December 2026
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% IDENTIFICATION
+\def\mdpidate{2026-12-15}
+\def\mdpiversion{v7.0a}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{Definitions/mdpi}[27/07/2026 MDPI paper class]
+\ProvidesClass{Definitions/mdpi}[\mdpidate\ \mdpiversion\ MDPI paper class for pdflatex]
 
  %% PRELIMINARY DECLARATIONS
 \LoadClass[10pt,a4paper]{article}
@@ -33,6 +36,7 @@
 \RequirePackage{calc}
 \RequirePackage{indentfirst}
 \RequirePackage{fancyhdr}
+\csname fancy@checkfalse\endcsname % fancyhdr 4+ nocheck; no-op on 3.x (TL2020)
 \RequirePackage{graphicx}
 \RequirePackage{lastpage}
 \RequirePackage{ifthen}
@@ -49,7 +53,13 @@
 \RequirePackage{tabto} % To use tab for alignment on first page
 \RequirePackage{xcolor, colortbl} % To provide color for soul (for english editing), for adding cell color of table
 \RequirePackage{soul} % To highlight text
+\IfFileExists{soulutf8.sty}{\RequirePackage{soulutf8}}{} % TL2020 inputenc: \hl + U+2019 at \begin{document}
 \newcommand{\highlighting}[1]{\colorbox{yellow}{#1}}
+\newcommand{\highlighted}[2][yellow]{\mathchoice%
+  {\colorbox{#1}{$\displaystyle#2$}}%
+  {\colorbox{#1}{$\textstyle#2$}}%
+  {\colorbox{#1}{$\scriptstyle#2$}}%
+  {\colorbox{#1}{$\scriptscriptstyle#2$}}}%
 \RequirePackage{multirow}
 \RequirePackage{microtype} % For command \textls[]{}
 \RequirePackage{tikz} % For \foreach used for Orcid icon
@@ -61,15 +71,49 @@
 \RequirePackage{tabularx}
 \RequirePackage{pbox} % For biography environment
 \RequirePackage{ragged2e} % For command \justifying
-\RequirePackage[subfigure]{tocloft} % For dots in TOC. If subfigure package is loaded, the subfigure option needs to be added here to avoid clash: \RequirePackage[subfigure]{tocloft}
+\RequirePackage[subfigure,titles]{tocloft} % titles: TOC heading is \section* (same after-skip as body). 
 \RequirePackage{marginnote} % For left column
 \reversemarginpar % To have the left column on the left side
 \RequirePackage{marginfix} % For command \clearmargin for manually moving the left column to the next page
 \RequirePackage{enotez} % For endnotes
+\@ifundefined{NewDocumentCommand}{\RequirePackage{xparse}}{}
 \RequirePackage{xstring} % For citation in left column
 \RequirePackage[labelformat=simple]{subfig} % Support to add subfigures
 \renewcommand\thesubfigure{\normalfont(\textbf{\alph{subfigure}})} % Change subfigure label format
 \RequirePackage{alphalph} % Provide double letters numbers
+\graphicspath{{./Definitions/}{./Figures/}{./Figure/}{./figures/}{./figure/}}
+\RequirePackage[normalem]{ulem} % \uuline in abstract
+\RequirePackage{wasysym}
+\RequirePackage{mathcomp} % permille
+\RequirePackage{pifont}
+\RequirePackage{bm}
+\RequirePackage{bbm}
+\makeatletter
+\def\T@n@@nc@d@ngM@cr@M@d{}
+\def\LY@n@@nc@d@ngM@cr@M@d{}
+\let\mdpi@orignewcommand\newcommand
+\let\newcommand\providecommand
+\RequirePackage{verse}
+\let\newcommand\mdpi@orignewcommand
+\renewcommand*{\theHpoemline}{\arabic{verse@envctr}.\arabic{poemline}}
+\newsavebox\foobox
+\newcommand{\slantbox}[2][.2]{\mbox{%
+        \sbox{\foobox}{#2}%
+        \hskip\wd\foobox
+        \pdfsave
+        \pdfsetmatrix{1 0 #1 1}%
+        \llap{\usebox{\foobox}}%
+        \pdfrestore
+}}
+\let\mdpi@oldblacktriangledown\blacktriangledown
+\renewcommand{\dagger}{\mathchar"2279}
+\renewcommand{\ddagger}{\mathchar"227A}
+\newcommand{\mmathit}[1]{%
+  \ifthenelse{\equal{#1}{\ln}}{\mathit{ln}}{%
+    \ifthenelse{\equal{#1}{\max}}{\mathit{max}}{\mathit{#1}}%
+  }%
+}
+\robustify{\footnote}
 
 %% OPTIONS
 % For transition period to change back to continuous page numbers
@@ -78,6 +122,13 @@
 
 %% To choose the journal
 % All journals (website name, full name, short name, DOI abbreviation, and ISSN + choice of continuous page numbers) are defined in an extra file. 
+\gdef\@journal{notspecified}
+\gdef\@journalfull{Journal Not Specified}
+\gdef\@journalshort{Journal Not Specified}
+\gdef\@doiabbr{}
+\gdef\@ISSN{}
+\gdef\@societyowner{}
+\gdef\@journaltype{ACS}
 \input{Definitions/journalnames}
 \DeclareOption{journal}{\ClassWarning{mdpi}{You used an invalid journal name or you have not specified the journal. The first option of the documentclass command specifies the journal. The word 'journal' should be replaced by one of the journal names specified in template.tex (in the comment 'Choose between the following MDPI journal').}} 
 
@@ -98,18 +149,20 @@
 \DeclareOption{communication}{\gdef\@arttype{Communication}}
 \DeclareOption{conceptpaper}{\gdef\@arttype{Concept Paper}}
 \DeclareOption{conferenceproceedings}{\gdef\@arttype{Proceedings}}
-\DeclareOption{correction}{\gdef\@arttype{Correction}}
 \DeclareOption{conferencereport}{\gdef\@arttype{Conference Report}}
+\DeclareOption{correction}{\gdef\@arttype{Correction}}
 \DeclareOption{creative}{\gdef\@arttype{Creative}}
 \DeclareOption{datadescriptor}{\gdef\@arttype{Data Descriptor}}
 \DeclareOption{discussion}{\gdef\@arttype{Discussion}}
+\DeclareOption{editorial}{\gdef\@arttype{Editorial}}
 \DeclareOption{entry}{\gdef\@arttype{Entry}}
+\DeclareOption{erratum}{\gdef\@arttype{Erratum}}
+\DeclareOption{essay}{\gdef\@arttype{Essay}}
 \DeclareOption{expressionofconcern}{\gdef\@arttype{Expression of Concern}}
 \DeclareOption{extendedabstract}{\gdef\@arttype{Extended Abstract}}
-\DeclareOption{editorial}{\gdef\@arttype{Editorial}}
-\DeclareOption{essay}{\gdef\@arttype{Essay}}
-\DeclareOption{erratum}{\gdef\@arttype{Erratum}}
 \DeclareOption{fieldguide}{\gdef\@arttype{Field Guide}}
+\DeclareOption{giantsinurology}{\gdef\@arttype{Giants in Urology}}
+\DeclareOption{guidelines}{\gdef\@arttype{Guidelines}}
 \DeclareOption{hypothesis}{\gdef\@arttype{Hypothesis}}
 \DeclareOption{interestingimages}{\gdef\@arttype{Interesting Images}}
 \DeclareOption{letter}{\gdef\@arttype{Letter}}
@@ -118,26 +171,23 @@
 \DeclareOption{newbookreceived}{\gdef\@arttype{New Book Received}}
 \DeclareOption{obituary}{\gdef\@arttype{Obituary}}
 \DeclareOption{opinion}{\gdef\@arttype{Opinion}}
+\DeclareOption{patentsummary}{\gdef\@arttype{Patent Summary}}
+\DeclareOption{perspective}{\gdef\@arttype{Perspective}}
 \DeclareOption{proceedingpaper}{\gdef\@arttype{Proceeding Paper}}
 \DeclareOption{projectreport}{\gdef\@arttype{Project Report}}
+\DeclareOption{protocol}{\gdef\@arttype{Protocol}}
+\DeclareOption{registeredreport}{\gdef\@arttype{Registered Report}}
 \DeclareOption{reply}{\gdef\@arttype{Reply}}
 \DeclareOption{retraction}{\gdef\@arttype{Retraction}}
 \DeclareOption{review}{\gdef\@arttype{Review}}
-\DeclareOption{perspective}{\gdef\@arttype{Perspective}}
-\DeclareOption{protocol}{\gdef\@arttype{Protocol}}
 \DeclareOption{shortnote}{\gdef\@arttype{Short Note}}
 \DeclareOption{studyprotocol}{\gdef\@arttype{Study Protocol}}
 \DeclareOption{supfile}{\gdef\@arttype{Supfile}}
 \DeclareOption{systematicreview}{\gdef\@arttype{Systematic Review}}
 \DeclareOption{technicalnote}{\gdef\@arttype{Technical Note}}
-\DeclareOption{viewpoint}{\gdef\@arttype{Viewpoint}}
-\DeclareOption{guidelines}{\gdef\@arttype{Guidelines}}
-\DeclareOption{registeredreport}{\gdef\@arttype{Registered Report}}
 \DeclareOption{tutorial}{\gdef\@arttype{Tutorial}}
-% Urology article types
-\DeclareOption{giantsinurology}{\gdef\@arttype{Giants in Urology}}
 \DeclareOption{urologyaroundtheworld}{\gdef\@arttype{Urology around the World}}
-\DeclareOption{patentsummary}{\gdef\@arttype{Patent Summary}}
+\DeclareOption{viewpoint}{\gdef\@arttype{Viewpoint}}
 
 %% To choose the status of the manuscript
 \DeclareOption{submit}{\gdef\@status{submit}}
@@ -146,6 +196,9 @@
 %% To choose the whether there is one or more authors
 \DeclareOption{oneauthor}{\gdef\@authornum{author}}
 \DeclareOption{moreauthors}{\gdef\@authornum{authors}}
+\newif\ifmdpiunicodemaps
+\mdpiunicodemapsfalse
+\DeclareOption{unicode}{\mdpiunicodemapstrue}
 
 %% Add the chosen options to the class
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{article}}
@@ -176,6 +229,24 @@
          \OR \equal{\@journal}{preprintsapa}%
 	}%
 }
+
+\newcommand{\isSupfile}{%
+	\ifthenelse{\equal{\@arttype}{Supfile}}%
+}
+
+%% Short date block (proceedings-style journals); long = Received/First Decision/Accepted/Published.
+\def\@journaldatesblock{long}
+\ifthenelse{\equal{\@journal}{proceedings}%
+  \OR \equal{\@journal}{chemproc}%
+  \OR \equal{\@journal}{engproc}%
+  \OR \equal{\@journal}{eesp}%
+  \OR \equal{\@journal}{materproc}%
+  \OR \equal{\@journal}{blsf}%
+  \OR \equal{\@journal}{msf}%
+  \OR \equal{\@journal}{psf}%
+  \OR \equal{\@journal}{csmf}}{%
+  \def\@journaldatesblock{short}%
+}{}
 
 %%%% Maths environments
 \RequirePackage{amsthm}
@@ -234,10 +305,6 @@
  \newcounter{example}
  \setcounter{example}{0}
  \newtheorem{Example}[example]{Example}
- 
- \newcounter{examplesanddefinitions}
- \setcounter{examplesanddefinitions}{0}
- \newtheorem{ExamplesandDefinitions}[examplesanddefinitions]{Examples and Definitions}
  
  \newcounter{remark}
  \setcounter{remark}{0}
@@ -351,6 +418,201 @@
 	\crefname{chart}{Chart}{Charts}
 	\crefname{paragraph}{Section}{Sections}
 	\crefname{graph}{Graph}{Graphs}
+	\crefname{boxenv}{Box}{Boxes}
+	\crefname{listing}{Listing}{Listings}
+	\crefname{theorem}{Theorem}{Theorems}
+	\crefname{lemma}{Lemma}{Lemmas}
+	\crefname{corollary}{Corollary}{Corollaries}
+	\crefname{proposition}{Proposition}{Propositions}
+	\crefname{characterization}{Characterization}{Characterizations}
+	\crefname{property}{Property}{Properties}
+	\crefname{problem}{Problem}{Problems}
+	\crefname{example}{Example}{Examples}
+	\crefname{remark}{Remark}{Remarks}
+	\crefname{definition}{Definition}{Definitions}
+	\crefname{hypothesis}{Hypothesis}{Hypotheses}
+	\crefname{notation}{Notation}{Notations}
+	\crefname{assumption}{Assumption}{Assumptions}
+	\crefname{algorithm}{Algorithm}{Algorithms}
+	% amsthm writes the environment name (Theorem, Lemma, ...) into @cref labels;
+	% alias Capitalized environments to the lowercase types defined above.
+	% Required for TeX Live 2023 and 2026 (cleveref + First Aid).
+	\crefalias{Theorem}{theorem}%
+	\crefalias{Lemma}{lemma}%
+	\crefalias{Corollary}{corollary}%
+	\crefalias{Proposition}{proposition}%
+	\crefalias{Characterization}{characterization}%
+	\crefalias{Property}{property}%
+	\crefalias{Problem}{problem}%
+	\crefalias{Example}{example}%
+	\crefalias{Remark}{remark}%
+	\crefalias{Definition}{definition}%
+	\crefalias{Hypothesis}{hypothesis}%
+	\crefalias{Notation}{notation}%
+	\crefalias{Assumption}{assumption}%
+	\crefalias{Algorithm}{algorithm}%
+}
+
+% TeX Live 2023 / 2026 compatibility--for ArabTeX (package arabtex can't be used in 2026).
+\@ifl@t@r\fmtversion{2020-10-01}{%
+	\let\mdpi@document@orig\document
+	\def\document{%
+		\ifnum\currentgrouplevel>\z@ \endgroup \fi
+		\mdpi@document@orig}%
+}{%
+	\relax
+}
+%% Make compatible with old/new version
+\@ifl@t@r\fmtversion{2018-04-01}{}{%
+	\DeclareRobustCommand\centering{%
+		\let\\\@centercr
+		\rightskip\@flushglue\leftskip\@flushglue
+		\parindent\z@\parfillskip\z@skip}%
+	\DeclareRobustCommand\raggedright{%
+		\let\\\@centercr\@rightskip\@flushglue \rightskip\@rightskip
+		\leftskip\z@skip
+		\parindent\z@}%
+	\DeclareRobustCommand\raggedleft{%
+		\let\\\@centercr
+		\rightskip\z@skip\leftskip\@flushglue
+		\parindent\z@\parfillskip\z@skip}%
+}
+
+% TeX Live 2026: make ``colortbl + arydshln + tabularx'' compatible.
+\@ifl@t@r\fmtversion{2020-10-01}{%
+	\AddToHook{package/arydshln/after}[mdpi]{%
+		\expandafter\def\csname endtabular*\endcsname{\endtabular}%
+	}%
+}{%
+	\relax
+}
+%   \mdpihdashline              full width
+%   \mdpihdashline{2-3}         columns 2--3 (\cline syntax)
+%   \mdpihdashline{5-5}         column 5 only
+%   e.g. \mdpihdashline[RGB]{191,191,191}{2-3}
+%    e.g. \mdpicline[RGB]{191,191,191}{2-3}  solid; fill omitted cols (multirow+cellcolor)
+\newdimen\mdpidashlinedash \mdpidashlinedash=3pt
+\newdimen\mdpidashlinegap  \mdpidashlinegap=3pt
+\def\mdpi@hdash@model{}
+\def\mdpi@hdash@color{}
+\newcount\mdpi@tblcol
+\preto\CT@setup{%
+  \global\advance\mdpi@tblcol\@ne
+  \global\expandafter\let\csname mdpi@cc@\the\mdpi@tblcol\endcsname\relax}
+\let\mdpi@orig@CT@@do@color\CT@@do@color
+\def\CT@@do@color{%
+  \protected@xdef\mdpi@cc@tmp{\current@color}%
+  \global\expandafter\let\csname mdpi@cc@\the\mdpi@tblcol\endcsname\mdpi@cc@tmp
+  \mdpi@orig@CT@@do@color}
+\@ifundefined{IfHookExistsTF}
+  {\preto\@arraycr{\global\mdpi@tblcol\z@}}
+  {\IfHookExistsTF{tbl/row/init}
+     {\AddToHook{tbl/row/init}{\global\mdpi@tblcol\z@}}
+     {\preto\@arraycr{\global\mdpi@tblcol\z@}}}
+\def\mdpi@fill@saved#1{%
+  \begingroup
+    \expandafter\let\expandafter\current@color\csname mdpi@cc@#1\endcsname
+    \set@color
+    \leaders\hrule\@height\arrayrulewidth\hfill
+  \endgroup}
+\def\mdpi@fill@omitted#1{%
+  \ifx\mdpi@hdash@color\@empty
+    \ifcsname mdpi@cc@#1\endcsname
+      \expandafter\ifx\csname mdpi@cc@#1\endcsname\relax
+      \else
+        \mdpi@fill@saved{#1}%
+      \fi
+    \fi
+  \else
+    \mdpi@hdash@coloredrule
+  \fi}
+\def\mdpi@omitprefix#1#2{%
+  \ifnum#1<#2\relax
+    \mdpi@fill@omitted{#1}%
+    \@firstofone{&\omit}%
+    \expandafter\mdpi@omitprefix\expandafter{\the\numexpr#1+1\relax}{#2}%
+  \fi}
+\def\mdpihdashline{%
+  \noalign{\ifnum0=`}\fi
+  \@ifnextchar[\mdpi@hdashline@opt{%
+    \@ifnextchar\bgroup\mdpi@hdashline@cols\mdpi@hdashline@full}}
+\def\mdpi@hdashline@full{%
+  \hbox to \hsize{\xleaders\hbox{%
+    \rule{\mdpidashlinedash}{\arrayrulewidth}\kern\mdpidashlinegap}\hfill}%
+  \ifnum0=`{\fi}}
+\def\mdpi@hdashline@opt[#1]#2#3{%
+  \gdef\mdpi@hdash@model{#1}%
+  \gdef\mdpi@hdash@color{#2}%
+  \ifnum0=`{\fi}%
+  \mdpi@hdashline@do#3\@nil}
+\def\mdpi@hdashline@cols#1{%
+  \gdef\mdpi@hdash@model{}%
+  \gdef\mdpi@hdash@color{}%
+  \ifnum0=`{\fi}%
+  \mdpi@hdashline@do#1\@nil}
+\def\mdpi@hdash@box{%
+  \vrule\@height\arrayrulewidth\@width\mdpidashlinedash
+  \kern\mdpidashlinegap}
+\def\mdpi@hdash@coloredrule{%
+  \ifx\mdpi@hdash@model\@empty
+    {\color{\mdpi@hdash@color}\leaders\hrule\@height\arrayrulewidth\hfill}%
+  \else
+    {\color[\mdpi@hdash@model]{\mdpi@hdash@color}\leaders\hrule\@height\arrayrulewidth\hfill}%
+  \fi}
+\def\mdpi@hdashline@do#1-#2\@nil{%
+  \omit
+  \mdpi@omitprefix{1}{#1}%
+  \@multicnt#2%
+  \advance\@multicnt-#1%
+  \advance\@multispan\@ne
+  \xleaders\hbox{\mdpi@hdash@box}\hfill
+  \cr
+}
+\newcommand\mdpihdashlinewidth[1]{%
+  \noalign{\hbox to #1{\xleaders\hbox{%
+    \rule{\mdpidashlinedash}{\arrayrulewidth}\kern\mdpidashlinegap}\hfill}}}
+\def\mdpihdashlinefrom{%
+  \noalign{\ifnum0=`}\fi
+  \@ifnextchar[\mdpi@hdashlinefrom@opt\mdpi@hdashlinefrom@plain}
+\def\mdpi@hdashlinefrom@opt[#1]#2#3#4{%
+  \hbox{%
+    {\color[#1]{#4}\vrule height\arrayrulewidth width #2\relax}%
+    \hbox to #3{\xleaders\hbox{%
+      \rule{\mdpidashlinedash}{\arrayrulewidth}\kern\mdpidashlinegap}\hfill}%
+  }%
+  \ifnum0=`{\fi}}
+\def\mdpi@hdashlinefrom@plain#1#2#3{%
+  \hbox{%
+    {\color{#3}\vrule height\arrayrulewidth width #1\relax}%
+    \hbox to #2{\xleaders\hbox{%
+      \rule{\mdpidashlinedash}{\arrayrulewidth}\kern\mdpidashlinegap}\hfill}%
+  }%
+  \ifnum0=`{\fi}}
+\def\mdpicline{%
+  \noalign{\ifnum0=`}\fi
+  \@ifnextchar[\mdpi@cline@opt{%
+    \@ifnextchar\bgroup\mdpi@cline@cols\mdpi@cline@full}}
+\def\mdpi@cline@full{%
+  {\CT@arc@\hrule\@height\arrayrulewidth}%
+  \ifnum0=`{\fi}}
+\def\mdpi@cline@opt[#1]#2#3{%
+  \gdef\mdpi@hdash@model{#1}%
+  \gdef\mdpi@hdash@color{#2}%
+  \ifnum0=`{\fi}%
+  \mdpi@cline@do#3\@nil}
+\def\mdpi@cline@cols#1{%
+  \gdef\mdpi@hdash@model{}%
+  \gdef\mdpi@hdash@color{}%
+  \ifnum0=`{\fi}%
+  \mdpi@cline@do#1\@nil}
+\def\mdpi@cline@do#1-#2\@nil{%
+  \omit
+  \mdpi@omitprefix{1}{#1}%
+  \@multicnt#2%
+  \advance\@multicnt-#1%
+  \advance\@multispan\@ne
+  {\CT@arc@\leaders\hrule\@height\arrayrulewidth\hfill}%
+  \cr
 }
 
 % After TeXLive 2021, \AddToHook{begindocument} is needed to make sure that hyperref is loaded last. \ifdef{\AddToHook{begindocument}}{ is needed for backwards-compatibility because \AddToHook{begindocument} did not yet exist in 2020.
@@ -396,15 +658,47 @@
 }
 \RequirePackage[capitalise,noabbrev]{cleveref}
 }
+%% To correct the "First Aid for cleveref" after 2025 version.
+\newif\ifmdpiappendix
+\mdpiappendixfalse
+
+%% To repaire the cref citation format.
+\newcommand{\crefAppendixFix}{%
+	\@ifundefined{mdpi@firstaid@cref@updatelabeldata}{%
+		\@ifundefined{firstaid@cref@updatelabeldata}{}{%
+			\let\mdpi@firstaid@cref@updatelabeldata\firstaid@cref@updatelabeldata
+			\renewcommand{\firstaid@cref@updatelabeldata}[1]{%
+				\mdpi@firstaid@cref@updatelabeldata{##1}%
+				\ifmdpiappendix
+					\expandafter\mdpi@cref@appendixsentinel\cref@gcurrentlabel@temp\@nil
+				\fi%
+			}%
+		}%
+	}{}%
+}
+
+\def\mdpi@cref@appendixsentinel[#1][#2][#3]#4\@nil{%
+	\ifx\@empty#3\@empty%
+		\def\mdpi@cref@prefix{2147483647}%
+	\else%
+		\edef\mdpi@cref@prefix{2147483647,#3}%
+	\fi%
+	\protected@xdef\cref@gcurrentlabel@temp{[#1][#2][\mdpi@cref@prefix]#4}%
+}
+
 \ifdef{\AddToHook}{
 \DeclareHookRule{begindocument}{hyperref}{before}{mdpi}
-	\AddToHook{begindocument/before}{ 
+	\AddToHook{begindocument/before}{
 		\hyperrefpackage
+		\pdfstringdefDisableCommands{\def\hl#1{#1}\def\authormark#1{}\def\affiliation#1#2{#2}\let\orcidA\relax\let\orcidB\relax\let\orcidC\relax\let\orcidD\relax\let\orcidE\relax\let\orcidF\relax\let\orcidG\relax\let\orcidH\relax\let\orcidI\relax\let\orcidJ\relax}
              \crefnameDefinitions
+             \crefAppendixFix
 		}
 	}{
 	     \hyperrefpackage
+	     \pdfstringdefDisableCommands{\def\hl#1{#1}\def\authormark#1{}\def\affiliation#1#2{#2}\let\orcidA\relax\let\orcidB\relax\let\orcidC\relax\let\orcidD\relax\let\orcidE\relax\let\orcidF\relax\let\orcidG\relax\let\orcidH\relax\let\orcidI\relax\let\orcidJ\relax}
            \crefnameDefinitions
+           \crefAppendixFix
 }
 
 \ifdefined\XeTeXversion
@@ -453,10 +747,33 @@
 
 %%%%% Endnotes
 \setenotez{backref=true}
+\isBookContribution{}{\setenotez{totoc=section}}
 \DeclareInstance{enotez-list}{custom}{paragraph}{
 	format=\fontsize{9}{11}\selectfont\leftskip0.76cm,
       number=\textsuperscript{\makebox[6mm][l]{#1}},
 	notes-sep=0pt
+}
+\newcounter{mdpi@endnotecount}
+\ifdef{\AddToHook}{%
+  \AddToHook{cmd/endnote/before}{\stepcounter{mdpi@endnotecount}}%
+  \AddToHook{cmd/endnotemark/before}{\stepcounter{mdpi@endnotecount}}%
+}{%
+  \AtBeginDocument{%
+    \let\mdpi@orig@endnote\endnote
+    \def\endnote{\stepcounter{mdpi@endnotecount}\mdpi@orig@endnote}%
+    \ifcsname endnotemark\endcsname
+      \let\mdpi@orig@endnotemark\endnotemark
+      \def\endnotemark{\stepcounter{mdpi@endnotecount}\mdpi@orig@endnotemark}%
+    \fi
+  }%
+}
+\newcommand{\MDPIprintendnotes}{%
+  \ifnum\value{mdpi@endnotecount}=1
+    \setenotez{list-name=Note}%
+  \else
+    \setenotez{list-name=Notes}%
+  \fi
+  \printendnotes[custom]%
 }
 
 %%%% Footnotes, for journal Laws
@@ -480,6 +797,9 @@
 % Indents & Commands for hanging indent
 \setlength{\parindent}{0.75cm}
 \newcommand{\dist}{1.7em}
+\newcommand{\mdpi@len@dist}{1.7em}
+\newcommand{\mdpi@len@distshift}{0.85em}
+\newdimen\mdpi@len@tmpa
 \newcommand{\hang}{\hangafter=1\hangindent=\dist\noindent}
 
 %%%% Front matter
@@ -487,26 +807,32 @@
 \def\instring#1#2{TT\fi\begingroup\edef\x{\endgroup\noexpand\in@{#1}{#2}}\x\ifin@}
 
 \newcommand{\firstargument}{}
+\def\@Title{Title}
 \newcommand{\Title}[1]{\gdef\@Title{#1}}%
-\def\@Author{}
+\def\@Author{Author}
 \newcommand{\Author}[1]{\gdef\@Author{#1}}%
 \def\@AuthorNames{}
 \newcommand{\AuthorNames}[1]{\gdef\@AuthorNames{#1}}%
 \newcommand{\firstpage}[1]{\gdef\@firstpage{#1}}
 \newcommand{\doinum}[1]{\gdef\@doinum{#1}}
+\providecommand\@pubvolume{0}
+\providecommand\@articlenumber{0}
+\def\@MSidnumber{0000000000}
+\newcount\mdpi@msidlen
+\newif\ifmdpi@msidbad
 
 % DOI number
 % Create command to add a leading zero if 1 digit
-\newcommand\twodigits[1]{%
-	\ifnum#1<10 %
-		0\number#1
-   	\else
-		\number#1
-	\fi
+\newcommand\mdpi@mintwodigits[1]{%
+  \ifnum#1<10 %
+    0\number#1
+     \else
+    \number#1
+  \fi
 }
 
 % Create command to add a leading zero if less then 5 digits
-\newcommand\fivedigits[1]{%
+\newcommand\mdpi@minfourdigits[1]{%
 	\ifnum#1<10 %
 		000\number#1
 	\else
@@ -530,22 +856,49 @@
 	\fi
 }
 
-\ifthenelse{\equal{\@journal}{molbank}
-	\OR \equal{\@journal}{chemproc}
-	\OR \equal{\@journal}{engproc}
-	\OR \equal{\@journal}{eesp}
-	\OR \equal{\@journal}{materproc}
-	\OR \equal{\@journal}{blsf}
-	\OR \equal{\@journal}{msf}
-	\OR \equal{\@journal}{psf}
-	\OR \equal{\@journal}{csmf}
-	}{
-	\doinum{10.3390/\@articlenumber}
-	}{
-	\doinum{10.3390/\@doiabbr\@pubvolume\twodigits\@issuenum\fivedigits\@articlenumber}
+\def\mdpi@msid@end{\mdpi@msid@end}
+\newcommand{\mdpi@set@msid}[1]{%
+  \mdpi@msidlen=\z@
+  \mdpi@msidbadfalse
+  \gdef\@MSidnumber{}%
+  \edef\mdpi@msidraw{#1}%
+  \expandafter\mdpi@msid@eat\mdpi@msidraw\mdpi@msid@end
+  \ifmdpi@msidbad
+    \ClassWarning{mdpi}{MSidnumber must contain only digits}%
+  \fi
+  \ifnum\mdpi@msidlen=\z@
+    \gdef\@MSidnumber{0000000000}%
+  \else
+    \loop
+    \ifnum\mdpi@msidlen<10
+      \xdef\@MSidnumber{0\@MSidnumber}%
+      \advance\mdpi@msidlen\@ne
+    \repeat
+  \fi
 }
+\def\mdpi@msid@eat#1{%
+  \ifx#1\mdpi@msid@end
+    \let\mdpi@msid@next\relax
+  \else
+    \mdpi@msid@put{#1}%
+    \let\mdpi@msid@next\mdpi@msid@eat
+  \fi
+  \mdpi@msid@next
+}
+\def\mdpi@msid@put#1{%
+  \@expandtwoargs\in@{#1}{0123456789}%
+  \ifin@
+    \xdef\@MSidnumber{\@MSidnumber#1}%
+    \advance\mdpi@msidlen\@ne
+  \else
+    \mdpi@msidbadtrue
+  \fi
+}
+\newcommand{\MSidnumber}[1]{\mdpi@set@msid{#1}}
 
-% For \@pubvolume, \@issuenum, and \@articlenumber: create command to cut leading zeros
+\doinum{10.3390/\@doiabbr\@MSidnumber}
+
+% For \@pubvolume and \@articlenumber: create command to cut leading zeros
 \newcommand\cutdigits[1]{%
 	\ifnum#1>0 %
 		\number#1 
@@ -561,7 +914,48 @@
 \newcommand{\pubvolume}[1]{\gdef\@pubvolume{\cutdigits{#1}}}
 \newcommand{\pubyear}[1]{\gdef\@pubyear{#1}}
 \newcommand{\copyrightyear}[1]{\gdef\@copyrightyear{#1}}
+\def\@address{Address}
 \newcommand{\address}[2][]{\renewcommand{\firstargument}{#1}\gdef\@address{#2}}
+\providecommand*{\mdpi@multiplefootnotemarker}{3sp}
+\newcommand{\mdpi@fn@prepare}{%
+	\kern-\mdpi@multiplefootnotemarker
+	\kern\mdpi@multiplefootnotemarker\relax
+}
+\newcommand{\mdpi@fn@check}{%
+	\ifdim\lastkern=\mdpi@multiplefootnotemarker\relax
+		\edef\@x@sf{\the\spacefactor}%
+		\unkern
+		\unkern
+		\textsuperscript{,}%
+		\spacefactor\@x@sf\relax
+	\fi
+}
+\newcommand{\mdpi@authormark@item}[1]{%
+	\mdpi@fn@check
+	\in@{*}{#1}%
+	\ifin@
+		#1%
+	\else
+		\textsuperscript{#1}%
+	\fi
+	\mdpi@fn@prepare
+}
+\DeclareRobustCommand{\authormark}[1]{%
+	\leavevmode
+	\unskip\nobreakspace
+	\@for\mdpi@am@item:=#1\do{%
+		\expandafter\mdpi@authormark@item\expandafter{\mdpi@am@item}%
+	}%
+}
+\newcommand{\affiliation}[2]{%
+	\def\mdpi@affil@arg{#1}%
+	\ifx\mdpi@affil@arg\@empty
+		#2\par
+	\else
+	\hangafter=1\hangindent=\dist
+	\makebox[\dist][l]{\textsuperscript{#1}}\ignorespaces#2\par
+	\fi
+}
 \newcommand{\corresfirstargument}{}
 \def\@corres{}
 \newcommand{\corres}[2][]{\renewcommand{\corresfirstargument}{#1}\gdef\@corres{#2}} 
@@ -576,10 +970,13 @@
 \def\@datereceived{}
 \newcommand{\datereceived}[1]{\gdef\@datereceived{#1}} 
 \def\@daterevised{}
-\newcommand{\daterevised}[1]{\gdef\@daterevised{#1}} 
+\newcommand{\daterevised}[1]{\gdef\@daterevised{#1}}
+\def\@datedecision{}
+\newcommand{\datedecision}[1]{\gdef\@datedecision{#1}} 
 \def\@dateaccepted{}
 \newcommand{\dateaccepted}[1]{\gdef\@dateaccepted{#1}} 
-\newcommand{\datepublished}[1]{\gdef\@datepublished{#1}} 
+\def\@datepublished{}
+\newcommand{\datepublished}[1]{\gdef\@datepublished{#1}}
 \def\@datecorrected{}
 \newcommand{\datecorrected}[1]{\gdef\@datecorrected{#1}}
 \def\@dateretracted{}
@@ -597,11 +994,9 @@
 \def\@datasetlicense{}
 \newcommand{\datasetlicense}[1]{\gdef\@datasetlicense{#1}}
 \def\@featuredapplication{}
-\newcommand{\featuredapplication}[1]{\gdef\@featuredapplication{#1}}
+\long\def\featuredapplication#1{\long\gdef\@featuredapplication{#1}}
 \def\@keycontribution{}
 \newcommand{\keycontribution}[1]{\gdef\@keycontribution{#1}}
-\def\@issuenum{}
-\newcommand{\issuenum}[1]{\gdef\@issuenum{\cutdigits{#1}}}
 \def\@firstnote{}
 \newcommand{\firstnote}[1]{\gdef\@firstnote{#1}}
 \def\@secondnote{}
@@ -644,6 +1039,43 @@
 \newcommand{\encyclopediadef}[1]{\gdef\@encyclopediadef{#1}}
 \def\@addhighlights{}
 \newcommand{\addhighlights}[1]{\gdef\@addhighlights{#1}}
+\let\mdpi@addhighlights@cmd\addhighlights
+%% \addhighlights{body} (incl. \minisec). Legacy: {yes}+\renewcommand.
+\newcommand{\mdpi@print@highlights}{%
+  \ifx\@addhighlights\@empty
+  \else
+    \ifx\addhighlights\mdpi@addhighlights@cmd
+      \par\noindent\textbf{Highlights}\par
+      \nobreak
+      \vspace{8pt}%
+      \everypar{{\setbox\z@\lastbox}\everypar{}}%
+      \@addhighlights
+    \else
+      \noindent\textbf{Highlights\vspace{-6pt}\\}%
+      \addhighlights
+    \fi
+    \par
+    \@nobreakfalse
+    \vspace{12pt}%
+  \fi
+}
+\newcommand\minisec[1]{%
+  \if@noskipsec \leavevmode \fi
+  \par
+  \vspace{3pt}%
+  \@afterindentfalse
+  \if@nobreak
+    \everypar{}%
+  \else
+    \addpenalty\@secpenalty
+  \fi
+  {\parindent \z@
+   \setlength{\parfillskip}{\z@ plus 1fil}%
+    \raggedright\normalfont\bfseries\nobreak
+    \nobreak\interlinepenalty \@M \leavevmode #1\par\nobreak
+  }\nobreak
+  \@afterheading
+}
 \def\@CorrStatement{}
 \newcommand{\CorrStatement}[1]{\gdef\@CorrStatement{#1}}
 \newcommand{\textcorrstatement}{\textbf{Correction Statement:} This article has been republished with a minor change. The change does not affect the scientific content of the article and further details are available within the backmatter of the website version of this article.}
@@ -651,19 +1083,24 @@
 \newcommand{\IsAssociation}[1]{\gdef\@IsAssociation{#1}}
 
 %% ORCID
-% Make Orcid icon
 \newcommand{\orcidicon}{\includegraphics[width=0.32cm]{Definitions/logo-orcid.pdf}}
-
-% Define link and button for each author
 \foreach \x in {A, ..., Z}{%
-\expandafter\xdef\csname orcid\x\endcsname{\noexpand\href{https://orcid.org/\csname orcidauthor\x\endcsname}{\noexpand\orcidicon}}
+	\edef\mdpi@orcid@def{%
+		\noexpand\href{https://orcid.org/\noexpand\csname orcidauthor\x\noexpand\endcsname}{\noexpand\orcidicon}%
+	}%
+	\expandafter\gdef\csname orcid\x\expandafter\endcsname\expandafter{\mdpi@orcid@def}%
+	\edef\mdpi@orcid@def{%
+		\noexpand\href{https://orcid.org/\noexpand\csname orcidauthorA\x\noexpand\endcsname}{\noexpand\orcidicon}%
+	}%
+	\expandafter\gdef\csname orcidA\x\expandafter\endcsname\expandafter{\mdpi@orcid@def}%
 }
+\newcommand{\neworcid}[2]{\expandafter\gdef\csname mdpi@orcid@#1\endcsname{#2}}
+\newcommand{\useorcid}[1]{\href{https://orcid.org/\csname mdpi@orcid@#1\endcsname}{\orcidicon}}
 
 %%%% Journal name for the header
 \newcommand{\journalname}{\@journalshort}
 
 %%%% Header and footer on first page
-%% The plain page style needs to be redefined because with \maketitle in the article class, LaTeX applies the the plain page style automatically to the first page.
 \ifthenelse{\equal{\@journal}{preprints} %
 		\OR \equal{\@journal}{preprintschicago}
 		\OR \equal{\@journal}{preprintsapa}
@@ -678,31 +1115,23 @@
 	}{%
 	\ifthenelse{\equal{\@arttype}{Supfile}}{
 		% page header and footer styles for supplementary files
-		\fancypagestyle{plain}{
-			\fancyhf{}
-			\fancyhead[R]{
-				\footnotesize %
-				S\thepage{} of S\pageref*{LastPage}%
-				\\\rule{\fulllength}{0.4pt}%
-				}%
-			\fancyhead[L]{
-				\footnotesize %
-				\ifthenelse{\equal{\@status}{submit}}{%
-					Version {\@ \today} submitted to {\em \journalname}%
-					}{%
-					{\em \journalname} %
-					{\bfseries \@pubyear}, %
-					{\em \@pubvolume}, %
-					\ifthenelse{\equal{\@continuouspages}{\@empty}}{%
-						\@articlenumber%
-						}{%
-						S\@firstpage\ifnumcomp{\getpagerefnumber{LastPage}}{=}{\@firstpage}{}{--S\pageref*{LastPage}}%
-						}%
-					. {\url{https://doi.org/\@doinum}}%
-					}%
-					\\\vspace{-2pt}\rule{\fulllength}{0.4pt}%
-				}%
-			}%
+		\fancypagestyle{plain}{%
+\fancyhf{}%
+\fancyhead[R]{%
+\footnotesize %
+S\thepage{} of S\pageref*{LastPage}%
+\\\rule{\fulllength}{0.4pt}%
+}%
+\fancyhead[L]{%
+\footnotesize %
+\ifthenelse{\equal{\@status}{submit}}{%
+Version {\@ \today} submitted to {\em \journalname}%
+}{%
+{\em \journalname} {\bfseries \@pubyear}. {\url{https://doi.org/\@doinum}}%
+}%
+\\\rule{\fulllength}{0.4pt}%
+}%
+}%
 		}{
 		\fancypagestyle{plain}{
 		\renewcommand{\footrulewidth}{0.4pt}
@@ -722,8 +1151,8 @@
 			}
 			\fancyfoot[R]{
 			\fontsize{8}{8}\selectfont
-			{%
-			}{\url{https://doi.org/\@doinum}}}%
+			\url{https://doi.org/\@doinum}%
+			}%
 		}
 	}
 }
@@ -732,9 +1161,11 @@
 \renewcommand{\@maketitle}{
 	\isBookContribution{% for books we have no logos, article type and narrow column
             }{% for journals and preprints we have logos, article type and narrow column
+		\isSupfile{}{%
 		\ifthenelse{\equal{\@leftcolumnsplit}{\@empty}}{% Default option for the left column
 			\marginnote[\contentleftcolumn]{}[\MyLen] % Bottom aligned
 			}{%
+		}
 		}
 		\isPreprints{\vspace{0.92cm}}{%
 		\begin{adjustwidth}{-\extralength}{}
@@ -853,123 +1284,112 @@
 
 % Definite font size for the narrow column
 \newcommand{\leftcolFont}{%
-	\linespread{1.71} 
-	\fontsize{7}{7}\selectfont
-	\justify
+	\fontsize{7pt}{12pt}\selectfont
+	\baselineskip=12pt
+	\raggedright
+	\parindent=0pt
+	\parskip=6pt
 	\hyphenpenalty=10000
 	\tolerance=1000
 }
 
-% Split content into six parts
-
 % Part 1: Update logo
-\newcommand{\leftcolumnUpdatelogo}{
-	\leftcolFont
-	\ifthenelse{\equal{\@status}{submit}}{
-		}{%
-		\href{https://crossmark.crossref.org/dialog?doi=\@doinum&domain=pdf&date_stamp=\the\year-\twodigits{\the\month}-\twodigits{\the\day}}{\includegraphics[height=.6cm]{Definitions/logo-updates.eps}}
-	\vspace{-18pt}\\
-		}%
-}
+\newcommand{\leftcolumnUpdatelogo}
+ {%
+   \ifthenelse
+     {\equal{\@status}{submit}}
+     {}
+     {%
+       \href
+         {https://crossmark.crossref.org/dialog?doi=\@doinum&domain=pdf&date_stamp=\the\year-\mdpi@mintwodigits{\the\month}-\mdpi@mintwodigits{\the\day}}
+         {\includegraphics[height=.6cm]{Definitions/logo-updates}}%
+     }%
+ }
 
 %% Part 2: Academic editor(s)
-\newcommand{\leftcolExternalEditor}{
-	\ifthenelse{\equal{\@externaleditor}{\@empty}}{%
-		}{%
-		\leftcolFont
-		\raggedright            
-            \IfSubStr{\@externaleditor}{ and }{Academic Editors: \@externaleditor}{{\fontdimen2\font=1.4pt Academic Editor: \@externaleditor}}
-            %\@externaleditor % For urgent situation, you can release this command and comment out line 953
-	      \vspace{-4pt}	
-	}
-}
+\ExplSyntaxOn
+\newcommand{\leftcolExternalEditor}
+  {
+    \tl_if_empty:NF\@externaleditor
+    {
+       \tl_if_in:NnTF \@externaleditor{~and~}
+         {Academic~Editors:~\@externaleditor}
+         {Academic~Editor:~\@externaleditor}
+       %\@externaleditor % For urgent situation, you can release this command and comment out the three lines before
+     }%
+  }
+\ExplSyntaxOff
 
 % Part 3: Dates
-\newcommand{\leftcolDates}{
-\isPreprints{%
-	}{%
-	\leftcolFont
-	\ifthenelse{\equal{\@journal}{proceedings}
-		\OR \equal{\@journal}{chemproc}
-		\OR \equal{\@journal}{engproc}
-		\OR \equal{\@journal}{eesp}
-		\OR \equal{\@journal}{materproc}
-		\OR \equal{\@journal}{blsf}
-		\OR \equal{\@journal}{msf}
-		\OR \equal{\@journal}{psf}
-		\OR \equal{\@journal}{csmf}}{%
-			Published: \@datepublished\\\vspace{-16pt}
-			}{%
-			Received: \@datereceived\\
-			\ifthenelse{\equal{\@daterevised}{\@empty}}{%
-				}{%
-				Revised: \@daterevised\\%
-				}
-			Accepted: \@dateaccepted\\
-			Published: \@datepublished
-			\ifthenelse{\equal{\@datecorrected}{\@empty}}{%
-				}{%
-			\newline Corrected: \@datecorrected
-			}
-			\ifthenelse{\equal{\@dateretracted}{\@empty}}{%
-				}{%
-			\newline Retracted: \@dateretracted
-			}\vspace{-4pt}
-		}
-	}
+\newcommand\mdpi@datesblock@short{Published: \@datepublished}
+\newcommand\mdpi@datesblock@long
+ {%
+         Received: \@datereceived\\
+         \ifthenelse
+          {\equal{\@datedecision}{\@empty}}
+          {}
+          {First Decision: \@datedecision\\}%
+          Accepted: \@dateaccepted\\
+          Published: \@datepublished
+          %
+         \ifthenelse
+          {\equal{\@datecorrected}{\@empty}}
+          {}
+          {\\ Corrected: \@datecorrected}%
+        \ifthenelse
+          {\equal{\@dateretracted}{\@empty}}
+          {}
+          {\\ Retracted: \@dateretracted}%
+ }
+
+\newcommand{\leftcolDates}{%
+	\isPreprints{}{\csname mdpi@datesblock@\@journaldatesblock\endcsname}%
 }
 
 % Part 4: Correction statement
-\newcommand{\leftcolumnCorrstatement}{%
-\isPreprints{}{%
-	\ifthenelse{\equal{\@CorrStatement}{yes}}{%
-		\leftcolFont%
-		\textcorrstatement%
-             \vspace{-2pt}
-		}{%
-             \vspace{-2pt}
-             }
-	}
-}
+\newcommand{\leftcolumnCorrstatement}
+ {%
+   \isPreprints
+    {}
+    {%
+      \ifthenelse
+        {\equal{\@CorrStatement}{yes}}
+        {\textcorrstatement}
+        {}%
+    }%
+ }
 
 % Part 5: Copyright
-\newcommand{\leftcolumnCright}{
-\isPreprints{}{%
-	\leftcolFont
-	\raggedright
-	\cright
-     }
+\newcommand{\leftcolumnCright}{%
+	\isPreprints{}{\cright}%
 }
 
 % Content of the left column. The marginnote with this content will be placed it at the very top of the first page to have a fixed reference point
-\newcommand{\contentleftcolumn}{%
-       \ifthenelse{\equal{\@arttype}{Supfile} 
-       \OR \equal{\@journal}{preprints} 
-       \OR \equal{\@journal}{preprintschicago}
-       \OR \equal{\@journal}{preprintsapa}
-              }{
-          }{%
-	\ifthenelse{\equal{\@status}{submit}}{%
-		}{\leftcolumnUpdatelogo}             %1
-      \leftcolExternalEditor                            %2
-	\leftcolDates		                                 %3
-	\leftcolumnCorrstatement 			 %4
-	\leftcolumnCright 		                    %5
-            }
+\newcommand{\contentleftcolumn}
+  {%
+    \leftcolFont
+    \isPreprints
+      {}
+      {%
+        \ifthenelse
+         {\equal{\@status}{submit}}
+         {\rule{0pt}{0.6cm}\par}
+         {\leftcolumnUpdatelogo\par}%     % %1
+        \leftcolExternalEditor\par        % %2
+        \leftcolDates\par                 % %3
+        \leftcolumnCorrstatement\par      % %4
+        \leftcolumnCright\par             % %5
+     }
 }
 
-% Placing on the left column
 \newlength{\MyLen} % For length of the left column content
 \newsavebox{\MyBox} % A box is needed to measure the length (= height) of the left column content
 
-\newcommand{\calculateMyLen}{ % The calculation needs to be done after begin document, therefore this command is executed at \AtBeginDocument
-	\savebox{\MyBox}{ % All this savebox and parbox is apparently needed to measure the length (= height) of the text
-		\parbox[l]{\leftcolumnlength}{ %This is the width of the left column, defined above at "Dimensions" and "Layout"
-			\contentleftcolumn
-		}
-	}
-	\settototalheight{\MyLen}{\usebox{\MyBox}} % Use the length (= height) of the box to assign this value to \MyLen (this can be queried in .tex by \the\MyLen)
-	\setlength{\MyLen}{\textheight-\MyLen-12pt} % Change \MyLen to be \textheight minus \MyLen so that the resulting value can be used to alig the left column to the bottom of \textheight. Then substract 12pt to make the bottom alignment
+\newcommand{\calculateMyLen}{%
+	\savebox{\MyBox}{%
+		\parbox{\leftcolumnlength}{\contentleftcolumn}%
+	}%
+	\setlength{\MyLen}{\dimexpr\textheight-\dp\MyBox-\ht\MyBox-1.1pt\relax}%
 }
 
 % Left column split options for long titles/author lists
@@ -978,33 +1398,66 @@
 \newcommand{\leftcolumnsplit}[1]{\gdef\@leftcolumnsplit{#1}}
 
 % Split option 1	
-\newcommand{\OptionOneA}{
-	\leftcolExternalEditor %1
-	\leftcolDates\vspace{-2pt} %2
+\newcommand{\OptionOneA}{%
+    \leftcolFont
+    \isPreprints
+      {}
+      {%
+        \ifthenelse
+         {\equal{\@status}{submit}}
+         {\rule{0pt}{0.6cm}\par}
+         {\leftcolumnUpdatelogo\par}% 1
+        \leftcolExternalEditor\par% 2
+        \leftcolDates% 3
+      }%
 }
-		
-\newcommand{\OptionOneB}{
-	\leftcolumnCright %3
+
+\newcommand{\OptionOneB}{%
+        \leftcolFont
+	\leftcolumnCorrstatement\par% 4
+	\leftcolumnCright% 5
 }
 
 % Split option 2	
-\newcommand{\OptionTwoA}{
-	\leftcolExternalEditor\vspace{-10pt} %1
+\newcommand{\OptionTwoA}{%
+    \leftcolFont
+    \isPreprints
+      {}
+      {%
+        \ifthenelse
+         {\equal{\@status}{submit}}
+         {\rule{0pt}{0.6cm}\par}
+         {\leftcolumnUpdatelogo\par}% 1
+        \leftcolExternalEditor% 2
+      }%
 }
 
-\newcommand{\OptionTwoB}{
-	\leftcolDates\vspace{-2pt} %2
-	\vspace{6pt}\leftcolumnCright %3
+\newcommand{\OptionTwoB}{%
+        \leftcolFont
+	\leftcolDates\par% 3
+	\leftcolumnCorrstatement\par% 4
+	\leftcolumnCright% 5
 }
 
 % Split option 3
-\newcommand{\OptionThreeA}{
+\newcommand{\OptionThreeA}{%
+    \leftcolFont
+    \isPreprints
+      {}
+      {%
+        \ifthenelse
+         {\equal{\@status}{submit}}
+         {\rule{0pt}{0.6cm}\par}
+         {\leftcolumnUpdatelogo\par}% 1
+      }%
 }
 
-\newcommand{\OptionThreeB}{
-	\leftcolExternalEditor %1
-	\leftcolDates\vspace{-2pt} %2
-	\vspace{6pt}\leftcolumnCright %3
+\newcommand{\OptionThreeB}{%
+        \leftcolFont
+	\leftcolExternalEditor\par% 2
+	\leftcolDates\par% 3
+	\leftcolumnCorrstatement\par% 4
+	\leftcolumnCright% 5
 }
 
 %%%% Maketitle part 2
@@ -1020,6 +1473,9 @@
 	\hang}\@address
 	\par
 	}%
+	\ifthenelse{\equal{\firstargument}{1}}{%
+	  \renewcommand{\dist}{\dimexpr\mdpi@len@dist-\mdpi@len@distshift\relax}%
+	}{}%
 	{%
 	\ifthenelse{\equal{\@authornum}{author}}{}{%
 	\ifthenelse{\equal{\@corres}{\@empty}}{}{%
@@ -1098,89 +1554,74 @@
 }
 
 %%%% Abstract, keywords, journal data, PACS, MSC, JEL
+\ExplSyntaxOn
+\newcommand{\mdpi@abstractnotes@displayaux}[4]
+ {
+  \tl_if_empty:NF#4
+   {
+    \noindent\textbf{#1\vspace{#2}\\}#3
+    \vspace{12pt}
+    \par
+   }
+ }
+\newcommand{\mdpi@abstractnotes@runin}[2]
+ {
+  \tl_if_empty:NF#2
+   {
+    \noindent\textbf{#1:\space}#2
+    \vspace{12pt}
+    \par
+   }
+ }
+\ExplSyntaxOff
+%% 2-arg (Lua): {title}{content}. 3-arg (legacy): {title}{6pt}{content}.
+\newcommand{\mdpi@abstractnotes@display}[2]{%
+  \@ifnextchar\bgroup
+    {\mdpi@abstractnotes@display@iii{#1}{#2}}%
+    {\mdpi@abstractnotes@display@ii{#1}{#2}}%
+}
+\newcommand{\mdpi@abstractnotes@display@iii}[3]{%
+  \mdpi@abstractnotes@displayaux{#1}{#2}{#3}{#3}%
+}
+\newcommand{\mdpi@abstractnotes@display@ii}[2]{%
+  \def\mdpi@absnotes@title{#1}%
+  \def\mdpi@absnotes@hlt{Highlights}%
+  \ifx\mdpi@absnotes@title\mdpi@absnotes@hlt
+    \mdpi@print@highlights
+  \else
+    \mdpi@abstractnotes@displayaux{#1}{6pt}{#2}{#2}%
+  \fi
+}
+
 \newcommand{\abstractkeywords}{
 \isMonograph{}{\vspace{-8pt}
-% For journal Applied Sciences:
-\ifthenelse{\equal{\@featuredapplication}{\@empty}}{
-	}{%
-	\noindent\textbf{Featured Application\vspace{6pt}\\}\@featuredapplication
+	\mdpi@abstractnotes@display{Highlights}{\@addhighlights}
+	\mdpi@abstractnotes@display{Featured Application}{6pt}{\@featuredapplication}
+	\mdpi@abstractnotes@display{Simple Summary}{6pt}{\@simplesumm}
+	\mdpi@abstractnotes@display{Abstract}{6pt}{\@abstract}
+	\mdpi@abstractnotes@display{Definition}{6pt}{\@encyclopediadef}
+	\mdpi@abstractnotes@runin{Dataset}{\@dataset}
+	\mdpi@abstractnotes@runin{Dataset License}{\@datasetlicense}
+	\mdpi@abstractnotes@runin{Keywords}{\@keyword}
+	\mdpi@abstractnotes@runin{Key Contribution}{\@keycontribution}
+	\mdpi@abstractnotes@runin{PACS}{\@pacs}
+	\mdpi@abstractnotes@runin{MSC}{\@msc}
+	\mdpi@abstractnotes@runin{JEL Classification}{\@jel}
+	\vspace{4pt}
+	\isBookContribution{}{\hrule}
 	\vspace{12pt}
-	\par
-}
-%6
-\ifthenelse{\equal{\@addhighlights}{\@empty}}{}{
-	\noindent\textbf{Highlights\vspace{-6pt}\\}\addhighlights % redefined in .tex to use itemize
-	\vspace{12pt}
-	\par
-}
-\ifthenelse{\equal{\@simplesumm}{\@empty}}{}{
-	\noindent\textbf{Simple Summary\vspace{6pt}\\}\@simplesumm
-	\vspace{12pt}
-	\par
-}
-\ifthenelse{\equal{\@abstract}{\@empty}}{}{
-	\noindent\textbf{Abstract\vspace{6pt}\\}\@abstract
-	\vspace{12pt}
-	\par
-}
-\ifthenelse{\equal{\@encyclopediadef}{\@empty}}{}{
-	\noindent\textbf{Definition\vspace{6pt}\\}\@encyclopediadef
-	\vspace{12pt}
-	\par
-}
-%7
-% For journal Data:
-\ifthenelse{\equal{\@dataset}{\@empty}}{}{
-	\noindent\textbf{Dataset:\space}\@dataset
-	\vspace{12pt}
-	\par
-}
-%For journal Data:
-\ifthenelse{\equal{\@datasetlicense}{\@empty}}{}{
-	\noindent\textbf{Dataset License:\space}\@datasetlicense
-	\vspace{12pt}
-	\par
-}
-%8
-\ifthenelse{\equal{\@keyword}{\@empty}}{}{
-	\noindent\textbf{Keywords:\space}\@keyword
-	\vspace{12pt}
-	\par
-}
-%9
-%For journal Toxins:
-\ifthenelse{\equal{\@keycontribution}{\@empty}}{}{
-	\noindent\textbf{Key Contribution:\space}\@keycontribution
-	\vspace{12pt}
-	\par
-}
-%10
-\ifthenelse{\equal{\@pacs}{\@empty}}{}{
-	\noindent\textbf{PACS:\space}\@pacs
-	\vspace{12pt}
-	\par
-}
-%11
-\ifthenelse{\equal{\@msc}{\@empty}}{}{
-	\noindent\textbf{MSC:\space}\@msc
-	\vspace{12pt}
-	\par
-}
-%12
-\ifthenelse{\equal{\@jel}{\@empty}}{}{
-	\noindent\textbf{JEL Classification:\space}\@jel
-	\vspace{12pt}
-	\par
-}
-%13
-\vspace{4pt}
-\isBookContribution{}{\hrule}
-\vspace{12pt}
-\normalsize
+	\normalsize
 }
 } % For Monograph, remove front part
 
 %%%% Print maketitle and abstractkeywords
+\ifdefined\IfFormatAtLeastTF
+	\IfFormatAtLeastTF{2022-06-01}
+		{\AddToHook{begindocument/end}{\calculateMyLen}}
+		{\AtBeginDocument{\calculateMyLen}}
+\else
+	\AtBeginDocument{\calculateMyLen}
+\fi
 \ifthenelse{\equal{\@arttype}{Supfile}}{
 	\AfterEndPreamble{
 		\maketitle
@@ -1199,7 +1640,6 @@
 }
 	
 \AtBeginDocument{
-	\calculateMyLen
 	\DeclareSymbolFont{AMSb}{U}{msb}{m}{n}
 	\DeclareSymbolFontAlphabet{\mathbb}{AMSb}
 	\cleverefDefinitions
@@ -1222,6 +1662,25 @@
 }
 
 %%%% Table of contents
+\renewcommand{\cfttoctitlefont}{\normalfont\fontsize{12}{12}\selectfont\bfseries}
+\setlength{\cftaftertoctitleskip}{3pt}
+\isMonograph{\setlength{\cftaftertoctitleskip}{8pt}}{}
+\newif\ifmdpi@tocfirstsec
+\AtBeginDocument{%
+	\preto\tableofcontents{\global\mdpi@tocfirstsectrue}%
+	\let\mdpi@orig@l@section\l@section
+	\renewcommand*\l@section[2]{%
+		\ifmdpi@tocfirstsec
+			\global\mdpi@tocfirstsecfalse
+			\begingroup
+				\cftbeforesecskip\z@
+				\mdpi@orig@l@section{#1}{#2}%
+			\endgroup
+		\else
+			\mdpi@orig@l@section{#1}{#2}%
+		\fi
+	}%
+}
 \renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}} % Dots between section title and page number
 \renewcommand{\numberline}[1]{#1.~\space} % Increase space between number and title
 
@@ -1246,22 +1705,22 @@
 \titlespacing {\paragraph} {0pt} {12pt} {3pt}
 
 %%%% Special section title style for back matter
-\newcommand{\supplementary}[1]{
+\newcommand{\supplementary}[1]{%
 \par\vspace{6pt}\noindent{\fontsize{9}{11.5}\selectfont\textbf{Supplementary Materials:} {#1}\par}}
 
 \newcommand{\authorcontributions}[1]{%
 \vspace{6pt}\noindent{\fontsize{9}{11.2}\selectfont\textbf{Author Contributions:} {#1}\par}}
 
-\newcommand{\funding}[1]{
+\newcommand{\funding}[1]{%
 \vspace{6pt}\noindent{\fontsize{9}{11.2}\selectfont\textbf{Funding:} {#1}\par}}
 
-\newcommand{\institutionalreview}[1]{
+\newcommand{\institutionalreview}[1]{%
 \vspace{6pt}\noindent{\fontsize{9}{11.2}\selectfont\textbf{Institutional Review Board Statement:} {#1}\par}}
 
-\newcommand{\informedconsent}[1]{
+\newcommand{\informedconsent}[1]{%
 \vspace{6pt}\noindent{\fontsize{9}{11.2}\selectfont\textbf{Informed Consent Statement:} {#1}\par}}
 
-\newcommand{\dataavailability}[1]{
+\newcommand{\dataavailability}[1]{%
 \vspace{6pt}\noindent{\fontsize{9}{11.2}\selectfont\textbf{Data Availability Statement:} {#1}\par}}
 
 \newcommand{\durcstatement}[1]{% For journal Drones
@@ -1273,7 +1732,7 @@
 \newcommand{\guidelinesstandards}[1]{% For journal Nursing Reports
 \vspace{6pt}\noindent{\fontsize{9}{11.2}\selectfont\textbf{Guidelines and Standards Statement:} {#1}\par}}
 
-\newcommand{\acknowledgments}[1]{
+\newcommand{\acknowledgments}[1]{%
 \vspace{6pt}\noindent{\fontsize{9}{11.2}\selectfont\textbf{Acknowledgments:} {#1}\par}}
 
 \newcommand{\conflictsofinterest}[1]{%
@@ -1289,23 +1748,81 @@
 \vspace{6pt}\noindent{\fontsize{9}{11.2}\selectfont\textbf{Review Reports:} {#1}\par}}
 
 \newcommand{\abbreviations}[2]{\vspace{12pt}\noindent{\fontsize{12}{12}\selectfont\textbf{#1}}{%
-\par\vspace{3pt}\hspace{-0.85cm}{\fontsize{9}{11.2}\selectfont #2}\par}}
+\par\vspace{3pt}\hspace{-0.75cm}{\fontsize{9}{11.2}\selectfont #2}\par}}
 
 % Standby command for adding paragraph in back matter part
 \newcommand{\specialsection}[2]{%
 \vspace{12pt}\noindent{\selectfont\textbf{#1}\par\vspace{6pt}\noindent {\fontsize{9}{9}\selectfont #2}\par}}
 
-% Command for author's biography
-\newcommand{\bio}[2]{%
-\noindent{#1}\hspace{1.1cm}\noindent {\fontsize{9}{11.2}\selectfont \pbox[b]{13.86cm}{#2}}\par\vspace{6pt}}
+% Author biography: \bio[foto]{Firstname Lastname}{text}
+% Name is required (bold). No-photo: no first-line indent.
+\NewDocumentCommand{\bio}{O{} m +m}{%
+  \par\vspace{6pt}%
+  \if\relax\detokenize{#1}\relax
+    {\fontsize{9}{11.2}\selectfont
+     \noindent \textbf{#2}~#3\par}%
+  \else
+    \noindent
+    \begin{minipage}[t]{3.5cm}%
+      \vspace{0pt}%
+      \includegraphics[width=3.5cm,height=5.3cm,keepaspectratio,clip]{#1}%
+    \end{minipage}%
+    \hspace{1.1cm}%
+    \begin{minipage}[t]{\dimexpr\linewidth-3.5cm-1.1cm\relax}%
+      \vspace{0pt}%
+      \fontsize{9}{11.2}\selectfont \textbf{#2}~#3
+    \end{minipage}%
+    \par
+  \fi
+  \vspace{6pt}%
+}
+
+% List of contributions: \listofcontributions{text} or \listofcontributions[title]{text}.
+\NewDocumentCommand{\listofcontributions}{O{List of Contributions} +m}{%
+  \par\vspace{12pt}%
+  \begingroup
+  \noindent{\fontsize{12}{12}\selectfont\bfseries #1\par}%
+  \fontsize{9}{11.2}\selectfont
+  #2%
+  \unskip\par
+  \endgroup
+}
+\let\listofcontribution\listofcontributions
 
 % Use for special paragraph requirement in back matter
-\newcommand{\backnotes}[2]{
+\newcommand{\backnotes}[2]{%
 \vspace{6pt}\noindent{\fontsize{9}{11.2}\selectfont\textbf{#1:} {#2}\par}}
 
 %%%%% Defines the appendix
 \def\@appendixtitles{}
 \newcommand{\appendixtitles}[1]{\gdef\@appendixtitles{#1}}
+\newcommand{\mdpi@appendix@printtitle}[1]{%
+	\@ifundefined{ifttl@label}{%
+		\ifblank{#1}{}{.~#1}%
+	}{%
+		\ifttl@label
+			\ifblank{#1}{}{.~#1}%
+		\else
+			#1%
+		\fi
+	}%
+}
+\newcommand{\mdpi@appendix@makefull}[1]{%
+	\protected@edef\mdpi@app@label{\appendixname\space\csname the#1\endcsname}%
+	\expandafter\mdpi@appendix@makefull@i\expandafter{\ttl@savetitle}%
+}
+\def\mdpi@appendix@makefull@i#1{%
+	\ifblank{#1}{%
+		\let\mdpi@app@full\mdpi@app@label
+	}{%
+		\protected@edef\mdpi@app@full{\mdpi@app@label. \unexpanded{#1}}%
+	}%
+}
+\newcommand{\mdpi@appendix@tocline}[2]{%
+	\mdpi@appendix@makefull{#1}%
+	\addcontentsline{toc}{#1}{\mdpi@app@full}%
+	\nobreak
+}
 
 \def\@appendixsections{}
 \newcommand{\appendixsections}[1]{\gdef\@appendixsections{#1}}
@@ -1330,47 +1847,41 @@
 \setcounter{characterization}{0} 
 \setcounter{property}{0} 
 \setcounter{problem}{0} 
-\setcounter{example}{0} 
-\setcounter{examplesanddefinitions}{0} 
+\setcounter{example}{0}
 \setcounter{remark}{0} 
 \setcounter{definition}{0} 
 \setcounter{hypothesis}{0}
 \setcounter{notation}{0}
 \setcounter{algorithm}{0}
 \setcounter{graph}{0}
+\setcounter{listing}{0}
+\ifcsname c@lstlisting\endcsname
+  \setcounter{lstlisting}{0}%
+\fi
+\crefalias{section}{appendix}%
+\crefalias{subsection}{appendix}%
+\crefalias{subsubsection}{appendix}%
 }
 
 \renewcommand{\appendix}{%
+\mdpiappendixtrue
 %
 \gdef\thesection{\AlphAlph{\value{section}}}%
 \gdef\thesubsection{\AlphAlph{\value{section}}.\@arabic\c@subsection}%
 
-\titleformat {\section} [block] {\raggedright\bfseries\fontsize{12}{12}\selectfont} {\fontsize{12}{12}\selectfont\bfseries%
-	\ifthenelse{\equal{\@appendixtitles}{yes}}{%
-		\appendixname~\thesection.%
-		}{%
-		\appendixname~\thesection~%
-		}
-	} {0pt} {}
+\titleformat {\section} [block] {\raggedright\bfseries\fontsize{12}{12}\selectfont} {\fontsize{12}{12}\selectfont\bfseries\appendixname~\thesection} {0pt} {\mdpi@appendix@printtitle}
 \titlespacing {\section} {0pt} {12pt} {3pt}
 %
-\titleformat {\subsection} [block] {\raggedright\itshape} {%
-	\ifthenelse{\equal{\@appendixtitles}{yes}}{%
-		\appendixname~\thesubsection.%
-		}{%
-		\appendixname~\thesubsection%
-		}
-	} {0pt} {}
-\titlespacing {\section} {0pt} {12pt} {3pt}
+\titleformat {\subsection} [block] {\raggedright\itshape} {\appendixname~\thesubsection} {0pt} {\mdpi@appendix@printtitle}
+\titlespacing {\subsection} {0pt} {12pt} {3pt}
 %
-\titleformat {\subsubsection} [block] {\raggedright\selectfont} {%
-	\ifthenelse{\equal{\@appendixtitles}{yes}}{%
-		\appendixname~\thesubsubsection.%
-		}{%
-		\appendixname~\thesubsubsection%
-		}
-	} {0pt} {}
-\titlespacing {\section} {0pt} {12pt} {3pt}
+\titleformat {\subsubsection} [block] {\raggedright\selectfont} {\appendixname~\thesubsubsection} {0pt} {\mdpi@appendix@printtitle}
+\titlespacing {\subsubsection} {0pt} {12pt} {3pt}
+%
+\@ifundefined{ttl@addcontentsline}{}{%
+	\@ifundefined{mdpi@ttl@addcontentsline@orig}{\let\mdpi@ttl@addcontentsline@orig\ttl@addcontentsline}{}%
+	\let\ttl@addcontentsline\mdpi@appendix@tocline
+}
 %
 \gdef\thesection{\AlphAlph{\value{section}}}% for hyperref
 \gdef\thesubsection{\AlphAlph{\value{section}}.\@arabic\c@subsection}% for hyperref
@@ -1389,13 +1900,22 @@
 \renewcommand{\theproperty}{A\arabic{property}}
 \renewcommand{\theproblem}{A\arabic{problem}}
 \renewcommand{\theexample}{A\arabic{example}}
-\renewcommand{\theexamplesanddefinitions}{A\arabic{examplesanddefinitions}}
 \renewcommand{\theremark}{A\arabic{remark}}
 \renewcommand{\thedefinition}{A\arabic{definition}}
 \renewcommand{\thehypothesis}{A\arabic{hypothesis}}
 \renewcommand{\thenotation}{A\arabic{notation}}
 \renewcommand{\thealgorithm}{A\arabic{algorithm}}
 \renewcommand{\thegraph}{A\arabic{graph}}
+\renewcommand{\thelisting}{A\arabic{listing}}
+\ifcsname theHlisting\endcsname
+  \renewcommand{\theHlisting}{A\arabic{listing}}%
+\fi
+\ifcsname thelstlisting\endcsname
+  \renewcommand{\thelstlisting}{\thelisting}%
+\fi
+\ifcsname theHlstlisting\endcsname
+  \renewcommand{\theHlstlisting}{\theHlisting}%
+\fi
 }
 
 %%%% Dimensions
@@ -1431,6 +1951,16 @@
 					headsep=24pt,
 					includefoot]{geometry}
 	}{
+	\isSupfile{%
+	\RequirePackage[left=2.05cm,
+				right=2.05cm,
+				top=1.27cm,
+				bottom=1.08cm,
+				footskip=36pt,
+				headsep=24pt,
+				includehead,
+				includefoot]{geometry}
+	}{
 	\RequirePackage[left=5.87cm, %1.27 cm + 0.51 cm + 4.1 cm = 5.87 cm (= 1.27 cm + marginparwidth + marginparsep)
 				marginparwidth=4.1cm,
 				marginparsep=0.51cm,
@@ -1442,7 +1972,17 @@
 				includehead,
 				includefoot]{geometry}
       }
+	}
 }
+
+%% Preprints / Supfile have no left column
+\isPreprints{%
+	\setlength{\extralength}{0pt}%
+	\setlength{\fulllength}{\textwidth}%
+}{\isSupfile{%
+	\setlength{\extralength}{0pt}%
+	\setlength{\fulllength}{\textwidth}%
+}{}}
 
 \isPreprints{}{%
 \fancyheadoffset[L]{\extralength} % Header into the margin
@@ -1454,6 +1994,15 @@
 
 %%%% Commands for landscape page
 \newcommand{\startlandscape}{%
+ \ifdefined\SetWatermarkFontSize
+   \xdef\mdpi@wm@fs{\the\dimexpr0.25\paperwidth\relax}%
+   \xdef\mdpi@wm@hpos{\the\dimexpr0.5\paperheight\relax}%
+   \xdef\mdpi@wm@vpos{\the\dimexpr0.5\paperwidth\relax}%
+   \clearpage
+   \SetWatermarkFontSize{\mdpi@wm@fs}%
+   \SetWatermarkHorCenter{\mdpi@wm@hpos}%
+   \SetWatermarkVerCenter{\mdpi@wm@vpos}%
+ \fi
 \isPreprints{%
 	\clearpage
 	\paperwidth=\pdfpageheight
@@ -1471,7 +2020,7 @@
 	\pdfpagewidth=\paperwidth
 	\newgeometry{layoutwidth=297mm, layoutheight=210 mm, left=1.27cm, right=1.27cm, top=1.27cm, bottom=1.08cm, includehead, includefoot}
 	\fancyheadoffset{0pt}
-	\captionsetup{margin={4.6cm,0cm}}
+	\isSupfile{\captionsetup{margin={0cm,0cm}}}{\captionsetup{margin={4.6cm,0cm}}}
 	}
 }
 
@@ -1484,24 +2033,64 @@
 	\restoregeometry
 	\fancyheadoffset[L]{\extralength}
 	\captionsetup{margin={0cm,0cm}}
+ \ifdefined\SetWatermarkFontSize
+   \xdef\mdpi@wm@fs{\the\dimexpr0.25\paperwidth\relax}%
+   \xdef\mdpi@wm@hpos{\the\dimexpr0.5\paperwidth\relax}%
+   \xdef\mdpi@wm@vpos{\the\dimexpr0.5\paperheight\relax}%
+   \SetWatermarkFontSize{\mdpi@wm@fs}%
+   \SetWatermarkHorCenter{\mdpi@wm@hpos}%
+   \SetWatermarkVerCenter{\mdpi@wm@vpos}%
+ \fi
 }
 
 %%%% Figures and tables
+
+
 \RequirePackage{newfloat}
 \DeclareFloatingEnvironment[]{listing}
 \DeclareFloatingEnvironment[name=Box]{boxenv}	
 \DeclareFloatingEnvironment[]{chart}
 \DeclareFloatingEnvironment[]{scheme}
-\DeclareFloatingEnvironment[]{figurewide}
 \DeclareFloatingEnvironment[]{graph}
+\newcommand{\mdpi@alias@lstlisting}{%
+  \ifcsname c@lstlisting\endcsname
+    \let\c@lstlisting\c@listing
+    \renewcommand{\thelstlisting}{\thelisting}%
+    \ifcsname listingname\endcsname
+      \let\lstlistingname\listingname
+    \fi
+    \ifcsname theHlisting\endcsname
+      \@namedef{theHlstlisting}{\theHlisting}%
+    \fi
+    \ifcsname crefalias\endcsname
+      \crefalias{lstlisting}{listing}%
+    \fi
+  \fi
+}
+\ifdef{\AddToHook}{%
+  \AddToHook{begindocument/end}[mdpi/listings]{\mdpi@alias@lstlisting}%
+}{%
+  \AfterEndPreamble{\mdpi@alias@lstlisting}%
+}
+
+\AtEndPreamble{%
+  \@ifpackageloaded{algorithm}
+   {\captionsetup[algorithm]{labelsep=period}}%
+   {}%
+  \@ifpackageloaded{algorithm2e}
+   {\SetAlgoCaptionSeparator{.}}%
+   {}%
+}
 
 \RequirePackage{caption}
-\isPreprints{%
+\ifthenelse{\equal{\@journal}{preprints} \OR \equal{\@journal}{preprintschicago} \OR \equal{\@journal}{preprintsapa} \OR \equal{\@arttype}{Supfile}}{%
 \captionsetup[figure]{position=bottom, 	labelfont={bf, small, stretch=1.17}, labelsep=period, textfont={small, stretch=1.17}, aboveskip=6pt, belowskip=-6pt, singlelinecheck=on, justification=justified}
 
 \captionsetup[scheme]{position=bottom,	labelfont={bf, small, stretch=1.17}, labelsep=period, textfont={small, stretch=1.17}, aboveskip=6pt, belowskip=-6pt, singlelinecheck=on, justification=justified}
 
 \captionsetup[listing]{position=top, 		labelfont={bf, small, stretch=1.17}, labelsep=period, textfont={small, stretch=1.17}, aboveskip=6pt, singlelinecheck=on, justification=justified}
+
+\captionsetup[lstlisting]{position=top, 	labelfont={bf, small, stretch=1.17}, labelsep=period, textfont={small, stretch=1.17}, aboveskip=6pt, singlelinecheck=on, justification=justified}
 
 \captionsetup[chart]{position=bottom, 	labelfont={bf, small, stretch=1.17}, labelsep=period, textfont={small, stretch=1.17}, aboveskip=6pt, belowskip=-6pt, singlelinecheck=on, justification=justified}
 
@@ -1510,12 +2099,16 @@
 \captionsetup[boxenv]{position=top, 		labelfont={bf, small, stretch=1.17}, labelsep=period, textfont={small, stretch=1.17}, aboveskip=6pt, singlelinecheck=on, justification=justified}
 
 \captionsetup[graph]{position=bottom, 	labelfont={bf, small, stretch=1.17}, labelsep=period, textfont={small, stretch=1.17}, aboveskip=6pt, belowskip=-6pt, singlelinecheck=on, justification=justified}
+
+
 }{
 \captionsetup[figure]{position=bottom, 	labelfont={bf, small, stretch=1.17}, labelsep=period, textfont={small, stretch=1.17}, aboveskip=6pt, belowskip=-6pt, singlelinecheck=off, justification=justified}
 
 \captionsetup[scheme]{position=bottom,	labelfont={bf, small, stretch=1.17}, labelsep=period, textfont={small, stretch=1.17}, aboveskip=6pt, belowskip=-6pt, singlelinecheck=off, justification=justified}
 
 \captionsetup[listing]{position=top, 		labelfont={bf, small, stretch=1.17}, labelsep=period, textfont={small, stretch=1.17}, aboveskip=6pt, singlelinecheck=off, justification=justified}
+
+\captionsetup[lstlisting]{position=top, 	labelfont={bf, small, stretch=1.17}, labelsep=period, textfont={small, stretch=1.17}, aboveskip=6pt, singlelinecheck=off, justification=justified}
 
 \captionsetup[chart]{position=bottom, 	labelfont={bf, small, stretch=1.17}, labelsep=period, textfont={small, stretch=1.17}, aboveskip=6pt, belowskip=-6pt, singlelinecheck=off, justification=justified}
 
@@ -1526,10 +2119,120 @@
 \captionsetup[graph]{position=bottom, 	labelfont={bf, small, stretch=1.17}, labelsep=period, textfont={small, stretch=1.17}, aboveskip=6pt, belowskip=-6pt, singlelinecheck=off, justification=justified}
 }
 
-%% Non-floating figure block with long caption (\captionof{figure}{...}).
-%% TL2026 + \DocumentMetadata: use float tagging sockets (PDF/UA-2).
-%% TL2023 / no tagging: \UseTaggingSocket may be undefined -- skip safely.
-\newcommand{\mdpi@tagsocket}[1]{\ifdefined\UseTaggingSocket\UseTaggingSocket{#1}\fi}
+\newcommand{\mdpi@table@afterskip}{%
+  \ifvmode
+    \@nobreakfalse
+    \ifdim\lastskip>\z@
+      \@tempskipb\lastskip
+      \unskip
+      \kern-6pt
+      \vskip\@tempskipb
+    \else
+      \kern-6pt
+    \fi
+  \fi
+}
+\ifdef{\AddToHook}{%
+  \AddToHook{env/table/after}{\mdpi@table@afterskip}%
+  \AddToHook{env/table*/after}{\mdpi@table@afterskip}%
+}{%
+  \AfterEndEnvironment{table}{\mdpi@table@afterskip}%
+  \AfterEndEnvironment{table*}{\mdpi@table@afterskip}%
+}
+
+%% Preprints/Supfile: \centering only in \@floatboxreset; restore justify after [H].
+\newcommand{\mdpi@restore@justify}{%
+  \ifvmode\else\par\fi
+  \leftskip\z@skip
+  \rightskip\z@skip
+  \parfillskip=\z@ \@plus 1fil\relax
+}
+\newcommand{\mdpi@install@wide@floatcenter}{%
+  \ifdef{\AddToHook}{%
+    \AddToHook{cmd/@floatboxreset/after}{\centering}%
+    \AddToHook{env/figure/after}{\mdpi@restore@justify}%
+    \AddToHook{env/figure*/after}{\mdpi@restore@justify}%
+    \AddToHook{env/table/after}{\mdpi@restore@justify}%
+    \AddToHook{env/table*/after}{\mdpi@restore@justify}%
+    \AddToHook{env/listing/after}{\mdpi@restore@justify}%
+    \AddToHook{env/listing*/after}{\mdpi@restore@justify}%
+    \AddToHook{env/scheme/after}{\mdpi@restore@justify}%
+    \AddToHook{env/scheme*/after}{\mdpi@restore@justify}%
+    \AddToHook{env/chart/after}{\mdpi@restore@justify}%
+    \AddToHook{env/chart*/after}{\mdpi@restore@justify}%
+    \AddToHook{env/graph/after}{\mdpi@restore@justify}%
+    \AddToHook{env/graph*/after}{\mdpi@restore@justify}%
+    \AddToHook{env/boxenv/after}{\mdpi@restore@justify}%
+    \AddToHook{env/boxenv*/after}{\mdpi@restore@justify}%
+    \AddToHook{env/longfigurecaption/after}{\mdpi@restore@justify}%
+  }{%
+    \appto\@floatboxreset{\centering}%
+    \AfterEndEnvironment{figure}{\mdpi@restore@justify}%
+    \AfterEndEnvironment{figure*}{\mdpi@restore@justify}%
+    \AfterEndEnvironment{table}{\mdpi@restore@justify}%
+    \AfterEndEnvironment{table*}{\mdpi@restore@justify}%
+    \AfterEndEnvironment{listing}{\mdpi@restore@justify}%
+    \AfterEndEnvironment{listing*}{\mdpi@restore@justify}%
+    \AfterEndEnvironment{scheme}{\mdpi@restore@justify}%
+    \AfterEndEnvironment{scheme*}{\mdpi@restore@justify}%
+    \AfterEndEnvironment{chart}{\mdpi@restore@justify}%
+    \AfterEndEnvironment{chart*}{\mdpi@restore@justify}%
+    \AfterEndEnvironment{graph}{\mdpi@restore@justify}%
+    \AfterEndEnvironment{graph*}{\mdpi@restore@justify}%
+    \AfterEndEnvironment{boxenv}{\mdpi@restore@justify}%
+    \AfterEndEnvironment{boxenv*}{\mdpi@restore@justify}%
+    \AfterEndEnvironment{longfigurecaption}{\mdpi@restore@justify}%
+  }%
+}
+\isPreprints{\mdpi@install@wide@floatcenter}{\isSupfile{\mdpi@install@wide@floatcenter}{}}
+
+%% Consecutive [H] / longfigurecaption: collapse to 12pt.
+\newif\ifmdpi@floatskip
+\newcommand{\mdpi@floatskip@before}{%
+  \par
+  \@nobreakfalse
+  \ifmdpi@floatskip
+    \global\mdpi@floatskipfalse
+  \else
+    \addvspace{12pt}%
+  \fi
+}
+\newcommand{\mdpi@floatskip@after}{%
+  \par
+  \@nobreakfalse
+  \addvspace{12pt}%
+  \nointerlineskip
+  \global\mdpi@floatskiptrue
+}
+\ifdef{\AddToHook}{%
+  \AddToHook{para/begin}{\global\mdpi@floatskipfalse}%
+}{}
+
+%% Longfigurecaption environment
+\newif\ifmdpi@lfc
+\renewcommand*\caption@aboveskip{%
+  \ifmdpi@lfc
+    \par
+    \nopagebreak
+  \fi
+  \vskip\abovecaptionskip
+}
+\NewDocumentEnvironment{longfigurecaption}{}
+ {%
+  \mdpi@floatskip@before
+  \nopagebreak
+  \begingroup
+  \mdpi@lfctrue
+  \parindent\z@
+  \def\@captype{figure}
+  \captionsetup{belowskip=0pt,parbox=none}%
+  \ignorespaces
+ }
+ {%
+  \par
+  \endgroup
+  \mdpi@floatskip@after
+ }
 
 %% For table footnotes
 \newsavebox{\@justcentbox}
@@ -1537,6 +2240,34 @@
 \sbox \@justcentbox{#1}
 \ifdim \wd \@justcentbox >\hsize #1
 \else \centerline{#1} \fi
+}
+%% Table footer
+\newsavebox{\mdpi@tablefooter@box}
+\newcommand{\mdpi@tablefooter@journal}[1]{%
+  \parfillskip=\z@ plus 1fil
+  \noindent #1\par
+}
+\newcommand{\mdpi@tablefooter@preprint}[1]{%
+  \sbox{\mdpi@tablefooter@box}{#1}%
+  \ifdim\wd\mdpi@tablefooter@box>\textwidth
+    \mdpi@restore@justify
+    \parfillskip=\z@ plus 1fil
+    \noindent #1\par
+  \else
+    \noindent\hb@xt@\textwidth{\hfil #1\hfil}\par
+  \fi
+}
+\NewDocumentCommand{\tablefooter}{+m}{%
+  \par
+  \begingroup
+    \parindent\z@
+    \small
+    \isPreprints
+      {\mdpi@tablefooter@preprint{#1}}
+      {\isSupfile
+        {\mdpi@tablefooter@preprint{#1}}
+        {\mdpi@tablefooter@journal{#1}}}%
+  \endgroup
 }
 
 %% For text alignment in tables
@@ -1588,24 +2319,19 @@
 		      \vspace{2pt}Version {\@ \today} submitted to {\em \journalname}%
 			}{%
 			\ifthenelse{\equal{\@arttype}{Supfile}}{%
-			{\em \journalname} {\bfseries \@pubyear}, {\em \@pubvolume}, %
-			\ifthenelse{\equal{\@continuouspages}{\@empty}}{%
-				\@articlenumber. %
-				}{%
-				S\@firstpage\ifnumcomp{\getpagerefnumber{LastPage}}{=}{\@firstpage}{}{--S\pageref*{LastPage}}. %
-				}%
-			{\url{https://doi.org/\@doinum}}%
+			{\em \journalname} {\bfseries \@pubyear}. {\url{https://doi.org/\@doinum}}%
 			}{%
 			{\null\vspace{2pt}\em\journalname\ }{\bfseries\@pubyear}, {\em \@pubvolume}%
 			\ifthenelse{\equal{\@continuouspages}{\@empty}}{%
 				, \@articlenumber%
 				}{}%
 			}%
-			}\\%
+			\\%
 			\isPreprints{}{%
 			\rule{\fulllength}{0.4pt}%
 			}%
 		}%
+	}%
 	}
 	
 \rhead{%
@@ -1635,10 +2361,12 @@
 \isBookContribution{%
     }{%
       \isPreprints{}{%
+        \isSupfile{}{%
         \rfoot{%
 	   \fontsize{8}{8}\selectfont%
 	  {\url{https://doi.org/\@doinum}}%
      }
+        }%
   }
 }
 
@@ -1658,6 +2386,12 @@
 	\RequirePackage{draftwatermark}
 	\SetWatermarkText{RETRACTED}
 	\SetWatermarkScale{0.8}
+	\@ifpackagelater{draftwatermark}{2020/10/01}
+	 {% v3.x draws in shipout/background
+	  \RemoveFromHook{shipout/background}[draftwatermark]%
+	  \AddToHook{shipout/foreground}{\draftwatermark@print{\draftwatermark@markcmd}}%
+	 }
+	 {}%
 	\fancypagestyle{plain}{
 	\fancyhf{}
 	\fancyfoot[L]{
@@ -1687,9 +2421,12 @@
 \renewcommand\@biblabel[1]{#1.\hfill}
 \def\thebibliography#1{
 \emergencystretch 2em
+\@ifundefined{mdpi@ttl@addcontentsline@orig}{}{\let\ttl@addcontentsline\mdpi@ttl@addcontentsline@orig}%
 \titleformat {\section} [block] {\raggedright \fontsize{12}{12}\selectfont\bfseries} {} {0pt} {}
-     \isBookContribution{}{% to remove the sectin from the TOC in books
-	\section{\@reftitle}
+     \isBookContribution{}{% 
+	\@ifundefined{phantomsection}{}{\phantomsection}%
+	\addcontentsline{toc}{section}{\@reftitle}%
+	\section*{\@reftitle}%
 }
 \fontsize{9}{11}\selectfont
 \list{{\arabic{enumi}}}{\def\makelabel##1{\hss{##1}}
@@ -1722,7 +2459,6 @@
         \ifthenelse{\equal{\@arttype}{Supfile}}{%
 		}{%
 		\ifthenelse{\equal{\@status}{submit}}{%
-		\fontdimen2\font=1.2pt
 			\raggedright\textbf{Copyright: }\copyright{} {\@ \the\year} by the \@authornum. %
 			Submitted to {\em\journalname} for possible open access publication under the terms and %
                    conditions of the %
@@ -1796,5 +2532,12 @@
   \newlength{\cellWidthY}
   \newlength{\cellWidthZ}
  \newcommand{\PreserveBackslash}[1]{\let\temp=\\#1\let\\=\temp} % For table column setting in XML2PDF
+
+\ifmdpiunicodemaps
+  \InputIfFileExists{Definitions/unicode.tex}{}{%
+    \PackageError{mdpi}{Missing Definitions/unicode.tex}{%
+      Install the MDPI Definitions bundle beside the main .tex file.}%
+  }%
+\fi
 
 \endinput

@@ -1,45 +1,5 @@
-%%% ====================================================================
-%%%  @BibTeX-style-file{
-%%%     author          = "Glenn Paulley",
-%%%     version         = "4",
-%%%     date            = "28 August 1992",
-%%%     time            = "10:23:39 199",
-%%%     filename        = "chicago.bst",
-%%%     address         = "Data Structuring Group
-%%%                        Department of Computer Science
-%%%                        University of Waterloo
-%%%                        Waterloo, Ontario, Canada
-%%%                        N2L 3G1",
-%%%     telephone       = "(519) 885-1211",
-%%%     FAX             = "(519) 885-1208",
-%%%     checksum        = "26323 1654 5143 37417",
-%%%     email           = "gnpaulle@bluebox.uwaterloo.ca",
-%%%     codetable       = "ISO/ASCII",
-%%%     keywords        = "",
-%%%     supported       = "yes",
-%%%     abstract        = "A BibTeX bibliography style that follows the
-%%%                        `B' reference style of the 13th Edition of
-%%%                        the Chicago Manual of Style. A detailed
-%%%                        feature list is given below.",
-%%%     docstring       = "The checksum field above contains a CRC-16
-%%%                        checksum as the first value, followed by the
-%%%                        equivalent of the standard UNIX wc (word
-%%%                        count) utility output of lines, words, and
-%%%                        characters.  This is produced by Robert
-%%%                        Solovay's checksum utility.",
-%%%  }
-%%% ====================================================================
-%
 % "Chicago" BibTeX style, chicago.bst
 % ===================================
-%
-% BibTeX `chicago' style file for BibTeX version 0.99c, LaTeX version 2.09
-% Place it in a file called chicago.bst in the BibTeX search path.
-% You need to include chicago.sty as a \documentstyle option.
-% (Placing it in the same directory as the LaTeX document should also work.)
-% This "chicago" style is based on newapa.bst (American Psych. Assoc.)
-% found at ymir.claremont.edu.
-%
 %   Citation format: (author-last-name year)
 %             (author-last-name and author-last-name year)
 %             (author-last-name, author-last-name, and author-last-name year)
@@ -51,102 +11,7 @@
 %             (year) or (year,year)
 %             year or year,year
 %
-%   Reference list ordering: alphabetical by author or whatever passes
-%    for author in the absence of one.
-%
-% This BibTeX style has support for abbreviated author lists and for
-%    year-only citations.  This is done by having the citations
-%    actually look like
-%
-%    \citeauthoryear{full-author-info}{abbrev-author-info}{year}
-%
-% The LaTeX style has to have the following (or similar)
-%
-%     \let\@internalcite\cite
-%     \def\fullcite{\def\citeauthoryear##1##2##3{##1, ##3}\@internalcite}
-%     \def\fullciteA{\def\citeauthoryear##1##2##3{##1}\@internalcite}
-%     \def\shortcite{\def\citeauthoryear##1##2##3{##2, ##3}\@internalcite}
-%     \def\shortciteA{\def\citeauthoryear##1##2##3{##2}\@internalcite}
-%     \def\citeyear{\def\citeauthoryear##1##2##3{##3}\@internalcite}
-%
-% These TeX macro definitions are found in chicago.sty. Additional
-% commands to manipulate different components of a citation can be defined
-% so that, for example, you can list author's names without parentheses
-% if using a citation as a noun or object in a sentence.
-%
-% This file was originally copied from newapa.bst at ymir.claremont.edu.
-%
-% Features of mdpi_chicago.bst, updated on December 17, 2024:
-% =======================
-%
-% - full names used in citations, but abbreviated citations are available
-%   (see above)
-% - if an entry has a "month", then the month and year are also printed
-%   as part of that bibitem.
-% - all conjunctions use "and" instead of "\&"
-% - major modification from Chicago Manual of Style (13th ed.) is that
-%   only the first author in a reference appears last name first-
-%   additional authors appear as J. Q. Public.
-% - pages are listed as "pp. xx-xx" in all entry types except
-%   article entries.
-% - book, inbook, and manual use "location: publisher" (or organization)
-%   for address and publisher. All other types list publishers separately.
-% - "pp." are used to identify page numbers for all entry types except
-%   articles.
-% - organization is used as a citation label if neither author nor editor
-%   is present (for manuals).
-% - "et al." is used for long author and editor lists, or when "others"
-%   is used.
-%
-% Modifications and bug fixes from newapa.bst:
-% ===========================================
-%
-%   - added month, year to bib entries if month is present
-%   - fixed bug with In proceedings, added necessary comma after title
-%   - all conjunctions changed to "and" from "\&"
-%   - fixed bug with author labels in my.full.label: "et al." now is
-%        generated when "others" is an author name
-%   - major modification from Chicago Manual of Style (13th ed.) is that
-%     only the first author in a reference appears last name first-
-%     additional authors appear as J. Q. Public.
-%   - pages are listed as "pp. xx-xx" in all entry types except
-%     article entries. Unnecessary (IMHO) "()" around page numbers
-%     were removed, and page numbers now don't end with a period.
-%   - created chicago.sty for use with this bibstyle (required).
-%   - fixed bugs in FUNCTION {format.vol.num.pages} for missing volume,
-%     number, and /or pages. Renamed to format.jour.vol.
-%   - fixed bug in formatting booktitles: additional period an error if
-%     book has a volume.
-%   - fixed bug: editors usually given redundant period before next clause
-%     (format.editors.dot) removed.
-%   - added label support for organizations, if both author and editor
-%     are missing (from alpha.bst). If organization is too long, then
-%     the key field is used for abbreviated citations.
-%   - In proceedings or books of several volumes, no comma was written
-%     between the "Volume x" and the page numbers (this was intentional
-%     in newapa.bst). Fixed.
-%   - Some journals may not have volumes/numbers, only month/year (eg.
-%     IEEE Computer). Fixed bug in article style that assumed volume/number
-%     was always present.
-%
-% Original documentation for newapa.sty:
-% =====================================
-%
-% This version was made by modifying the master file made by
-% Oren Patashnik (PATASHNIK@SCORE.STANFORD.EDU), and the 'named' BibTeX
-% style of Peter F. Patel-Schneider.
-%
-% Copyright (C) 1985, all rights reserved.
-% Copying of this file is authorized only if either
-% (1) you make absolutely no changes to your copy, including name, or
-% (2) if you do make changes, you name it something other than 'newapa.bst'.
-% There are undoubtably bugs in this style.  If you make bug fixes,
-% improvements, etc.  please let me know.  My e-mail address is:
-%    spencer@cgrg.ohio.state.edu or 71160.3141@compuserve.com
-%
-% This style was made from 'plain.bst', 'named.bst', and 'apalike.bst',
-% with lots of tweaking to make it look like APA style, along with tips
-% from Young Ryu and Brian Reiser's modifications of 'apalike.bst'.
+%    Features of mdpi_chicago.bst, updated on December 11, 2026
 
 ENTRY
   { address
@@ -160,6 +25,7 @@ ENTRY
     institution
     journal
     key
+    language
     month
     note
     number
@@ -185,7 +51,8 @@ FUNCTION {init.state.consts}
   #3 'after.block :=
 }
 
-STRINGS { s t u }
+STRINGS { s t u pfrom pto prange }
+INTEGERS { pr.i pr.len pr.dash }
 
 FUNCTION {output.nonnull}
 { 's :=
@@ -383,7 +250,7 @@ INTEGERS { nameptr namesleft numnames }
 %
 % Format bibliographical entries with the first author last name first,
 % and subsequent authors with initials followed by last name.
-% All names are formatted in this routine.
+% At most 10 names; the 11th and later become et al.
 %
 FUNCTION {format.names}
 { 's :=
@@ -397,7 +264,15 @@ FUNCTION {format.names}
         {s nameptr "{ff~}{vv~}{ll}{, jj}" format.name$ 't := }
       if$
       nameptr #1 >
-        { namesleft #1 >
+        { nameptr #10
+          #1 + =
+          numnames #10
+          > and
+            { "others" 't :=
+              #1 'namesleft := }
+            'skip$
+          if$
+          namesleft #1 >
               { ", " * t * }
               { numnames #2 >
                   { "," * }
@@ -452,7 +327,7 @@ FUNCTION {my.full.label}
 FUNCTION {format.names.fml}
 %
 % Format names in "familiar" format, with first initial followed by
-% last name. Like format.names, ALL names are formatted.
+% last name. Like format.names, at most 10 names then et al.
 %
 { 's :=
   #1 'nameptr :=               % nameptr = 1;
@@ -463,7 +338,15 @@ FUNCTION {format.names.fml}
     { s nameptr "{f.~}{vv~}{ll}{, jj}" format.name$ 't :=
 
       nameptr #1 >
-        { namesleft #1 >
+        { nameptr #10
+          #1 + =
+          numnames #10
+          > and
+            { "others" 't :=
+              #1 'namesleft := }
+            'skip$
+          if$
+          namesleft #1 >
               { ", " * t * }
                { numnames #2 >
                     { "," * }
@@ -472,7 +355,6 @@ FUNCTION {format.names.fml}
                   t "others" =
                         { " et~al." * }
                         { " and " * t * }
-%                       { " \& " * t * }
                       if$
                 }
                if$
@@ -574,6 +456,77 @@ FUNCTION {n.dashify}
       if$
     }
   while$
+}
+
+FUNCTION {is.digits}
+{ duplicate$ empty$
+    { pop$ #0 }
+    { 'u :=
+      #1 'pr.i :=
+      u text.length$ 'pr.len :=
+      #1
+        { pr.i pr.len > not }
+        { u pr.i #1 substring$ chr.to.int$
+          duplicate$ "0" chr.to.int$ <
+          swap$ "9" chr.to.int$ >
+          or
+            { pop$ #0
+              pr.len #1 + 'pr.i := }
+            { pr.i #1 + 'pr.i := }
+          if$
+        }
+      while$
+    }
+  if$
+}
+
+FUNCTION {compress.page.range}
+{ 'prange :=
+  prange empty$
+    { "" }
+    { #1 'pr.i :=
+      prange text.length$ 'pr.len :=
+      #0 'pr.dash :=
+        { pr.i pr.len #1 - > not
+          pr.dash #0 = and }
+        { prange pr.i #2 substring$ "--" =
+            { pr.i 'pr.dash := }
+            { pr.i #1 + 'pr.i := }
+          if$
+        }
+      while$
+      pr.dash #0 =
+        { prange }
+        { prange #1 pr.dash #1 - substring$ 'pfrom :=
+          prange pr.dash #2 + global.max$ substring$ 'pto :=
+          pfrom is.digits
+          pto is.digits
+          and
+          pfrom text.length$ pto text.length$ = and
+          pfrom text.length$ #1 > and
+            { #1 'pr.i :=
+              pfrom text.length$ 'pr.len :=
+                { pr.i pr.len > not
+                  pfrom pr.i #1 substring$
+                  pto pr.i #1 substring$
+                  = and }
+                { pr.i #1 + 'pr.i := }
+              while$
+              pr.i #1 =
+                { prange }
+                { pr.i pr.len >
+                    { prange }
+                    { pfrom "--" * pto pr.i global.max$ substring$ * }
+                  if$
+                }
+              if$
+            }
+            { prange }
+          if$
+        }
+      if$
+    }
+  if$
 }
 
 FUNCTION {format.btitle}
@@ -681,46 +634,31 @@ FUNCTION {format.pages}
 { pages empty$
   { "" }
   { pages multi.page.check
-	{ "pp.\ " pages n.dashify tie.or.space.connect } % gnp - removed ()
+	{ "pp.\ " pages n.dashify compress.page.range tie.or.space.connect }
 	{ "pp.\ " pages tie.or.space.connect }
     if$
   }
   if$
 }
 
-% By Young (and Spencer)
-% GNP - fixed bugs with missing volume, number, and/or pages
-%
-% Format journal, volume, number, pages for article types.
-%
+% Format journal, volume, pages for article types.
+% No issue/number; volume upright, followed by a colon before pages.
 FUNCTION {format.jour.vol}
 { journal empty$
     { "no journal in " cite$ * warning$
       "" }
     { journal emphasize.space }
-    if$
-  number empty$
-    { volume empty$
-       { "no number and no volume in " cite$ * warning$
-         "" * }
-       { "~{\em " * Volume * "}" * }
-      if$
-    }
-    { volume empty$
-      {"no volume for " cite$ * warning$
-       "~(" * number * ")" * }
-      { "~" *
-        volume emphasize.space
-        "(" * number * ")" * * }
-      if$
-    }
+  if$
+  volume empty$
+    { skip$ }
+    { "~" * volume * }
   if$
   pages empty$
-    {"page numbers missing in " cite$ * warning$
-     "" * } % gnp - place a null string on the stack for output
-    { duplicate$ empty$
-      { pop$ format.pages }
-      { ", " *  pages n.dashify * } % gnp - removed pp. for articles
+    { "page numbers missing in " cite$ * warning$
+      "" * }
+    { volume empty$
+        { ", " * pages n.dashify compress.page.range * }
+        { ": " * pages n.dashify compress.page.range * }
       if$
     }
   if$
@@ -1009,11 +947,48 @@ FUNCTION {output.bibitem}
   before.all 'output.state :=
 }
 
-%% For printing DOI numbers (it is a hyperlink but printed in black)
+%% [CrossRef] text, link target is the DOI. \href{URL}{text}; [CrossRef]
 FUNCTION {formatfull.doi}
 { doi empty$
   { ""  }
-  {"{\url{https://doi.org/" doi * "}}" * }
+  {"{[\href{https://doi.org/" doi * "}{CrossRef}]}" * }
+  if$
+}
+
+%% Journal/conference papers: "(In Chinese)" before DOI.
+%% Period after the closing paren only if something follows (e.g. DOI).
+FUNCTION {format.language}
+{ language empty$
+    { "" }
+    { language "l" change.case$ "english" =
+        { "" }
+        { language "l" change.case$ "en" =
+            { "" }
+            { "(In " language "t" change.case$ * ")" * }
+          if$
+        }
+      if$
+    }
+  if$
+}
+
+FUNCTION {fin.entry.after.doi}
+{ doi empty$
+    { add.period$ write$ newline$ }
+    { write$ newline$ }
+  if$
+}
+
+FUNCTION {output.language.and.doi}
+{ format.language output
+  doi empty$
+    { format.language empty$
+        { add.period$ write$ newline$ }
+        { write$ newline$ }
+      if$ }
+    { new.sentence
+      formatfull.doi output
+      write$ newline$ }
   if$
 }
 
@@ -1037,8 +1012,8 @@ FUNCTION {article}
   if$
   new.block
   note output
-  formatfull.doi output
-  fin.entry
+  new.sentence
+  output.language.and.doi
 }
 
 FUNCTION {book}
@@ -1073,7 +1048,7 @@ FUNCTION {book}
   new.block
   note output
   formatfull.doi output
-  fin.entry
+  fin.entry.after.doi
 }
 
 FUNCTION {booklet}
@@ -1090,7 +1065,7 @@ FUNCTION {booklet}
   new.block
   note output
   formatfull.doi output
-  fin.entry
+  fin.entry.after.doi
 }
 
 FUNCTION {inbook}
@@ -1129,7 +1104,7 @@ FUNCTION {inbook}
   new.block
   note output
   formatfull.doi output
-  fin.entry
+  fin.entry.after.doi
 }
 
 FUNCTION {incollection}
@@ -1161,7 +1136,7 @@ FUNCTION {incollection}
   new.block
   note output
   formatfull.doi output
-  fin.entry
+  fin.entry.after.doi
 }
 
 FUNCTION {inproceedings}
@@ -1191,8 +1166,8 @@ FUNCTION {inproceedings}
   if$
   new.block
   note output
-  formatfull.doi output
-  fin.entry
+  new.sentence
+  output.language.and.doi
 }
 
 FUNCTION {conference} { inproceedings }
@@ -1222,7 +1197,7 @@ FUNCTION {manual}
   new.block
   note output
   formatfull.doi output
-  fin.entry
+  fin.entry.after.doi
 }
 
 FUNCTION {mastersthesis}
@@ -1241,7 +1216,7 @@ FUNCTION {mastersthesis}
   new.block
   note output
   formatfull.doi output
-  fin.entry
+  fin.entry.after.doi
 }
 
 FUNCTION {misc}
@@ -1256,7 +1231,7 @@ FUNCTION {misc}
   new.block
   note output
   formatfull.doi output
-  fin.entry
+  fin.entry.after.doi
 }
 
 FUNCTION {phdthesis}
@@ -1275,7 +1250,7 @@ FUNCTION {phdthesis}
   new.block
   note output
   formatfull.doi output
-  fin.entry
+  fin.entry.after.doi
 }
 
 FUNCTION {proceedings}
@@ -1300,7 +1275,7 @@ FUNCTION {proceedings}
   new.block
   note output
   formatfull.doi output
-  fin.entry
+  fin.entry.after.doi
 }
 
 FUNCTION {techreport}
@@ -1320,7 +1295,7 @@ FUNCTION {techreport}
   new.block
   note output
   formatfull.doi output
-  fin.entry
+  fin.entry.after.doi
 }
 
 FUNCTION {unpublished}
