@@ -63,3 +63,6 @@ Within the AIST++ calibration set, every fifth sorted choreography group beginni
 
 % Method
 The computation used two NVIDIA RTX A6000 devices, one per process, PyTorch 2.6.0 and CUDA 12.4. We accumulated calibration statistics and correction metrics in double precision. The timing experiment used single precision for both the imputer and the correction. For paired timing on the first AIST++ split and first seed we used the first 32 calibration windows for the 96-frame limb and 48-frame whole-body conditions. We alternated the order of the base and corrected passes, discarded ten warm-up pairs and recorded 50 pairs with CUDA events. The timings exclude data loading and host-to-device transfer.
+
+% Reproduction
+A standalone NumPy implementation in the supplement takes masked predictions and calibration references as inputs. It enumerates gaps directly and requires no neural network library. On 16 synthetic fits covering 576 calibration windows, the maximum absolute difference from the experimental pipeline was below $3\times10^{-15}$ for both $\eta$ and the gains. Across all 512 masks of a nine-frame trajectory, the largest coordinate difference was below $10^{-15}$.

@@ -86,6 +86,11 @@
 
 ## 工作记录
 
+### 2026-12-15 · Codex · 发布仅依赖 NumPy 的拟合与推理示例
+
+- [参考实现](../fractional_motion_repair/reproduction/boundary/numpy_mbc.py)通过逐个缺失区间计算修正，从完整校准窗口拟合后，只给预测、观测和可见掩码即可修正任意新窗口。保留已冻结实验程序，便于独立核对。
+- [检查](../fractional_motion_repair/results/revision/boundary_portable_checks.json)覆盖不等序列长度、单侧缺口、单点缺失、全隐藏关节和空速度。16 次拟合、576 个合成校准窗口与 512 种推理掩码同正式程序比对通过。独立解压代码包后 9 项 CPU 示例及测试退出码均为 0。
+
 ### 2026-12-15 · Codex · 补充 Weber 问题的联系并完成 AIST++ 转移评分
 
 - [理论部分](../submission_mathematics/sections/04_minimax.tex)把单深度的误差极小化写成平面中的直线选址问题。[相关工作](../submission_mathematics/sections/02_related_work.tex)说明经典 Weiszfeld 松弛步长及零距离处理，明确新结论对应统计量固定时所有可行向量集合的最坏损失。

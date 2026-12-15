@@ -2,7 +2,28 @@
 
 This archive contains the method, aggregate results, checks and figure scripts. Run the examples from the directory containing `fractional_motion_repair`. The files are organized by what a reader needs to reproduce. Python 3.12 is recommended.
 
-## 1. Run the worked example
+## 1. Fit a correction without a neural training pipeline
+
+The file `fractional_motion_repair/reproduction/boundary/numpy_mbc.py` is a standalone NumPy implementation. Run it directly for a synthetic example, or put it next to your Python script. It fits and applies the same rule without loading any weights. The experiment used the PyTorch and NumPy routines in `src`.
+
+Each calibration window contains a sequence identifier, complete reference coordinates, a Boolean visibility mask, and the frozen prediction on that masked input. Coordinates are arrays of shape (frames, joints, coordinates). Masks have shape (frames, joints) and mark visible positions with True. The identifier joins windows from the same sequence for weighting. Within each condition every calibration sequence must contain at least one eligible junction. Use a complete reference only for fitting. Keep training and calibration inputs separate from evaluation sequences. Normalize the coordinates consistently. A centered root excluded from scoring is treated as visible at zero.
+
+```python
+from numpy_mbc import Profile, Window, calibrate
+from dataclasses import asdict
+import json
+
+# lists_of_windows maps each condition to a list of Window instances.
+# For example, Window(sequence_id, reference, visible, frozen_output).
+fitted = calibrate(lists_of_windows, positive_condition_weights)
+saved = json.dumps(asdict(fitted))
+restored = Profile(**json.loads(saved))
+corrected = restored.apply(observations, visibility, prediction)
+```
+
+Here `observations` may contain NaN in hidden positions and `prediction` may contain NaN in visible positions. The gain list starts with a zero sentinel. Depths outside the list and unanchored gaps receive zero change. For the paper, use four limb conditions with weight 1/8 each and two whole-body conditions with weight 1/4 each. Every fitted curve is specific to the imputer, checkpoint and calibration set used to construct it. Do not assume that an imported curve protects other data.
+
+### Replay the worked example
 
 With NumPy and PyTorch installed, run the following command.
 
@@ -12,7 +33,7 @@ python fractional_motion_repair/reproduction/boundary/example.py
 
 It computes the four gains in Figure 1 and applies them to the eight missing frames. The gains are 0.8, 0.3, 0.3 and 0.1. The first and last corrected coordinates are 2.7 and 5.3. The program also checks invariance to arbitrary values in unused input slots.
 
-The methods in `fractional_motion_repair/src/boundary_correction.py` can be used without the training pipeline. The predictor and observation tensors have dimensions batch, frames, joints and coordinates. The Boolean observation mask has the first three dimensions, with True for a visible position. Use the same Cartesian frame, centering and scale for both tensors. For a sequence of T frames, pass a gain vector of length T with entry zero fixed to 0. Unsupported depths also receive 0. The correction function keeps the observed positions exactly. The velocity coefficient and the positive-depth gains must be estimated on calibration data before application.
+The batched PyTorch methods in `fractional_motion_repair/src/boundary_correction.py` can be used without the training pipeline. For these methods the predictor and observation tensors have dimensions batch, frames, joints and coordinates. The Boolean observation mask has the first three dimensions, with True for a visible position. Use the same Cartesian frame, centering and scale for both tensors. For a sequence of T frames, pass a gain vector of length T with entry zero fixed to 0. Unsupported depths also receive 0. The correction function keeps the observed positions exactly. The velocity coefficient and the positive-depth gains must be estimated on calibration data before application.
 
 ## 2. Verify the numerical results without downloading motion data
 
@@ -47,6 +68,7 @@ Files in `fractional_motion_repair/results/revision` have the prefix `boundary_`
 | manifest.json, diagnostics_manifest.json and pcr_manifest.json | Content hashes and provenance for each computation |
 | implementation_checks.json, theory_checks.json and fixed_field_checks.json | Synthetic checks of extremal examples, ordered optimization and transport |
 | paired_length_checks.json and metric_checks.json | Synthetic checks of both known lengths, the scoring code and invariance |
+| portable_checks.json | Synthetic agreement of the standalone and research implementations |
 
 The transfer counts use a tolerance of 1e−11 in the original normalized units. A positive change in raw error counts as an increase. The all_depth_bins rows sum the six separate distance ranges, excluding junctions. Units reuse trajectories and are descriptive. They are not independent observations. Each task includes sequences with support in every constituent duration.
 
@@ -63,10 +85,11 @@ python "$SRC/check_boundary_theory.py"
 python fractional_motion_repair/reproduction/boundary/check_fixed_fields.py
 python fractional_motion_repair/reproduction/boundary/check_paired_lengths.py
 python fractional_motion_repair/reproduction/boundary/check_metrics.py
+python fractional_motion_repair/reproduction/boundary/check_portable.py
 python "$SRC/reproduce_boundary.py" --smoke
 ```
 
-The first script enumerates candidate partitions for small bounded regressions and all 512 binary masks of a nine-frame sequence. The second checks extremal moment constructions, tail bounds and a linear-programming comparison. The third checks the two fixed-field constructions in 2048 generated cases. The fourth checks the paired-length envelope, angular feasibility and pairwise optimality in 512 generated cases. This optional envelope plays no role in fitting. The fifth computes all 11 metrics independently on both skeletons. It checks sequence weights, rigid changes of coordinates and invariance to unused inputs. Small floating-point differences are expected.
+The first script enumerates candidate partitions for small bounded regressions and all 512 binary masks of a nine-frame sequence. The second checks extremal moment constructions, tail bounds and a linear-programming comparison. The third checks the two fixed-field constructions in 2048 generated cases. The fourth checks the paired-length envelope, angular feasibility and pairwise optimality in 512 generated cases. This optional envelope plays no role in fitting. The fifth computes all 11 metrics independently on both skeletons. It checks sequence weights, rigid changes of coordinates and invariance to unused inputs. The sixth compares the standalone NumPy implementation with the research pipeline on 16 fitted profiles and 512 different visibility masks. Small floating-point differences are expected.
 
 ## 4. Refit and evaluate independently
 
