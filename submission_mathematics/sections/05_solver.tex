@@ -27,7 +27,10 @@ The supremum of a finite sum of independently variable terms over a product equa
 \end{proof}
 
 % Limitation
-The product models uncertainty about each group's summary independently. The junctions overlap the position strata in the actual data. We do not assume that a single skeleton simultaneously realizes all extremizers. Keeping $R$ in the \emph{objective} would generally change its optimizer even though the caps remain the same.
+The product models uncertainty about each group's summary independently. The junctions overlap the position strata in the actual data. We do not assume that a single skeleton simultaneously realizes all extremizers. Keeping $R$ in the \emph{objective} can change the optimum even when the caps remain the same.
+
+% Interpretation
+For example, let two equally weighted strata at a single depth have $(A,B,R)=(1,1/2,1/8)$ and $(1,1,1/2)$. The common cap is $1/2$. The average quadratic is minimized at $3/8$. On the protected interval the two finite-error envelopes reduce to $|1/8-w/2|-1/8$ and $|1/2-w|-1/2$. Their mean decreases up to $1/2$, where it reaches its minimum. We use the two-statistic objective because its coefficients add under pooling, a property used by the solver below.
 
 \subsection{A Linear-Time Solver}
 
@@ -38,7 +41,29 @@ The one-variable costs in Equation~\eqref{eq:program} are quadratic on individua
  u_I=\min_{d\in I}u_d,\qquad
  \ell_I=\operatorname{clip}_{[0,u_I]}\!\left(\frac{B_I}{2A_I}\right).
 \end{equation}
-Scan from shallow to deep. Push the next singleton onto a stack. Whenever the last two blocks $I,J$ satisfy $\ell_I<\ell_J$, replace them by their union, update the two sums and the minimum, and check again. After the scan, give every depth the level of its final block.
+Algorithm~\ref{alg:mbc} summarizes calibration and deployment. Each block stores its endpoints, the two sums and its smallest cap. Thus two blocks can be merged without rescanning their entries.
+
+\begin{algorithm}[t]
+\caption{Monotone boundary correction for a frozen imputer}\label{alg:mbc}
+\begin{algorithmic}[1]
+\Require A calibration set with complete reference positions, masks and condition weights
+\State Estimate $\eta$ by Equation~\eqref{eq:eta} from the eligible calibration sides.
+\State Construct the hidden-end shifts and transport them by Equation~\eqref{eq:transport}.
+\State Accumulate $A,B$ by condition and depth, and separately for the junctions.
+\State Compute $A_d,B_d$, the caps in Equation~\eqref{eq:jointcaps} and the supported length $D$.
+\State Initialize an empty stack and set all gains to zero.
+\For{$d=1,\ldots,D$}
+    \State Push the block $\{d\}$ with level given by Equation~\eqref{eq:block}.
+    \While{two or more blocks remain and the last level exceeds the preceding one}
+        \State Merge the last two blocks and recompute their common level.
+    \EndWhile
+\EndFor
+\For{each remaining block $I$}
+    \State Set $w_d=\ell_I$ for every $d\in I$.
+\EndFor
+\State Freeze $\eta$ and the gains. For a new gap recompute its shifts and use Equation~\eqref{eq:prediction}.
+\end{algorithmic}
+\end{algorithm}
 
 % Advantage
 \begin{Proposition}\label{prop:pava}

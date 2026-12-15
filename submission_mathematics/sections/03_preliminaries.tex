@@ -65,7 +65,7 @@ We set $w_d=0$ outside the supported depths. The ordering applies to the gains. 
 
 % Advantage
 \begin{Proposition}\label{prop:inference}
-For fixed mask and gains, the correction commutes with a common rigid change of coordinates applied to the observations and the missing predictions. It is independent of predictions at visible entries. If the missing predictions change by at most $\epsilon$ in Euclidean norm while the observations remain fixed, any missing position adjacent to a visible anchor changes by at most $(1-w_1)\epsilon$. Any corrected position at depth $d$ changes by at most $(1+w_d)\epsilon$.
+For a fixed mask, forecast coefficient and gains, the correction commutes with a common rigid change of coordinates applied to the observations and the missing predictions. It is independent of predictions at visible entries. If the missing predictions change by at most $\epsilon$ in Euclidean norm while the observations remain fixed, any missing position adjacent to a visible anchor changes by at most $(1-w_1)\epsilon$. Any corrected position at depth $d$ changes by at most $(1+w_d)\epsilon$.
 \end{Proposition}
 \begin{proof}
 A common translation cancels from each difference in Equations~\eqref{eq:velocity} and~\eqref{eq:proposal}. An orthogonal transformation acts linearly on every difference. Neither proposal reads a visible prediction. At depth one the output is a convex combination of its prediction and the available forecast, using the average if a singleton has two anchors. A run with no anchor retains its prediction. At each deeper anchored point, the change in the transported shift is a convex combination of negated endpoint perturbations. The triangle inequality gives the last bound.

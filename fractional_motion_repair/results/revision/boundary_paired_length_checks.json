@@ -1,0 +1,10 @@
+{
+  "role": "synthetic_paired_length_checks",
+  "seed": 104711,
+  "trials": 512,
+  "unchanged_interior_caps": 143,
+  "enlarged_interior_caps": 197,
+  "largest_descent_discrepancy": 7.66053886991358e-15,
+  "largest_increment_discrepancy": 8.881784197001252e-16,
+  "largest_inequality_violation": 1.7763568394002505e-15
+}

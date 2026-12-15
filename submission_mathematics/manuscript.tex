@@ -1,5 +1,6 @@
 % Submission source for Mathematics. Build using pdfLaTeX or XeLaTeX with BibTeX.
 \documentclass[mathematics,article,submit,moreauthors]{Definitions/mdpi}
+\usepackage{algorithm,algpseudocode}
 \firstpage{1}
 \makeatletter
 \setcounter{page}{\@firstpage}
@@ -37,7 +38,7 @@
 
 \abstract{\todo{Abstract to be completed from verified measurements.}}
 \keyword{skeletal motion imputation; robust optimization; isotonic regression; calibration; missing data}
-\MSC{90C17; 90C25; 65D05}
+\MSC{90C47; 90C17; 90C25}
 
 \begin{document}
 \thispagestyle{reviewfirst}
@@ -70,6 +71,10 @@
 \appendixtitles{yes}
 \appendixstart
 \appendix
+\providecommand{\theHProposition}{}
+\renewcommand{\theHProposition}{app.\arabic{proposition}}
+\providecommand{\theHproposition}{}
+\renewcommand{\theHproposition}{app.\arabic{proposition}}
 \renewcommand{\theHequation}{app.\arabic{equation}}
 \renewcommand{\theHtable}{app.\arabic{table}}
 \renewcommand{\theHfigure}{app.\arabic{figure}}

@@ -1,3 +1,28 @@
 \section{Discussion}\label{sec:discussion}
 
-\todo{W5: Interpretation of short learned memory scales, scope boundaries, single-band vs.\ multi-band comparison, eight-epoch budget limitation, parameterization dependence of learned kernel shapes, and dataset/window limitations.}
+\subsection{Which Information Determines the Step?}
+
+% Interpretation
+The usual reason to use a quadratic majorizer is that it is inexpensive to minimize. Here there is a second reason. Once the calibration pass has retained only $A$ and $B$, every proposed improvement on the bound can be contradicted by a collection of residuals and shifts with the same two numbers. The extremal construction identifies the missing information. As $R$ increases in Equation~\eqref{eq:witness}, the proposed shift becomes nearly perpendicular to the error, and the remainder in Lemma~\ref{lem:remainder} approaches zero. The construction quantifies the cost of discarding information about alignment.
+
+% Interpretation
+Two decisions should be distinguished. One is whether a gain can be ruled out because it might increase a group's loss. The other is how to choose among the remaining gains. Recording $R$ changes the predicted size of the reduction but leaves the first decision unchanged. This separation also follows from Corollary~\ref{cor:fixed} when all the proposed shifts can be stored. More information about the joint geometry of the errors and shifts can change the interval itself.
+
+% Trade-off
+The summary is sensitive to small nonzero residuals. A shift of fixed norm applied to an increasingly accurate prediction drives its contribution to $A$ upward. At zero error its exact cost is linear. The distinction follows from the norm, and can make the fitted profile conservative near zero. Replacing $r_i$ by a numerical floor in Equation~\eqref{eq:moments} can reduce the quadratic coefficient without a compensating change in the linear term. Lemma~\ref{lem:remainder} would then no longer justify the update.
+
+\subsection{What the Order Constraint Buys}
+
+% Interpretation
+Monotonicity encodes a preference for corrections that weaken with distance from observed motion. It couples decisions across depths. If the evidence at one depth rules out every positive gain, all deeper gains are zero, even when another condition would benefit from a positive update there. A fitted exponential has fewer degrees of freedom, but it cannot stop at an intermediate depth and remain positive at several shallower depths. A single unrestricted gain per depth has the opposite limitation. It can increase again where fewer windows supply observations.
+
+% Application
+For an existing imputation service, fitting requires complete reference trajectories that can be masked under the anticipated gap conditions. Inference then needs only two directional scans and a table lookup. The one-step forecasts are most useful when the motion close to an anchor is predictable from its immediately preceding displacement. A sharp turn, an impact or a noisy anchor can defeat that assumption. The fitted multiplier and gains reduce the influence of these proposals on average. They cannot detect that a particular occurrence is unreliable.
+
+\subsection{Transfer and Measurement Limits}
+
+% Limitation
+The guarantee concerns a weighted stratum. A single joint, a whole sequence or a new group can still have a larger error. Appendix~\ref{app:transfer} gives a quantitative condition for carrying a fitted gain to a different group. At a binding cap the margin can vanish. If shifts in motion style or tracking quality are expected, the calibration set should reflect those shifts. An independent dataset would be needed to assess a deployment protocol chosen after the present study.
+
+% Limitation
+Our measurements use artificial occlusions of normalized reference positions. In camera data, rapid motion can affect both the chance of occlusion and the noise in the last visible samples. Neither mechanism is encoded by drawing a uniformly placed block. The construction also requires no skeletal parameters, so a reduction in position error does not ensure that link lengths or foot contacts are preserved. A subsequent projection onto a kinematic model changes the displacement and would require a new loss calculation.

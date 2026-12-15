@@ -51,7 +51,7 @@ def load_tables(root, primary_only=False):
             require(key in SIZES and name == "boundary_" + key + ".csv" and key not in tables, name)
             file = root / name
             require(hashlib.sha256(file.read_bytes()).hexdigest() == evidence["sha256"], "Hash error in " + name)
-            table = pd.read_csv(file, float_precision="round_trip")
+            table = pd.read_csv(file)
             require(len(table) == evidence["rows"] == SIZES[key], "Incomplete table " + name)
             tables[key] = table
     need = set(SIZES) - ({"diagnostics", "pcr_training", "pcr_effects"} if primary_only else set())
@@ -179,6 +179,18 @@ def check(root, primary_only=False):
     manifest = objects(root, "boundary_manifest.json")
     n = validate_splits(tables, manifest)
     gap = validate_profiles(tables)
+    if all(item["role"] != "independent_refit" for item in manifest["splits"]):
+        source = objects(root, "boundary_training_archive.json")
+        archive = pd.DataFrame(source["training_receipts"]).set_index(KEY[1:], verify_integrity=True)
+        models = tables["fits"].query("dataset == 'aist'").set_index(KEY[1:])
+        require(len(archive) == 60 and set(archive.index) == set(models.index), "AIST++ roster mismatch")
+        archive = archive.loc[models.index]
+        require((archive.checkpoint_sha256 == models.checkpoint_sha256).all(), "Different AIST++ weights")
+        equal(archive.selected_epoch, models.epoch, "Archive checkpoint epoch")
+        require(archive.trained_epochs.sum() == source["epochs_checked"] == 8129, "Training length mismatch")
+        for item in manifest["splits"]:
+            if item["dataset"] == "aist":
+                require(item["input_hashes"]["d1b"] == source["archive_sha256"], "Archive mismatch")
     if not primary_only:
         pcr = objects(root, "boundary_pcr_manifest.json")
         diag = objects(root, "boundary_diagnostics_manifest.json")

@@ -38,6 +38,7 @@ Files in `fractional_motion_repair/results/revision` have the prefix `boundary_`
 | profiles.csv | Gains, caps, pooled quadratic and linear terms for depths 1 through 127 |
 | diagnostics.csv | Independent replay of the seven gain profiles on calibration windows |
 | training.csv | Training summaries for the LaFAN1 rotations |
+| training_archive.json | Archived AIST++ training provenance, selected epochs and checkpoint hashes for the 60 fixed predictors |
 | timing.csv | Paired timing experiment in milliseconds per 32 windows |
 | pcr_training.csv and pcr_effects.csv | Matched comparison with the adapted PCR-SAITS model |
 | manifest.json, diagnostics_manifest.json and pcr_manifest.json | Content hashes and provenance for each computation |
@@ -54,10 +55,12 @@ SRC=fractional_motion_repair/src
 python "$SRC/check_boundary_correction.py"
 python "$SRC/check_boundary_theory.py"
 python fractional_motion_repair/reproduction/boundary/check_fixed_fields.py
+python fractional_motion_repair/reproduction/boundary/check_paired_lengths.py
+python fractional_motion_repair/reproduction/boundary/check_metrics.py
 python "$SRC/reproduce_boundary.py" --smoke
 ```
 
-The first script enumerates candidate partitions for small bounded regressions and all 512 binary masks of a nine-frame sequence. The second checks extremal moment constructions, tail bounds and a linear-programming comparison. The third checks the two fixed-field constructions in 2048 generated cases. Small floating-point differences are expected.
+The first script enumerates candidate partitions for small bounded regressions and all 512 binary masks of a nine-frame sequence. The second checks extremal moment constructions, tail bounds and a linear-programming comparison. The third checks the two fixed-field constructions in 2048 generated cases. The fourth checks the paired-length envelope, angular feasibility and pairwise optimality in 512 generated cases. This optional envelope plays no role in fitting. The fifth computes all 11 metrics independently on both skeletons. It checks sequence weights, rigid changes of coordinates and invariance to unused inputs. Small floating-point differences are expected.
 
 ## 4. Refit and evaluate independently
 
