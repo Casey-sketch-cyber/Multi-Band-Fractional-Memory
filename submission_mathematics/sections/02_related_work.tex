@@ -22,7 +22,10 @@ A related concern in predictor post-processing is that a favorable overall score
 \subsection{Majorization, Moment Bounds and Ordered Optimization}
 
 % Background
-Quadratic upper bounds are standard tools in majorization--minimization~\cite{mm}. A bound that touches the objective at the current iterate need not be the best possible bound given the available information. To address this issue we use the moment approach to extremal inequalities~\cite{moment} and robust optimization~\cite{dro}. We construct vector pairs attaining or approaching the extremum, including the case of zero initial error. This step explains which loss of information is responsible for the conservatism of the update.
+The closest optimization problem is the Fermat--Weber problem of minimizing a weighted sum of distances. Weiszfeld's iteration replaces the distances by weighted quadratics~\cite{beck}. Ostresh~\cite{ostresh} studied variable step lengths. Vardi and Zhang~\cite{vardi} gave a modification that also handles iterates that coincide with data points. As we show in Section~\ref{sec:minimax}, one gain in our problem corresponds to locating a point on a line. This connection explains both the reciprocal-distance weights and the need to treat zero errors separately.
+
+% Challenge
+A quadratic majorizer that touches the loss at the current iterate~\cite{mm} need not be the best possible bound given the available information. We ask which improvements to that bound are possible after the individual distances have been discarded. We use the moment approach to extremal inequalities~\cite{moment} and robust optimization~\cite{dro}. Constructing vector pairs that attain or approach the extremum identifies precisely which information determines the admissible gain.
 
 % Advantage
 Once these bounds are available, the optimization belongs to the classical family of separable convex problems with chain constraints~\cite{best,pava}. We specialize the pooling rule to the resulting quadratic coefficients and unequal upper bounds. A second calculation uses the linearization gap from conditional gradient methods~\cite{fw}. For the ordered feasible set, a scan of prefix sums solves the linear subproblem exactly, even when the loss admits several subgradients.

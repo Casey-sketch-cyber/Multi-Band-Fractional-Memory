@@ -1,6 +1,6 @@
 # Citation checks for the Mathematics manuscript
 
-The 15 December 2026 bibliography contains 32 entries. The release check compares the citation keys in all included sections with both the BibTeX database and the compiled bibliography. Twenty-five DOI records were checked against [Crossref](https://api.crossref.org/) and the ISMIR record against [DataCite](https://api.datacite.org/). The six remaining items use the proceedings, conference archive or preprint record linked below.
+The 15 December 2026 bibliography contains 35 entries. The release check compares the citation keys in all included sections with both the BibTeX database and the compiled bibliography. Twenty-eight DOI records were checked against [Crossref](https://api.crossref.org/) and the ISMIR record against [DataCite](https://api.datacite.org/). The six remaining items use the proceedings, conference archive or preprint record linked below.
 
 These checks concern article identity and the use listed in the last column. The manuscript proves its claims about the correction. The project's aggregate tables supply the numerical evidence about transfer.
 
@@ -19,6 +19,9 @@ These checks concern article identity and the use listed in the last column. The
 | `saits` | [10.1016/j.eswa.2023.119619](https://doi.org/10.1016/j.eswa.2023.119619) | Underlying imputation architecture |
 | `witkin` | [10.1145/218380.218422](https://doi.org/10.1145/218380.218422) | Geometric editing of motion |
 | `pcr` | [10.1016/j.eswa.2026.134510](https://doi.org/10.1016/j.eswa.2026.134510) | Learned residual correction |
+| `beck` | [10.1007/s10957-014-0586-7](https://doi.org/10.1007/s10957-014-0586-7) | Quadratic majorizer and relaxation for the Weiszfeld step |
+| `ostresh` | [10.1287/opre.26.4.597](https://doi.org/10.1287/opre.26.4.597) | Variable step lengths in the Euclidean Weber problem |
+| `vardi` | [10.1007/PL00011435](https://doi.org/10.1007/PL00011435) | Coincident location and anchor in modified Weiszfeld iteration |
 | `mm` | [10.1198/0003130042836](https://doi.org/10.1198/0003130042836) | Majorization and minimization |
 | `moment` | [10.1137/s1052623401399903](https://doi.org/10.1137/s1052623401399903) | Moment problems for sharp inequalities |
 | `dro` | [10.1287/opre.2014.1314](https://doi.org/10.1287/opre.2014.1314) | Choice of ambiguity sets |
@@ -45,3 +48,4 @@ These checks concern article identity and the use listed in the last column. The
 - The two ACM Transactions on Graphics articles use article numbers 60 and 184. The [JSS article](https://www.jstatsoft.org/article/view/v032i05) uses pages 1–24 and the author's name is Jan de Leeuw. The [cluster inference article](https://facultysites.dss.ucdavis.edu/research/Cameron_Miller_JHR_2015_February.pdf) uses the name A. Colin Cameron.
 - The [AIST Dance DB conference paper](https://staff.aist.go.jp/m.goto/PAPER/ISMIR2019tsuchida.pdf) supplies the proceedings pagination. The [AIES article](https://dl.acm.org/doi/10.1145/3306618.3314287) includes the subtitle of Multiaccuracy.
 - The [PCR-SAITS article](https://www.sciencedirect.com/science/article/pii/S0957417426034147) was available online in 2026 and assigned to volume 334 (2027), article 134510. The comparison uses a documented adaptation of the method to motion data.
+- The [published survey](https://www.tau.ac.il/~becka/44.pdf) on Weiszfeld's method is in volume 164, January 2015. The same authors' [full text](https://ssabach.net.technion.ac.il/files/2015/12/BS2015.pdf) discusses relaxation by a factor up to two. The [variable-step paper](https://pubsonline.informs.org/doi/10.1287/opre.26.4.597) addresses iteration in a location problem. We cite these for the classical step and prove the information-dependent upper bound separately. We use the registered [Vardi and Zhang DOI](https://doi.org/10.1007/PL00011435) listed by [Rutgers](https://www.researchwithrutgers.org/en/publications/a-modified-weiszfeld-algorithm-for-the-fermat-weber-location-prob/).

@@ -33,7 +33,11 @@ $u^2-r^2=2r(u-r)+(u-r)^2$ with $u=\norm{e_i-wz_i}$. The terms with $r_i=0$ agree
 \end{proof}
 
 % Challenge
-Equation~\eqref{eq:remainder} is a quadratic majorization of the type used in majorization--minimization algorithms~\cite{mm}. The inequality alone leaves a practical question open. Could a more careful optimizer guarantee a larger gain using the same two statistics?
+The link to location problems can be made exact. For $s_i=\norm{z_i}>0$ put $a_i=\langle e_i,z_i\rangle/s_i^2$ and $b_i=\sqrt{r_i^2/s_i^2-a_i^2}$. Then
+\begin{equation}\label{eq:weber}
+ \norm{e_i-wz_i}=s_i\norm{(w,0)-(a_i,b_i)} .
+\end{equation}
+Terms with $s_i=0$ are constant. Thus a single gain locates a point on a line among planar sites with weights $\alpha_i s_i$. For $A,B>0$, the positive zero $B/A$ of $Q$ is twice its minimizing step $B/(2A)$. Such a factor of two is familiar from relaxed Weiszfeld steps~\cite{ostresh,beck}. The question here is whether a larger step could still be justified uniformly when only $A$ and $B$ are retained.
 
 \subsection{The Sharp Worst-Case Increment}\label{sec:sharp}
 

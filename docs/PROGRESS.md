@@ -86,6 +86,12 @@
 
 ## 工作记录
 
+### 2026-12-15 · Codex · 补充 Weber 问题的联系并完成 AIST++ 转移评分
+
+- [理论部分](../submission_mathematics/sections/04_minimax.tex)把单深度的误差极小化写成平面中的直线选址问题。[相关工作](../submission_mathematics/sections/02_related_work.tex)说明经典 Weiszfeld 松弛步长及零距离处理，明确新结论对应统计量固定时所有可行向量集合的最坏损失。
+- 新核对三篇文献，现共 35 篇。29 个 DOI 的印刷卷页与来源已核对，临时编译的文献表和 DOI 链接数一致。
+- AIST++ 五折全部 65 份评分收据生成。独立按条件与种子重算，SAITS 和 Patch 两个任务上的位置误差均下降。两个进程在 RTX A6000 上按原协议执行 LaFAN1 开发分区，仅涉及受试者 1–4。
+
 ### 2026-12-15 · Codex · 增加区间解与分区汇总的独立校验
 
 - [附录 A](../submission_mathematics/sections/appendix_a_proofs.tex)给出非增且逐点有界的区间极值公式。以 2048 个合成问题和 AIST++ 全部 60 份冻结校准记录核对栈解，后者最大绝对差为 3.33 × 10⁻¹⁶，校准保护组中没有误差增加超过 10⁻¹¹ 的情况。

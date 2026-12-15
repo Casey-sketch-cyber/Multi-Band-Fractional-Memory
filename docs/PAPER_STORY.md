@@ -61,7 +61,7 @@
 ## 7. 不作的主张
 
 - 不声称一般动作轨迹达到向量空间中的最坏情形，也不声称给定更多信息后仍是最紧上限。
-- 不把通用 PAVA、相切不等式、已有插值方法或已有补全器当作原创贡献。
+- 不把通用 PAVA、Weiszfeld 类步长、相切不等式、已有插值方法或已有补全器当作原创贡献。
 - 不把全身根相对姿态恢复说成绝对世界坐标跟踪。不得把 AIST++ 的已使用分区或 LaFAN1 的开发受试者称作未触碰的独立确证。
 - 不将原稿的分数阶或筛选结果挪作新方法的证据。完整披露表现较强的消融、未改善指标和之前的期刊投稿历史。
 
@@ -78,7 +78,7 @@
 | 外层比较与运动代价 | 同目录 boundary_scores.csv、boundary_effects.csv 和 boundary_splits.csv | 待核 |
 | 代价与训练 | 同目录 boundary_timing.csv、boundary_training.csv、boundary_manifest.json | 待核 |
 | 同骨干近邻方法 | 同目录 boundary_pcr_effects.csv、boundary_pcr_training.csv 与 boundary_pcr_manifest.json | 待核 |
-| 文献 | submission_mathematics/references.bib | [32 条来源](../submission_mathematics/CITATION_VERIFICATION.md)，26 条通过 DOI 元数据交叉核对，6 条使用会议、预印本与软件来源 |
+| 文献 | submission_mathematics/references.bib | [35 条来源](../submission_mathematics/CITATION_VERIFICATION.md)，29 条通过 DOI 元数据交叉核对，6 条使用会议、预印本与软件来源 |
 
 ## 9. 最终自检
 
