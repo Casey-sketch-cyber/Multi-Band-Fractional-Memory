@@ -1,0 +1,134 @@
+{
+  "role": "aggregate_reconstruction",
+  "with_pcr": true,
+  "calibration_profiles": {
+    "aist": {
+      "profiles": 60,
+      "statistics_min_median_max": {
+        "solver_difference": [
+          0.0,
+          1.1102230246251565e-16,
+          3.3306690738754696e-16
+        ],
+        "largest_increase": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "nonzero_depths": [
+          16.0,
+          24.0,
+          96.0
+        ],
+        "first_gain": [
+          0.8786104438271277,
+          1.0,
+          1.0
+        ],
+        "gain": [
+          0.0032470215447615025,
+          0.007294877194754707,
+          0.019748860788864835
+        ],
+        "quadratic_guarantee": [
+          0.0024293682857889857,
+          0.005315751621214423,
+          0.013230209280034839
+        ],
+        "energy_guarantee": [
+          0.0018153232850881672,
+          0.003996995455486095,
+          0.012945356453973055
+        ],
+        "eta": [
+          0.9255476528475846,
+          0.9386405465791231,
+          0.9478642069406998
+        ],
+        "max_violation": [
+          0.0,
+          0.0,
+          7.171495362346693e-21
+        ]
+      },
+      "mean_calibration_gain_by_model": {
+        "saits": 0.016364661823113847,
+        "patch_transformer": 0.0048966547538713085,
+        "bigru": 0.006156999031878386,
+        "transformer": 0.008215122449397956
+      }
+    },
+    "lafan": {
+      "profiles": 24,
+      "statistics_min_median_max": {
+        "solver_difference": [
+          1.1102230246251565e-16,
+          2.220446049250313e-16,
+          3.3306690738754696e-16
+        ],
+        "largest_increase": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "nonzero_depths": [
+          12.0,
+          42.5,
+          96.0
+        ],
+        "first_gain": [
+          0.954764813831633,
+          0.9746567620858403,
+          1.0
+        ],
+        "gain": [
+          0.003020962725459142,
+          0.010190021987361332,
+          0.022023786238603453
+        ],
+        "quadratic_guarantee": [
+          0.0020479643149547517,
+          0.00694836550677507,
+          0.014119150257547768
+        ],
+        "energy_guarantee": [
+          0.0019494497527236974,
+          0.006396772932636937,
+          0.014035057206717017
+        ],
+        "eta": [
+          0.9117550499850807,
+          0.9211372118413179,
+          0.9269761259607929
+        ],
+        "max_violation": [
+          0.0,
+          0.0,
+          1.707081519552143e-21
+        ]
+      },
+      "mean_calibration_gain_by_model": {
+        "saits": 0.018308413010995547,
+        "patch_transformer": 0.004451097465965993
+      }
+    }
+  },
+  "script_sha256": "6e348c1cdd28f105aa422012fb5104f4e829f6028f4c9d0e0dcc761e83454372",
+  "manifest_sha256": {
+    "boundary_manifest.json": "e2b58239ea0e4366e66cd281273e47bb36496476eed12697948a8ec31b066c7e",
+    "boundary_pcr_manifest.json": "f47c0e969461a66f39b8a8080addcc2d5c649f4dd834ae4b1b5b81e80caa24d9"
+  },
+  "scores": 768,
+  "split_rows": 1716,
+  "pairs": 820,
+  "quantile_endpoints": 1160,
+  "scalar_checks": 31764,
+  "empty_scores": 0,
+  "largest_absolute_difference": 4.956035581926699e-13,
+  "largest_interval_difference": 2.741695759311824e-13,
+  "max_sequence_pcr_pairing_difference": 5.551115123125783e-17,
+  "bootstraps": 10000,
+  "seed": 20261114,
+  "group_count": 197,
+  "subject5_accessed": false
+}

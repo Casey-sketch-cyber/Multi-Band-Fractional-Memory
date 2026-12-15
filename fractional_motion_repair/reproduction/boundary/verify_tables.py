@@ -262,6 +262,42 @@ def regional_summary(splits):
     return report
 
 
+def interior_summary(tables):
+    """Express the interior lower bounds as percentages of the original full loss."""
+    profiles = tables["profiles"].copy()
+    profiles["energy"] = profiles.quadratic * profiles.monotone**2
+    profiles = profiles.sort_values(KEY + ["depth"])
+    limits = profiles.groupby(KEY).caps.cummin()
+    profiles["pre_solve"] = profiles.quadratic * limits**2 / 4
+    profiles["guarantee"] = profiles.linear * profiles.monotone - profiles.energy
+    require(np.array_equal(limits > 0, profiles.monotone > 0), "Support from gain limits")
+    require((profiles.monotone + 1e-11 >= limits / 2).all(), "Lower bound on each gain")
+    calibration = tables["diagnostics"].query("arm == 'monotone'")
+    total = unique_index(calibration, KEY).baseline
+    require(len(total) == 84 and total.min() > 0, "Baseline error for interior comparisons")
+    report = {}
+    for start in (2, 17):
+        sub = profiles[profiles.depth >= start]
+        bounds = sub.groupby(KEY)[["energy", "guarantee", "pre_solve"]].sum().div(total, axis=0) * 100
+        require(len(bounds) == 84 and np.isfinite(bounds).all().all(), "Interior calculation")
+        require((bounds.guarantee + 1e-10 >= bounds.energy).all(), "Interior lower bound")
+        require((bounds.energy + 1e-10 >= bounds.pre_solve).all(), "Bound before pooling")
+        require(np.array_equal(bounds.energy > 0, bounds.pre_solve > 0), "Support for each tail")
+        report[str(start)] = dict(positive=int((bounds.energy > 0).sum()),
+                                  medians=bounds.groupby("dataset").median().to_dict(orient="index"))
+    gains = unique_index(profiles[profiles.depth == 17], KEY).monotone.rename("gain17")
+    splits = tables["splits"].query("arm in ['original', 'monotone']")
+    deep = splits.pivot(index=KEY + ["scope"], columns="arm", values="depth_17_plus").join(gains, on=KEY)
+    require(len(deep) == 168 and deep.notna().all().all(), "Deepest group")
+    for active in (True, False):
+        entries = deep[(deep.gain17 > 0) == active]
+        diff = entries.monotone - entries.original
+        report["positive_gain" if active else "zero_gain"] = dict(
+            count=len(diff), lower=int((diff < -1e-11).sum()), tied=int((abs(diff) <= 1e-11).sum()),
+            higher=int((diff > 1e-11).sum()))
+    return report
+
+
 def check(root, primary_only=False):
     tables = load_tables(root, primary_only)
     manifest = objects(root, "boundary_manifest.json")
@@ -315,7 +351,8 @@ def check(root, primary_only=False):
         require(len(diag["records"]) == 84 and len(pcr["records"]) == 15, "Incomplete auxiliary records")
     print(json.dumps({"verified_rows": {k: len(v) for k, v in tables.items()},
                       "split_rows_recombined": n, "max_quadratic_linearization_gap": gap,
-                      "descriptive_regional_changes": observed}, indent=2))
+                      "descriptive_regional_changes": observed,
+                      "interior": interior_summary(tables) if observed and not primary_only else None}, indent=2))
     return tables
 
 

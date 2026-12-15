@@ -43,11 +43,14 @@ The following steps use NumPy, pandas and Matplotlib. The scripts were tested wi
 KIT=fractional_motion_repair/reproduction/boundary
 python "$KIT/verify_tables.py"
 python "$KIT/check_transfer.py"
+python "$KIT/check_gain_limits.py"
 python "$KIT/render_results.py" --output regenerated
 python fractional_motion_repair/figures/boundary/plot_envelope.py --output regenerated/figures
 ```
 
 The verifier checks SHA-256 values and dimensions, reconstructs the primary averages from the split and duration tables, and rechecks relative changes. It also verifies model pairing for PCR, the order constraints, the upper limits on gains, the first-order optimality condition and the lower bound for each tail of the fitted quadratic. It does not reconstruct sequence-level bootstrap intervals. Recreating those intervals requires the raw data and a rerun.
+
+`check_gain_limits.py` checks the sharp bounds for each gain, the stopping depth and the example where clipping the ordered solution loses the entire reduction. It tests 2048 generated problems under two sets of condition weights. The final step compares the fitted and clipped profiles from aggregate coefficients. The clipping comparison is descriptive and concerns the calibration objective only. It does not require making new predictions. Use `--synthetic-only` to skip reading aggregate results.
 
 Files in `fractional_motion_repair/results/revision` have the prefix `boundary_`.
 
@@ -71,12 +74,13 @@ Files in `fractional_motion_repair/results/revision` have the prefix `boundary_`
 | implementation_checks.json, theory_checks.json and fixed_field_checks.json | Synthetic checks of extremal examples, ordered optimization and transport |
 | paired_length_checks.json and metric_checks.json | Synthetic checks of both known lengths, the scoring code and invariance |
 | shift_law_checks.json | Upper bound and extremal examples with a fixed marginal distribution of proposed shifts |
+| gain_checks.json | Verification of the support and gain bounds, including the cost of clipping after pooling |
 | joint_checks.json | Exact envelope when the baseline error and the shift marginal are retained together |
 | portable_checks.json | Synthetic agreement of the standalone and research implementations |
 
 For each LaFAN1 subject and imputer, the positional reduction uses means pooled across the three seeds. The bracketed minimum and maximum come from paired reductions for each seed separately. They describe training variation. None of the fits are dropped. The transfer counts use a tolerance of 1e−11 in the original normalized units. A positive change in raw error counts as an increase. The all_depth_bins rows sum the six separate distance ranges, excluding junctions. Units reuse trajectories and are descriptive. They are not independent observations. Each task includes sequences with support in every constituent duration.
 
-The verification command also reports the size of regional increases as a percentage of the matching original error. This descriptive calculation uses the split tables and shows how MBC performed in the same comparisons. It does not alter calibration or the threshold for counting losses.
+The verification command also reports the size of regional increases as a percentage of the matching original error. This descriptive calculation uses the split tables and shows how MBC performed in the same comparisons. It does not alter calibration or the threshold for counting losses. The interior check sums the two lower bounds from depths 2 and 17 onward, retaining the original weights and dividing by the full baseline calibration error. It matches the gain at depth 17 to both task-level observations for the same fit.
 
 The numerical CSV files contain decimal values without paper rounding. A positive percentage is a reduction. `monotone` identifies MBC, `ordered` removes the stratum caps, and `observed_bridge` interpolates discrepancies at the visible anchors before overwriting the network output. L and W use the durations listed in the accompanying protocol. Errors within each dataset are in the units defined in the manuscript. A blank estimate or interval denotes unavailable support or a quantity excluded by design. The figure code uses medians and interquartile ranges across fits for the gain curves. Depth-wise reductions use their own supports and denominators and should not be added to recover the overall percentage.
 
