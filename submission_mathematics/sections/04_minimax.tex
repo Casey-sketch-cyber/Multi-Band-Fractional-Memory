@@ -2,10 +2,8 @@
 
 \subsection{Two Statistics for Euclidean Error}
 
-% Opening
 A correction can improve a mean while damaging every example of a particular gap type. We therefore calibrate separately for the purpose of protection and pool the data for the purpose of optimization. A \emph{stratum} contains positions with a specified mask condition and depth, or the eligible gap junctions under one condition. Each stratum has a single gain $w$. Section~\ref{sec:protocol} specifies the weights for the motion task.
 
-% Method
 For position $i$ let $e_i=x_i-q_i$, $r_i=\norm{e_i}$ and let $z_i$ be the transported shift. Assign a nonnegative weight $\alpha_i$. Our loss is the change in the sum of unsquared Euclidean distances,
 \begin{equation}\label{eq:delta}
  \Delta(w)=\sum_i\alpha_i\bigl(\norm{e_i-w z_i}-r_i\bigr),\qquad w\geq0 .
@@ -18,7 +16,6 @@ Negative values represent improvements. Define
 \end{equation}
 The coefficient $B$ measures initial descent. A large change to an already accurate prediction increases $A$. An exactly correct prediction incurs the linear cost $w\norm{z_i}$, which accounts for the last term in $B$ without a numerical floor.
 
-% Method
 \begin{Lemma}[Exact remainder]\label{lem:remainder}
 With $Q(w)=Aw^2-Bw$,
 \begin{equation}\label{eq:remainder}
@@ -32,7 +29,6 @@ For $r_i>0$, expand $\norm{e_i-wz_i}^2-r_i^2$ and use
 $u^2-r^2=2r(u-r)+(u-r)^2$ with $u=\norm{e_i-wz_i}$. The terms with $r_i=0$ agree exactly on both sides of the upper bound.
 \end{proof}
 
-% Challenge
 The link to location problems can be made exact. For $s_i=\norm{z_i}>0$ put $a_i=\langle e_i,z_i\rangle/s_i^2$ and $b_i=\sqrt{r_i^2/s_i^2-a_i^2}$. Then
 \begin{equation}\label{eq:weber}
  \norm{e_i-wz_i}=s_i\norm{(w,0)-(a_i,b_i)} .
@@ -41,10 +37,8 @@ Terms with $s_i=0$ are constant. Thus a single gain locates a point on a line am
 
 \subsection{The Sharp Worst-Case Increment}\label{sec:sharp}
 
-% Method
 Fix a positive total weight $M$. Let $\mathcal U(A,B)$ consist of all finite collections of nonnegative weights and pairs $(e_i,z_i)\in\RR^p\times\RR^p$ with mass $M$ and the statistics in Equation~\eqref{eq:moments}. Assume $p\geq2$ and feasible statistics. No upper bound on $r_i$ or $\norm{z_i}$ is imposed. This is a moment problem on error and correction vectors~\cite{moment,dro}. It deliberately discards the trajectory, the network and the dependence between different joints.
 
-% Advantage
 \begin{Theorem}[Sharp two-statistic envelope]\label{thm:sharp}
 For any $w\geq0$,
 \begin{equation}\label{eq:sharp}
@@ -74,7 +68,6 @@ appending zeros if necessary. Its statistics are exactly $A,B$ and its weighted 
 as $R\to\infty$. For $A=0$, every positive-weight entry with $r_i>0$ has $z_i=0$. Thus $B\leq0$ and $\Delta(w)=-Bw$ exactly. Solving $Q(w)\leq0$ on $[0,1]$ yields Equation~\eqref{eq:cap}. A gain beyond the cap, when one exists, has a strictly positive worst-case increment.
 \end{proof}
 
-% Advantage
 The supremum in Equation~\eqref{eq:sharp} need not be attained at finite residuals. The cap itself has a stronger property. Even supplying the original weighted error cannot enlarge it under the following information model.
 
 \begin{Theorem}[Known baseline error]\label{thm:finite}
@@ -99,7 +92,6 @@ For $w>0$, write $S(y)=\sqrt{R^2+2R(Aw^2-yw)}$. Wherever $S(y)>0$, the derivativ
 If $w>0$ and $Q(w)\leq0$, then $Aw\leq B\leq s$, so $y_*=B$ and Equation~\eqref{eq:limit} gives the sign. When $Q(w)>0$ and $B\geq0$, taking $y=B$ already gives a positive increment. For $B<0$, the admissible choice $y=0$ gives a positive linear term and a nonnegative square-root increment. Finally, $R=0$ means all positive mass lies on exact predictions.
 \end{proof}
 
-% Interpretation
 For a protected gain, knowing $R$ sharpens the bound to $\sqrt{R^2+2R Q(w)}-R$. This expression can certify more improvement, yet it crosses zero at the same gain as $Q$. Figure~\ref{fig:envelope} shows why the location of the crossing matters. Theorems~\ref{thm:sharp} and~\ref{thm:finite} concern the specified vector classes. Anatomical constraints or explicit bounds on individual displacements would define a smaller problem.
 
 \begin{figure}[t]
@@ -110,7 +102,6 @@ For a protected gain, knowing $R$ sharpens the bound to $\sqrt{R^2+2R Q(w)}-R$. 
 
 \subsection{Which Properties Survive When the Shifts Are Known?}
 
-% Opening
 The witness in Equation~\eqref{eq:witness} lets the shift norm grow with $R$. In practice the shifts can be recorded exactly. We consider two ways of retaining that information. First we keep one error vector per recorded shift. Then we allow several possible errors at the same shift while preserving its total weight.
 
 \begin{Corollary}[One vector field fixed]\label{cor:fixed}
@@ -128,10 +119,8 @@ Set $z_i=0$ at exact predictions. Substitution gives the required statistics. Al
 Now fix the shifts. Let $H=\sum_i\alpha_i\norm{z_i}$. Necessarily $0\leq B\leq H$ and $H>0$. At nonzero shifts choose errors of length $r_i=H\norm{z_i}/(2A)$ making an angle with $z_i$ whose cosine is $B/H$. Take $e_i=0$ at zero shifts. This realizes $A,B$ with $R=H^2/(2A)$ and gives the same common factor. Each construction works simultaneously for all gains.
 \end{proof}
 
-% Interpretation
 Corollary~\ref{cor:fixed} is a statement about the zero crossing. For a single unit-weight shift of length 1 with $A=B=1$, the error must have length $1/2$ and point along the shift. At $w=1/2$ the increment is $-1/2$, strictly below $Q(1/2)=-1/4$. We now show why the latter value is nevertheless sharp when only the marginal distribution of shifts is retained.
 
-% Method
 Fix the finite measure $\mu=\sum_i\alpha_i\delta_{z_i}$, where $\delta_z$ is a point mass at $z$. Each mass may be divided among several error vectors at the same shift. Write $\mathcal U_\mu(A,B)$ for the resulting collections with the given statistics. Put $H=\sum_i\alpha_i\norm{z_i}$ and $C=(H+B)/2$. Feasibility implies $0\leq C\leq H$.
 
 \begin{Theorem}[Fixed shift distribution]\label{thm:marginal}
@@ -164,19 +153,14 @@ $0\leq Q(w)-\Delta(w)\leq\epsilon w^2$.
 Taking $\epsilon$ to zero proves sharpness. At $w=0$ both sides vanish. Finally, a positive protected gain satisfies $Aw\leq B\leq C$. The case $A=0$ follows directly from Equation~\eqref{eq:moments}.
 \end{proof}
 
-% Interpretation
 Equation~\eqref{eq:marginal} also extends Equation~\eqref{eq:sharp} to dimension one. For any fixed $w$ and $A>0$, choose a single shift with total weighted length $H>\max(|B|,2Aw-B)$. The first branch then applies, and the construction uses only scalar multiples of that shift.
 
-% Interpretation
 Knowing how large the shifts are limits the slope of the worst-case loss beyond $C/A$. Within the protected interval the larger uncertainty comes from the unknown errors conditional on each shift. The limiting construction permits arbitrarily large error lengths. Theorem~\ref{thm:finite} shows how specifying their weighted sum can improve the bound.
 
-% Interpretation
 The answer changes if we retain both $R$ and $H$. For $0<B<A$, Appendix~\ref{app:both} shows that the cap increases exactly when $H^2>2AR$. This can happen only if some shift is applied to an exactly correct prediction. The appendix also gives the sharp envelope for those four scalar sums.
 
-% Interpretation
 Information about individual pairs can also help. For two unit-weight entries with $r_1=r_2=1$, shift lengths 1 and 3, and $B=4$, both angles must be zero. Then $A=5$ and the two-statistic cap is $0.8$, yet $\Delta(w)=|1-w|+|1-3w|-2$ is nonpositive throughout $[0,1]$. Appendix~\ref{app:joint} gives the exact envelope for paired lengths and a necessary and sufficient condition for this enlargement.
 
-% Summary
 Table~\ref{tab:information} separates the two questions a calibration method must answer. The first is where the guarantee ends. The second is how much improvement the available information certifies inside that interval.
 
 \begin{table}[ht]

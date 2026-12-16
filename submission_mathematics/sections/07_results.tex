@@ -1,29 +1,16 @@
 \section{Results}\label{sec:results}
 
-\subsection{How Much of the Calibration Improvement Is Guaranteed?}
+\subsection{The Caps Prevented Every Calibration Increase at a Small Cost}
 
-% Evidence
-We obtained 60 profiles on AIST++ and 24 on LaFAN1. For all 84 profiles the stack and interval solutions agreed to within $4\times10^{-16}$ at every depth. No protected calibration stratum showed an increase above the numerical tolerance (Table~\ref{tab:calibration}).
+We first asked whether the guarantees of Sections~\ref{sec:minimax} and~\ref{sec:solver} hold on real calibration data, and what they cost. No protected stratum showed an increase under MBC in any of the 84 fits, 60 on AIST++ and 24 on LaFAN1 (Table~\ref{tab:calibration}). Without the caps, the ordered profile increased the calibration loss of at least one stratum in 83 of the 84 fits. The caps cost little. They lowered the mean calibration improvement by 0.053 percentage points on AIST++ and by 0.078 on LaFAN1. Restricting the shift to the first missing frame also avoided increases, but it kept less than a sixth of the improvement. The stack solver and the independent interval calculation in Appendix~\ref{app:interval} agreed to within $4\times10^{-16}$ at every depth.
 
 \input{sections/scores_calibration}
 
-% Evidence
-Each fit had 392 position strata and six junction strata. Without the caps the ordered profiles increased the calibration loss in 1854 strata on AIST++ and 714 on LaFAN1. At least one increase occurred in all 60 AIST++ fits and 23 of the 24 LaFAN1 fits. Imposing the caps prevented these increases. Averaged over fits, the MPJPE reduction fell by 0.053 percentage points on AIST++ and by 0.078 on LaFAN1. Restricting the shift to depth one also prevented increases, but retained much less of the improvement.
+The bounds certified most of the measured improvement. On both datasets the two-statistic bound accounted for about two thirds of the measured reduction in calibration error, and knowing the total baseline error raised the certified amount further (Table~\ref{tab:calibration}). The tail guarantee of Theorem~\ref{thm:tail} remained useful after the first missing frame was excluded. From depth 2 onward, its median certified reduction was 1.84\% of the full baseline error on AIST++ and 3.13\% on LaFAN1. From depth 17 onward, both this bound and the bound in Equation~\eqref{eq:prebound}, which is available before solving, were positive in 69 of the 84 fits.
 
-% Evidence
-For MBC on AIST++ the quadratic bound guaranteed a mean reduction of 3.292\% of the original calibration error. Adding the baseline error $R$ to the information available for evaluating the same profiles raised this lower bound to 3.780\%. Direct evaluation gave 4.686\%. On LaFAN1 the corresponding values were 4.650\%, 5.490\% and 7.109\%. These are averages of percentages computed within each fit, with equal total weight on L and W.
+A direct fit to the individual calibration errors could have gained little more. Proposition~\ref{prop:regret} bounds this possible gain under the same directions, order and caps. Its median was 0.044\% of the original calibration error on AIST++ and 0.709\% on LaFAN1, and it never exceeded 2\% in any fit. The gap between a certified and a measured reduction reflects slack in the bound, not room for a better optimizer.
 
-% Evidence
-Theorem~\ref{thm:tail} also gives a guarantee after excluding the first missing step. With $k=2$, the last sum in Equation~\eqref{eq:tail} had a median of 1.84\% of the full baseline error on AIST++ and 3.13\% on LaFAN1. Before solving, Equation~\eqref{eq:prebound} already certified median reductions of 0.49\% and 1.29\%, respectively. We retained the original weights throughout. With $k=17$, both bounds were positive in 69 of the 84 fits.
-
-% Interpretation
-The gap between a guarantee and an observed reduction measures the slack in an upper bound. It does not measure how much a different optimizer could improve the same loss. Proposition~\ref{prop:regret} bounds that second quantity. Expressed as a percentage of the original calibration error, its median was 0.044\% on AIST++ and 0.709\% on LaFAN1. For every fit the bound was below 0.72\% and 1.95\%, respectively. This comparison lets a direct fit use the individual residuals but holds the directions, order and caps fixed.
-
-% Evidence
-The fitted corrections were strongest at the missing ends (Figure~\ref{fig:gains}). The first gain ranged from 0.879 to 1 on AIST++ and from 0.955 to 1 on LaFAN1. The number of positive gains varied more widely, from 16 to 96 on AIST++ and from 12 to 96 on LaFAN1. For SAITS the median numbers of positive gains were 49 and 96. For the patch Transformer they were 22 and 24.5. The fitted velocity multipliers ranged from 0.926 to 0.948 and from 0.912 to 0.927.
-
-% Evidence
-The running caps $U_d$ identified exactly which 3190 of the 8064 fitted coefficients were positive. Of the positive gains, 1966 attained $U_d$ within $10^{-11}$. The smallest positive ratio $w_d/U_d$ was 0.526, close to the lower bound in Proposition~\ref{prop:reach}. Clipping after pooling differed from the optimum by more than $10^{-11}$ at 54 depths in 12 profiles. The largest gain difference was 0.044. The resulting increase in the quadratic objective was small, at most 0.00015\% of the original calibration error in any fit.
+The fitted gains were at least 0.88 at the first missing frame and then declined with depth (Figure~\ref{fig:gains}). How far they reached depended on the imputer. SAITS kept a median of 49 positive gains on AIST++ and 96 on LaFAN1, compared with 22 and 24.5 for the patch Transformer. The caps predicted this reach exactly. The positive gains were precisely those at depths with a positive running cap. The smallest ratio of a positive gain to its running cap was 0.526, just above the bound of one half in Proposition~\ref{prop:reach}. Simply clipping the uncapped solution to the caps differed from the optimum in 12 of the 84 profiles. It raised the objective by at most 0.00015\% of the original calibration error.
 
 \begin{figure}[t]
 \begin{adjustwidth}{-\extralength}{0cm}
@@ -33,23 +20,19 @@ The running caps $U_d$ identified exactly which 3190 of the 8064 fitted coeffici
 \caption{Gains from the constrained minimax fit on (a) AIST++ and (b) LaFAN1. Each curve is the median across split and seed combinations for one imputer. Shading spans the middle 50\% of 15 fits per imputer on AIST++ and 12 on LaFAN1. The depth axis doubles between successive powers of two. A zero gain leaves a missing prediction unchanged.}\label{fig:gains}
 \end{figure}
 
-\subsection{Position Error on Other Choreographies and Performers}
+\subsection{MBC Made SAITS the Most Accurate Model on Long Limb Gaps}
+
+Calibration guarantees concern the data used to fit the gains. We next applied the frozen corrections to held-out choreographies and performers. MBC lowered the position error of every imputer on both tasks and datasets (Table~\ref{tab:primary}). The largest reductions were for SAITS. On long limb gaps its MPJPE fell by 7.54\% on AIST++ (95\% interval 7.15--7.97\%) and by 9.20\% on LaFAN1. Reductions for the patch Transformer were about 2\% on long limb gaps and about 4\% on whole-body gaps.
 
 \input{sections/scores_primary}
 
-% Evidence
-On AIST++ the patch Transformer had the lowest uncorrected MPJPE on both tasks (Table~\ref{tab:primary}). MBC reduced its mean position error by 1.93\% for long limb gaps and 4.12\% for whole-body gaps. The corresponding reductions for SAITS were 7.54\% and 10.33\%. The BiGRU and the frame-level Transformer also improved on both tasks.
+The correction changed which model was most accurate on long limb gaps. Before correction, the patch Transformer had the lowest error on both datasets. On AIST++, SAITS with MBC had 6.76\% lower MPJPE than the uncorrected patch Transformer (paired interval 4.78--8.60\%), and the same ordering held on LaFAN1. On whole-body gaps the ranking did not change. The patch Transformer with MBC was the most accurate model on both datasets, and SAITS with MBC stayed above the uncorrected patch Transformer. On LaFAN1 whole-body gaps, piecewise cubic interpolation (PCHIP) was even slightly more accurate than SAITS with MBC (Table~\ref{tab:interpolation}).
 
-% Interpretation
-The correction changed the ranking for long limb gaps. SAITS with MBC had a mean error of 0.1871, compared with 0.2007 for the original patch Transformer. The reduction relative to that stronger baseline was 6.76\% (paired interval 4.78\% to 8.60\%). For whole-body gaps, SAITS with MBC remained 4.49\% above the original patch Transformer. Applying MBC to the latter gave the lowest error among the four corrected models on this task.
+The LaFAN1 results were consistent across performers. Both imputers improved in every combination of evaluation subject, seed and task (Table~\ref{tab:subjects}). For SAITS on long limb gaps, the seed-level reductions ranged from about 7\% to 11\%. The 24 LaFAN1 training runs lasted 15 to 258 epochs, and one run for subject 2 selected its checkpoint at epoch 5. We retained all fits.
 
-% Evidence
-The same ranking held in the four LaFAN1 rotations taken together. For long limb gaps, SAITS with MBC reduced MPJPE by 9.20\% relative to SAITS and by 7.86\% relative to the original patch Transformer. For whole-body gaps the reduction relative to SAITS reached 12.94\%, yet the resulting error was 2.15\% above the original patch Transformer. On that task even cubic interpolation had a slightly lower mean error than SAITS with MBC (0.1379 versus 0.1383, Table~\ref{tab:interpolation}).
+\subsection{The Reductions Were Concentrated Near the Observations}
 
-% Evidence
-Both LaFAN1 imputers improved relative to their own initial predictions in every subject, seed and task combination (Table~\ref{tab:subjects}). The SAITS reductions across individual fits ranged from 7.29\% to 11.39\% for L and from 10.43\% to 14.74\% for W. The patch Transformer reductions ranged from 1.39\% to 2.30\% and from 3.45\% to 5.15\%, respectively. The 24 training runs took 15 to 258 epochs. One run for evaluation subject 2 selected epoch 5 and stopped at epoch 15.
-
-\subsection{Where Did the Errors Change?}
+Where in the gap did these reductions occur? Most of the improvement came from the first few missing frames (Figure~\ref{fig:depth}). For SAITS on AIST++ long limb gaps, MBC removed 88\% of the error at the first missing frame but only about 1\% beyond depth 16. The patch Transformer followed the same pattern, with an improvement below 0.1\% beyond depth 16. The LaFAN1 profiles of reduction by depth had the same shape (Figure~\ref{fig:depth}c,d).
 
 \begin{figure}[t]
 \begin{adjustwidth}{-\extralength}{0cm}
@@ -59,42 +42,30 @@ Both LaFAN1 imputers improved relative to their own initial predictions in every
 \caption{Reduction in MPJPE relative to the same frozen imputer by distance from an observation. Panels (a,b) show AIST++ and (c,d) LaFAN1. Lines join the six depth groups. Each group includes 1363 and 64 sequences, respectively, except for whole-body gaps at depths of 17 frames or more. This last comparison uses 135 and 40 sequences because it requires a one-sided gap at duration 32.}\label{fig:depth}
 \end{figure}
 
-% Evidence
-The gains in position accuracy were concentrated near the observations (Figure~\ref{fig:depth}). For long limb gaps on AIST++, the reduction for SAITS fell from 87.59\% at depth one to 8.30\% at depths 9--16 and 1.36\% at depths 17 and beyond. The corresponding reductions for the patch Transformer were 66.77\%, 2.47\% and 0.08\%. At depths of at least 17 frames on LaFAN1, the reductions for L were 2.94\% for SAITS and 0.04\% for the patch Transformer.
+The jump at the gap boundary almost disappeared. Junction error measures the change in velocity where a gap meets the observations, and Equation~\eqref{eq:junction} shows that it equals the error of the first hidden frame. MBC reduced it by 68\% to 89\% across models (Table~\ref{tab:primary}). With a first gain near one, the corrected first frame is set almost entirely by the forecast. This likely explains why the corrected junction errors were nearly identical across AIST++ models. Junction error therefore says little about motion quality elsewhere in the gap, so we also measured first and second differences over all affected frames (Table~\ref{tab:quality}). These errors and the bone-length error decreased in all twelve combinations of model and task. Some of these gains were small. For the patch Transformer on AIST++ long limb gaps, the second-difference error fell by only 1.2\%.
 
-% Interpretation
-By Equation~\eqref{eq:junction}, the junction reductions of 67.87\% to 88.70\% reflect the accuracy of the first hidden step. With $w_1=1$ that step is determined entirely by the forecast, regardless of the imputer. This helps explain the similar corrected junction errors across AIST++ models in Table~\ref{tab:primary}. We therefore checked the first and second differences over all affected frames separately (Table~\ref{tab:quality}). Their mean errors and the mean bone-length error decreased in all twelve model and task comparisons. For the patch Transformer on AIST++ with long limb gaps, the second-difference reduction was only 1.20\%, compared with 67.92\% at the junctions.
+The improvement held for nearly every sequence. After averaging seeds and durations, MBC lowered the MPJPE of SAITS on every evaluation sequence. For the patch Transformer, it did so on at least 1358 of the 1363 AIST++ sequences in each task. On shorter limb gaps the reductions were larger (Table~\ref{tab:extra}), consistent with a larger share of the missing positions lying close to an observation.
 
-% Evidence
-After averaging over seeds and durations, MBC lowered the MPJPE of SAITS on every evaluation sequence in both tasks and datasets. For the patch Transformer on AIST++ the number of sequences with lower error was 1362 out of 1363 on L and 1358 on W. Table~\ref{tab:extra} reports the shorter and mixed masks. For 24-frame limb gaps the reduction ranged from 9.72\% to 27.73\%. Shorter gaps place a larger fraction of the missing positions close to the observations.
+\subsection{The Caps Traded a Small Mean Gain for No Deep Increases}
 
-\subsection{The Effect of Limiting the Gains}
+Was it the shift or the gains that produced these results? We varied each in turn (Table~\ref{tab:ablations}). The shift mattered most for the patch Transformer. Interpolating the residuals at visible anchors, which requires the network's dense output, helped SAITS but made the patch Transformer worse in all four comparisons, by up to 8\%. Removing the velocity term and refitting the gains reduced its improvement on AIST++ to about 0.1--0.2\%. A full shift at the first missing frame alone improved it by less than one percentage point.
 
 \input{sections/scores_ablations}
 
-% Evidence
-Two choices determine the final correction. The first is the displacement. Interpolating residuals at visible anchors helped SAITS but increased patch Transformer error on AIST++ by 3.77\% for L and 8.06\% for W (Table~\ref{tab:ablations}). The hidden-end construction worked better for this imputer on both datasets. Removing the velocity term and refitting the gains left reductions of only 0.10\% and 0.21\% on AIST++. Restricting a full shift to the first depth improved the patch Transformer by less than one percentage point in each task and dataset.
+Among fitted gain profiles, the caps changed the mean little. Without the caps, the ordered fit improved on MBC by at most 0.2 percentage points for the two principal imputers. On whole-body gaps, a full shift at every depth gave the largest mean reduction in all four comparisons. Its advantage over MBC reached 1.28 percentage points for SAITS on LaFAN1.
 
-% Evidence
-The second choice is the gain profile. For the two principal models the ordered fit without caps gained an additional 0.01 to 0.20 percentage points in average MPJPE reduction over MBC across the eight comparisons. On L the fitted exponential came within 0.05 percentage points of MBC throughout. On W, applying the full shift at every depth gave the largest mean reduction in all four comparisons. Its advantage over MBC reached 1.28 percentage points for SAITS on LaFAN1.
+These mean gains came with increases deep inside the gaps. We counted regional comparisons, each pairing the original and corrected errors of one model, split, seed, task and depth range (Section~\ref{sec:protocol}). The full shift raised regional error in 71 of the 1008 comparisons, by up to 7.07\%. The exponential fit raised it in 28. The ordered fit without caps raised it in 9, all at depths of 17 or more and by at most 0.874\%. MBC raised it in none. It improved 978 comparisons and left 30 unchanged within tolerance. All 30 ties came from the 15 profiles that stopped before depth 17.
 
-% Evidence
-The regional comparisons reveal the price of the extra mean reduction. On AIST++ the full shift increased MPJPE in 46 of 720 comparisons, the exponential in 21 and the uncapped ordered fit in 4. On LaFAN1 the corresponding counts were 25, 7 and 5 out of 288. All nine increases for the uncapped ordered fit occurred at depths of 17 or more. Their sizes ranged from 0.014\% to 0.874\% of the respective uncorrected regional errors. The largest increase for the full shift was 7.07\%.
+The caps also removed some useful adjustments. In the deepest range, the uncapped fit improved 159 of 168 comparisons and MBC improved 138. A user who cares only about mean error, and for whom a small increase deep in a gap costs little, may therefore prefer the uncapped fit. A correction confined to the first depth also avoided increases, but it left 840 of the 1008 comparisons unchanged. These counts describe repeated comparisons of group means. They do not give the probability of improvement for an individual gap.
 
-% Interpretation
-MBC reduced error in 700 comparisons on AIST++ and 278 on LaFAN1. The remaining 20 and 10 comparisons were unchanged within tolerance. All 30 ties came from the 15 profiles that stopped before depth 17. Each of the other 69 profiles improved both tasks in the deepest region, giving 138 improvements in 168 comparisons. In the nine cases where the uncapped ordered fit increased error, MBC improved three and left six unchanged. A correction confined to depth one also avoided increases, but left 840 of the 1008 comparisons unchanged. The counts refer to repeated comparisons of group means. They do not establish a probability of improvement for an individual gap.
+\subsection{MBC Outperformed a Learned Residual Correction of SAITS}
 
-\subsection{Comparison with a Learned Residual Correction}
+A learned residual network is the main alternative to an analytic correction of a frozen imputer. We therefore compared MBC with our adaptation of PCR-SAITS~\cite{pcr}, trained on the same calibration partition and applied to the same SAITS outputs on AIST++ (Table~\ref{tab:pcr}). PCR improved SAITS, but MBC improved it more. On long limb gaps, MBC had 6.91\% lower MPJPE than PCR (95\% interval 6.55--7.27\%) and was more accurate on 1322 of the 1363 sequences. On whole-body gaps it was more accurate on every sequence.
 
 \input{sections/scores_pcr}
 
-% Evidence
-The 15 PCR networks each had 4994 parameters and trained for 14 to 30 epochs. On AIST++ the adapted PCR-SAITS reduced the mean position error of SAITS on both tasks (Table~\ref{tab:pcr}). On the same frozen predictions MBC gave 6.91\% lower MPJPE than PCR for L and 7.66\% lower MPJPE for W. The advantage held on 1322 of 1363 sequences for L and on all 1363 for W.
+The two corrections also differed in skeletal geometry. PCR increased the bone-length error of SAITS on both tasks, whereas MBC reduced it, although neither method enforces bone lengths. The 15 PCR networks had 4994 parameters each and trained for 14 to 30 epochs. This comparison applies to the coordinate-wise adaptation and calibration budget in Appendix~\ref{app:implementation}.
 
-% Interpretation
-The two corrections also differed in their effect on skeletal geometry. PCR increased the mean bone-length error of SAITS on both tasks, whereas MBC reduced it. Neither correction enforces fixed bone lengths. This comparison is specific to the coordinate-wise adaptation and calibration budget described in Appendix~\ref{app:implementation}.
+\subsection{MBC Added About Three Milliseconds per Batch}
 
-\subsection{Computation}
-
-% Evidence
-Across the eight combinations of imputer and gap in Table~\ref{tab:cost}, adding MBC increased median batch time by 2.04 to 3.43 ms for 32 windows on an RTX A6000. The median of the eight differences was 2.85 ms. Relative to the original imputer the increases ranged from 17\% to 89\%. The correction adds no network parameters. For the masks studied here, a velocity multiplier and at most 96 positive gains suffice at inference.
+Finally, the correction is inexpensive at inference. It added a median of 2.04 to 3.43 ms per batch of 32 windows on an RTX A6000 across the eight combinations of imputer and gap (Table~\ref{tab:cost}). It adds no network parameters. For the masks studied here, inference needs one velocity multiplier and at most 96 positive gains.

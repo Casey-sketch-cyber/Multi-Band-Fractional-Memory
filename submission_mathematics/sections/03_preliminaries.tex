@@ -1,8 +1,9 @@
 \section{A Correction Defined Inside the Gap}\label{sec:construction}
 
+We start from a trained imputer that cannot be changed and ask how to improve its output with calibration data alone. MBC has three parts. This section defines the shift that the correction applies inside each gap, using only quantities that a frozen imputer delivers. Section~\ref{sec:minimax} bounds how much of that shift each stratum of calibration positions can tolerate. Section~\ref{sec:solver} combines these bounds into one optimization problem for the gain profile and solves it. Section~\ref{sec:protocol} then describes the data, masks and comparisons.
+
 \subsection{What a Frozen Imputer Exposes}
 
-% Opening
 Consider a wrist that is visible in frames 0 and 9 and missing in frames 1 through 8. An imputer may return the exact observations in frames 0 and 9 while placing the wrist too far from its recent path in frame 1. The question is how much of a proposed change in frame 1 should reach frame 4. Figure~\ref{fig:construction} illustrates our answer for one coordinate.
 
 \begin{figure}[t]
@@ -13,22 +14,18 @@ Consider a wrist that is visible in frames 0 and 9 and missing in frames 1 throu
 \caption{A scalar example of monotone boundary correction. (a) Extrapolating one step from each side gives shifts of $-3.5$ and $+3.5$ at the hidden ends. (b) For equal quadratic weights, the free gains at depths 2 and 3 violate the order. Their common level is limited by the smaller cap. (c) The same gain applies at equal distances from either side. The two plots use identical vertical scales. The numbers illustrate the calculation in Example~\ref{ex:four} and do not represent a recorded motion.}\label{fig:construction}
 \end{figure}
 
-% Method
 Let $x_{tj}\in\RR^p$ be the reference position of joint $j$ in frame $t$, with $p=3$ in the application. The binary mask $m_{tj}$ equals one at observed positions. The frozen imputer receives the mask and the zero-filled observations. Write $q_{tj}$ for its prediction at a missing position. The delivered sequence equals $x_{tj}$ wherever $m_{tj}=1$. Calibration uses reference positions at artificially masked entries. At inference, the correction reads only the observations, the mask and the missing-position predictions.
 
-% Challenge
 This distinction matters when a network produces a dense tensor before copying the observations back. Let $h$ be that tensor. Replacing $h$ by $h+mz$, for arbitrary vectors $z$, leaves the delivered sequence unchanged. Yet a correction that interpolates $x-h$ from visible frames generally changes under this replacement. Such a correction requires a meaningful auxiliary output from the model. We instead define the displacement where the imputer actually supplies a value.
 
 \subsection{One-Step Forecasts and Their Transport}\label{sec:transport}
 
-% Method
-Suppress the joint index. Consider a maximal missing run $a+1,\ldots,b-1$ with anchors $a$ and $b$ when available. Denote its length by $n=b-a-1$. We use temporal differences directed \emph{into} the gap,
+A correction still needs a target inside the gap. Because residuals at visible frames are unavailable, we build the shift from the visible motion next to each end of the gap. Suppress the joint index. Consider a maximal missing run $a+1,\ldots,b-1$ with anchors $a$ and $b$ when available. Denote its length by $n=b-a-1$. We use temporal differences directed \emph{into} the gap,
 \begin{equation}\label{eq:velocity}
  v_L=x_a-x_{a-1},\qquad v_R=x_b-x_{b+1}.
 \end{equation}
 A difference is zero if its exterior neighbor is unavailable. In particular, the right difference runs backward in time. With $\eta\in[0,1]$, the boundary forecasts are $x_a+\eta v_L$ and $x_b+\eta v_R$.
 
-% Method
 To estimate $\eta$, collect all calibration sides with an observed exterior neighbor. Let $v_i$ be the corresponding difference and $s_i$ the reference step from that anchor to its adjacent hidden frame. The least-squares fit through the origin gives
 \begin{equation}\label{eq:eta}
  \eta=\operatorname{clip}_{[0,1]}
@@ -36,7 +33,6 @@ To estimate $\eta$, collect all calibration sides with an observed exterior neig
 \end{equation}
 We count each eligible side once and use $\eta=0$ if the denominator vanishes. This scalar is fixed before fitting the gains. All optimization results below hold for any fixed choice of $\eta$.
 
-% Method
 The two candidate shifts are
 \begin{equation}\label{eq:proposal}
  z_L=x_a+\eta v_L-q_{a+1},\qquad
@@ -48,9 +44,8 @@ For $n>1$ and two available anchors, interpolate the shifts between the two \emp
  z_t=(1-\theta_t)z_L+\theta_t z_R,\qquad
  d_t=\min(t-a,b-t).
 \end{equation}
-Thus the first and last hidden frames receive the full proposed shifts before scaling. If $n=1$, we average the proposals. With a single anchor, we use its proposal throughout and count depth from that anchor. A run without anchors receives zero correction.
+Thus the first and last hidden frames receive the full proposed shifts before scaling. Apart from the fitted scalar $\eta$, every quantity in Equations~\eqref{eq:velocity}--\eqref{eq:transport} is an observation or a delivered prediction, so the shift does not depend on how the network filled the visible frames. If $n=1$, we average the proposals. With a single anchor, we use its proposal throughout and count depth from that anchor. A run without anchors receives zero correction.
 
-% Method
 For a learned profile $1\geq w_1\geq\cdots\geq w_D\geq0$, the output is
 \begin{equation}\label{eq:prediction}
  \widehat x_{tj}=
@@ -63,7 +58,6 @@ We set $w_d=0$ outside the supported depths. The ordering applies to the gains. 
 
 \subsection{What the Construction Preserves}
 
-% Advantage
 \begin{Proposition}\label{prop:inference}
 For a fixed mask, forecast coefficient and gains, the correction commutes with a common rigid change of coordinates applied to the observations and the missing predictions. It is independent of predictions at visible entries. If the missing predictions change by at most $\epsilon$ in Euclidean norm while the observations remain fixed, any missing position adjacent to a visible anchor changes by at most $(1-w_1)\epsilon$. Any corrected position at depth $d$ changes by at most $(1+w_d)\epsilon$.
 \end{Proposition}
@@ -71,5 +65,4 @@ For a fixed mask, forecast coefficient and gains, the correction commutes with a
 A common translation cancels from each difference in Equations~\eqref{eq:velocity} and~\eqref{eq:proposal}. An orthogonal transformation acts linearly on every difference. Neither proposal reads a visible prediction. At depth one the output is a convex combination of its prediction and the available forecast, using the average if a singleton has two anchors. A run with no anchor retains its prediction. At each deeper anchored point, the change in the transported shift is a convex combination of negated endpoint perturbations. The triangle inequality gives the last bound.
 \end{proof}
 
-% Limitation
 The proposition concerns the correction given the imputer's output. A network operating on coordinate channels need not itself commute with rotations. The result also exposes a cost of moving the whole gap. Perturbing an end can amplify a change in an interior prediction, which motivates limiting the gain by depth.

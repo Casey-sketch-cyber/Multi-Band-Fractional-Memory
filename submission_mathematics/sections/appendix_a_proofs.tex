@@ -2,7 +2,6 @@
 
 \subsection{Knowing Both the Baseline Error and the Shift Distribution}\label{app:both}
 
-% Challenge
 Neither the baseline error $R$ nor the marginal distribution $\mu$ of the proposed shifts can by itself enlarge the admissible interval in Theorem~\ref{thm:sharp}. Their combination can. It suffices to add two scalar sums to $A,B$ to capture this effect.
 
 \begin{Proposition}[Joint information]\label{prop:both}
@@ -45,12 +44,10 @@ with probabilities giving mean $a$. Substitution gives $\mathbb E(1/T)=1/t_0$. A
 For $B>0$, we have $0\leq c_0<b\leq s$, so the denominator in Equation~\eqref{eq:bothroot} is positive. The proposed root satisfies $Aw_*\leq b$ since $bc_0\leq s^2$. Also $R>c_0w_*$ since $2Bc_0+c_0^2=b^2-B^2<s^2$. Squaring the zero equation on the first branch therefore introduces no spurious root. The formulas agree at the joins. The envelope is convex with negative initial slope, so this is its unique positive zero.
 \end{proof}
 
-% Example
 For example, take a unit shift of total mass one. Give three quarters of that mass aligned errors of length $3/8$ and the remainder zero error. Then $A=1$, $B=1/2$, $R=9/32$ and $H=1$. The cap based on $A,B$ is $1/2$. Knowing $R,H$ as well raises it to $9/16$. The reason is that at least $H-s=1/4$ of the weighted shift length must belong to exact predictions. These linear costs restrict the configurations that can achieve equality in Lemma~\ref{lem:remainder}.
 
 \subsection{When Both Lengths Are Available}\label{app:joint}
 
-% Method
 The two-statistic method does not store pairs of lengths. To see exactly what is lost, suppose instead that we are given $r_i$, $s_i=\norm{z_i}$, $\alpha_i$ and $B$, but the angles between errors and shifts are unknown. Drop zero-weight indices. Write $I=\{i:r_i>0\}$, $c=\sum_{i\notin I}\alpha_i s_i$ and $m_i=\alpha_i r_i$ for $i\in I$. Assume $p\geq 2$ and feasible data.
 
 \begin{Proposition}[Paired lengths]\label{prop:paired}
@@ -74,12 +71,10 @@ This is a separable allocation problem~\cite{allocation}. A maximizer cannot hav
 At $w_0$ the quadratic vanishes. Equality in Lemma~\ref{lem:remainder} requires every nonzero residual to retain its length. Since the total increment must then be zero, $c=0$ as well. This requires $w_0s_i\leq2r_i$ at every entry. Conversely, under these inequalities choose the cosine $w_0s_i/(2r_i)$ whenever $r_i s_i>0$. This attains $B=w_0 A$. Every nonzero shift then increases its corresponding error at any $w>w_0$. If one inequality fails, compactness of the feasible angles implies a strictly negative maximum at $w_0$. Continuity leaves a strictly larger interval of non-increase.
 \end{proof}
 
-% Interpretation
 Sorting the two endpoints for each ratio allows a scan of the piecewise linear left side of Equation~\eqref{eq:budget} in $O(|I|\log |I|)$ total time. The maximum in Equation~\eqref{eq:paired} is convex in $w$ as a supremum of convex functions. Its nonpositive interval can therefore be located by bisection. This alternative requires the paired lengths for each stratum. All fitted profiles in this paper use Equation~\eqref{eq:cap}.
 
 \subsection{An Independent Calculation of the Ordered Solution}\label{app:interval}
 
-% Method
 The following form of the interval characterization for ordered convex minimization~\cite{best} checks the effects of unequal caps. It gives the same profile without using the stack. For any depth $d$ in the supported range,
 \begin{equation}\label{eq:minmax}
  w_d=\min_{1\leq i\leq d}\ \max_{d\leq j\leq D}\ell_{[i,j]},
@@ -96,22 +91,18 @@ $\sum_{k=l}^j f'_k(v)\geq\sum_{k=l}^j f'_k(w_k)\geq0$,
 so again $\ell_{[l,j]}\leq v$. The first argument gives the lower bound in Equation~\eqref{eq:minmax} for every $i$. The second gives the matching upper bound by taking $i=l$.
 \end{proof}
 
-% Method
 Accumulating sums and cap minima for each starting point gives all interval levels in $O(D^2)$ time. Taking suffix maxima in each row and then column minima over eligible starts retains that complexity. We use this calculation only for numerical verification of Proposition~\ref{prop:pava}.
 
 \subsection{A Single Interior Depth Need Not Earn the Tail Bound}
 
-% Limitation
 Take one position stratum at each of three depths with $A=(1,1,1)$, $B=(2,0.6,2)$ and caps $(1,0.6,1)$. The optimum is $(1,0.6,0.6)$. At the second depth, an observation of unit weight with $e=(0.18,0)$ and $z=(0.6,0)$ has exactly the required statistics. Its norm after correction is $|0.18-0.36|=0.18$. The improvement is zero, whereas $A_2w_2^2=0.36$. Thus the last inequality of Equation~\eqref{eq:tail} cannot in general be applied to a single interior depth. Removing the caps would give a shared level of $0.65$ at depths 2 and 3, increasing the second error to $0.21$. This example also separates the role of the caps from that of monotonicity.
 
 \subsection{A Conditional Bound under Changes in the Statistics}\label{app:transfer}
 
-% Advantage
 Suppose a new stratum has statistics $A'\leq A+\epsilon_A$ and $B'\geq B-\epsilon_B$ under the same weighting convention, with $\epsilon_A,\epsilon_B\geq0$. Lemma~\ref{lem:remainder} gives
 \begin{equation}\label{eq:transfer}
  \Delta'(w)\leq-w(B-Aw)+w^2\epsilon_A+w\epsilon_B .
 \end{equation}
 For $w>0$, the margin $B-Aw$ tolerates changes satisfying $w\epsilon_A+\epsilon_B\leq B-Aw$. This condition is sharp over the stated one-sided uncertainty set. When $A+\epsilon_A>0$, the statistics at the worst corner can be realized by Equation~\eqref{eq:witness} with a sufficiently large $R$. Theorem~\ref{thm:sharp} gives the supremum there. If $A+\epsilon_A=0$, the exact linear formula applies.
 
-% Limitation
 A binding positive cap below one gives no margin for its active stratum. In the preceding example, reversing the sign of $e$ at depth two changes $B$ to $-0.6$ with $A$ unchanged. The fitted gain then increases the error from $0.18$ to $0.54$. Unlabelled deployment data do not supply bounds on these changes. The transfer experiments therefore measure performance without assuming that Equation~\eqref{eq:transfer} is nonpositive.
