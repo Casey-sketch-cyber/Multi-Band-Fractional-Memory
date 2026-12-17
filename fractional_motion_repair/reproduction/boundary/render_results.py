@@ -10,8 +10,9 @@ from matplotlib import pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator
 import numpy as np
+import pandas as pd
 
-from verify_tables import MODELS, PROFILES, ROOT, TASKS, check, unique_index
+from verify_tables import MODELS, PREDICTORS, PROFILES, ROOT, TASKS, check, unique_index
 
 DATASETS = {"aist": "AIST++", "lafan": "LaFAN1"}
 LABEL = {"saits": "SAITS", "patch_transformer": "Patch", "bigru": "BiGRU", "transformer": "Frame"}
@@ -212,6 +213,29 @@ def transfer(t, output):
           "llrrrrrr", rows)
 
 
+def regional(t, output):
+    regions = t["transfer"]
+    regions = regions[regions.region.str.startswith("depth_")]
+    outcomes = ("increased", "unchanged", "decreased")
+    rows = [row("", multi(3, "All depth ranges"), multi(3, "Depth 17 or more")),
+            r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}",
+            row("Correction", "Increased", "Unchanged", "Decreased", "Increased", "Unchanged", "Decreased"), MID]
+    for arm in PREDICTORS[1:]:
+        if arm == "monotone":
+            rows.append(MID)
+        part = regions[regions.arm == arm]
+        deep = part[part.region == "depth_17_plus"]
+        cells = []
+        for subset, total in ((part, 1008), (deep, 168)):
+            counts = [int(subset[k].sum()) for k in outcomes]
+            if sum(counts) != int(subset.available.sum()) or sum(counts) != total:
+                raise ValueError("Incomplete regional comparisons for " + arm)
+            cells.extend(counts)
+        rows.append(row(ARM[arm], *cells))
+    table(output, "regional", r"Regional comparisons on the evaluation sequences for corrections of the same frozen imputer. A comparison pairs the original and corrected mean errors of one imputer, split, seed, task and depth range. The counts pool the four AIST++ imputers and the two LaFAN1 imputers. Changes within $10^{-11}$ count as unchanged. Only MBC and Zero velocity enforce the stratum caps.",
+          "lrrrrrr", rows)
+
+
 def learned(t, output):
     contrasts = t["pcr_effects"].set_index(["scope", "arm", "metric"]).sort_index()
     rows = [row("Task", "Measure", "SAITS", "PCR", "MBC", r"MBC vs. PCR (\%)"), MID]
@@ -341,7 +365,7 @@ def render(tables, dest):
     sections, figures = dest / "sections", dest / "figures"
     for path in (sections, figures):
         path.mkdir(parents=True, exist_ok=True)
-    for method in (comparisons, gain_checks, transfer, learned, timing):
+    for method in (comparisons, gain_checks, transfer, regional, learned, timing):
         method(tables, sections)
     for method in (gain_figure, depth_figure):
         method(tables, figures)
@@ -352,4 +376,6 @@ if __name__ == "__main__":
     parser.add_argument("--data", type=Path, default=ROOT)
     parser.add_argument("--output", type=Path, required=True)
     opts = parser.parse_args()
-    render(check(opts.data), opts.output)
+    tables = check(opts.data)
+    tables["transfer"] = pd.read_csv(opts.data / "boundary_transfer.csv")
+    render(tables, opts.output)

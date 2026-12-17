@@ -2,6 +2,8 @@
 
 ## 当前状态
 
+**2026-12-17 Claude 按 paperwrite `6cea3cf` 复核 `64d2148` 并修订英文正文（本提交）。** 修正取整与范围表述（首层增益最小 0.879、可见残差最大增幅 8.06%、上限定义、接缝误差定义、长肢体排名范围、计时为中位数之差），摘要改为 V2 结构并区分 post hoc（AIST++）与开发评估（LaFAN1），引言补 PCR-SAITS 与证据范围，方法总览补核心创新与图，对照方案在 6.3 节按表名统一命名，结果小节拆分为 7 节并新增区域比较表（表 5），补充事后检查的标注和“零速度方案同样受上限约束但在留出数据上有 15 项区域误差上升”。实验数值未变；英文 PDF 35 页。**中文全文与投稿包需按本提交重新生成。**
+
 **已按 `64d2148` 编译 Mathematics 英文稿并同步中文全文，两版各 34 页。** [英文正文](../submission_mathematics/manuscript.tex)和[证据索引](PAPER_STORY.md)对应本轮单调边界修正。[方法设计](revision/analysis_plans/BoundaryCorrection.md)保持不变，双 RTX A6000 上两套开发评测、校准复算和匹配对照均已结束。AIST++ 与 LaFAN1 的长肢体缺口上，SAITS 修正后的 MPJPE 相对原版分别降低 7.54% 与 9.20%。全身缺口上仍由修正后的 Patch Transformer 领先于其余 MBC 模型。
 
 下一步由 Claude 审查。作者在投稿前确认数据使用手续、实际贡献、生成式 AI 使用、经费、伦理和署名声明。期刊尚未收到稿件。2026-09-03 旧稿被 Fractal and Fractional 拒稿，原始材料保存在 `submission/`。[H1 开发筛选](https://github.com/Casey-sketch-cyber/Multi-Band-Fractional-Memory/pull/59)独立交付，不计入本稿。以下将新稿记录与早先的实验队列分开。

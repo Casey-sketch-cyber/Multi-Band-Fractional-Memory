@@ -1,6 +1,6 @@
 \section{A Correction Defined Inside the Gap}\label{sec:construction}
 
-We start from a trained imputer that cannot be changed and ask how to improve its output with calibration data alone. MBC has three parts. This section defines the shift that the correction applies inside each gap, using only quantities that a frozen imputer delivers. Section~\ref{sec:minimax} bounds how much of that shift each stratum of calibration positions can tolerate. Section~\ref{sec:solver} combines these bounds into one optimization problem for the gain profile and solves it. Section~\ref{sec:protocol} then describes the data, masks and comparisons.
+We start from a trained imputer that cannot be changed and improve its output with calibration data alone. Inspired by motion warping and inertialization~\cite{witkin,bollo}, we move each gap toward its boundary. Our innovation is to choose the strength of this move at each depth from a worst-case bound that protects every stratum of calibration positions. Figure~\ref{fig:construction} traces one coordinate through the method. This section states what a frozen imputer delivers, builds the shift from one-step forecasts and lists the properties that the construction preserves. Section~\ref{sec:minimax} derives the two-statistic bound and the cap of each stratum. Section~\ref{sec:solver} fits the gain profile under these caps, bounds how far it reaches and what it guarantees beyond each depth, and gives a linear-time solver. Section~\ref{sec:protocol} then describes the data, masks and comparisons.
 
 \subsection{What a Frozen Imputer Exposes}
 
@@ -44,7 +44,7 @@ For $n>1$ and two available anchors, interpolate the shifts between the two \emp
  z_t=(1-\theta_t)z_L+\theta_t z_R,\qquad
  d_t=\min(t-a,b-t).
 \end{equation}
-Thus the first and last hidden frames receive the full proposed shifts before scaling. Apart from the fitted scalar $\eta$, every quantity in Equations~\eqref{eq:velocity}--\eqref{eq:transport} is an observation or a delivered prediction, so the shift does not depend on how the network filled the visible frames. If $n=1$, we average the proposals. With a single anchor, we use its proposal throughout and count depth from that anchor. A run without anchors receives zero correction.
+Thus the first and last missing frames receive the full proposed shifts before scaling. Apart from the fitted scalar $\eta$, every quantity in Equations~\eqref{eq:velocity}--\eqref{eq:transport} is an observation or a delivered prediction, so the shift does not depend on how the network filled the visible frames. If $n=1$, we average the proposals. With a single anchor, we use its proposal throughout and count depth from that anchor. A run without anchors receives zero correction.
 
 For a learned profile $1\geq w_1\geq\cdots\geq w_D\geq0$, the output is
 \begin{equation}\label{eq:prediction}
