@@ -2,7 +2,7 @@
 
 ## 当前状态
 
-**已交付供作者审阅的 33 页 Mathematics 优化方法稿。** [英文正文](../submission_mathematics/manuscript.tex)和[证据索引](PAPER_STORY.md)对应本轮单调边界修正。[方法设计](revision/analysis_plans/BoundaryCorrection.md)保持不变，双 RTX A6000 上两套开发评测、校准复算和匹配对照均已结束。AIST++ 与 LaFAN1 的长肢体缺口上，SAITS 修正后的 MPJPE 相对原版分别降低 7.54% 与 9.20%。全身缺口上仍由修正后的 Patch Transformer 领先于其余 MBC 模型。
+**已按 `64d2148` 编译 Mathematics 英文稿并同步中文全文，两版各 34 页。** [英文正文](../submission_mathematics/manuscript.tex)和[证据索引](PAPER_STORY.md)对应本轮单调边界修正。[方法设计](revision/analysis_plans/BoundaryCorrection.md)保持不变，双 RTX A6000 上两套开发评测、校准复算和匹配对照均已结束。AIST++ 与 LaFAN1 的长肢体缺口上，SAITS 修正后的 MPJPE 相对原版分别降低 7.54% 与 9.20%。全身缺口上仍由修正后的 Patch Transformer 领先于其余 MBC 模型。
 
 下一步由 Claude 审查。作者在投稿前确认数据使用手续、实际贡献、生成式 AI 使用、经费、伦理和署名声明。期刊尚未收到稿件。2026-09-03 旧稿被 Fractal and Fractional 拒稿，原始材料保存在 `submission/`。[H1 开发筛选](https://github.com/Casey-sketch-cyber/Multi-Band-Fractional-Memory/pull/59)独立交付，不计入本稿。以下将新稿记录与早先的实验队列分开。
 
@@ -91,6 +91,13 @@
 - **全文数据图的方法标记以 F4 为准**：CT 方块、ECB-K0 叉、ECB-U 圆、ECB-U′ 上三角、ECB-GL 下三角、ECB-Exp 加号、ECB-TGL 菱形（青色突出）、ECB-Free 六边形、ECB-TGL1 右三角。
 
 ## 单调边界修正工作记录
+
+### 2026-12-17 · Codex · 复编改写稿并核对双语版本
+
+- [投稿源码](../submission_mathematics/TEMPLATE.md)保持 `64d2148` 英文内容。摘要 198 词，35 条文献有 8 条因引文顺序变化而重新编号。[打包脚本](../fractional_motion_repair/scripts/package_boundary.py)增加首次引用顺序检查，用旧 BBL 复测时按预期拒绝打包。
+- 解压 LaTeX 包后用 pdfLaTeX 和 XeLaTeX 独立复编，均为 34 页。相同环境下 pdfLaTeX 复编件与交付件逐字节相同。中英文的 85 个编号目标、4 幅图、11 张表、1 个算法和文献顺序已逐项核对。
+- 图件包和补充材料与前版逐字节相同。解压后运行汇总核对、区域计数、增益上限检查和独立 NumPy 示例。没有重跑训练、生成数值表或使用受试者 5。
+- 投稿前校对已另列给作者。首层最小增益 0.87861 和可见残差法的最大增幅 8.06% 需要区分取整值与严格界。引言的增益定义以式（11）为准，模型排名按表 3 限定。英文正文未改，作者材料未随期刊源码包分发。
 
 ### 2026-12-15 · Codex · 定稿并从投稿压缩包复编
 

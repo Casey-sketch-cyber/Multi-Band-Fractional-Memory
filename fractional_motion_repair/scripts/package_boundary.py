@@ -109,6 +109,18 @@ def supplement(dest, code_only):
     package(dest / ("Code_Check_Only.zip" if code_only else "Supplementary_Materials.zip"), payload)
 
 
+def citation_order(path):
+    """The numeric MDPI style numbers references by first use, including nested tables."""
+    text = path.read_text(encoding="utf-8")
+    text = re.sub(r"(?<!\\)%[^\n]*", "", text)
+    for match in re.finditer(r"\\input\{(sections/[\w_]+)\}|\\cite\{([^}]+)\}", text):
+        include, keys = match.groups()
+        if include:
+            yield from citation_order(PAPER / (include + ".tex"))
+        else:
+            yield from (key.strip() for key in keys.split(","))
+
+
 def manuscript(dest, compiled):
     files = [PAPER / "manuscript.tex", PAPER / "references.bib"]
     todo = [files[0]]
@@ -133,12 +145,12 @@ def manuscript(dest, compiled):
             "Review the typesetting log")
     bibliography = compiled / "manuscript.bbl"
     entries = re.findall(r"\\bibitem(?:\[[^\]]*\])?\{([^{}]+)\}", bibliography.read_text(encoding="utf8"))
-    citations = {key.strip() for p in files if p.suffix == ".tex" and p.parent.name != "Definitions"
-                 for block in re.findall(r"\\cite\{([^}]+)\}", p.read_text(encoding="utf8"))
-                 for key in block.split(",")}
+    ordered_keys = list(dict.fromkeys(citation_order(PAPER / "manuscript.tex")))
+    citations = set(ordered_keys)
     database = set(re.findall(r"@\w+\{([^,\s]+),", (PAPER / "references.bib").read_text(encoding="utf8")))
     require(database == citations == set(entries) and len(entries) == len(database),
             f"References differ. Missing {database-set(entries)}, unused {database-citations}")
+    require(entries == ordered_keys, "Stale BBL order. Rerun BibTeX and compile the manuscript twice.")
     payload["manuscript.bbl"] = bibliography
     package(dest / "Mathematics_LaTeX.zip", payload, checksums=False)
     graphics = {f"Figure_{i}_{name}.{ext}": PAPER / f"figures/mbc_{name}.{ext}"

@@ -13,7 +13,9 @@ pdflatex -interaction=nonstopmode -halt-on-error manuscript
 pdflatex -interaction=nonstopmode -halt-on-error manuscript
 ```
 
-XeLaTeX with BibTeX works with the same source and is an alternative on Windows. The local pdfTeX 1.40.29 build also crashed on the publisher's unmodified template. The checked Windows build uses pdfTeX 1.40.28 with regenerated formats. The failure appears specific to that local toolchain. Both checked engines produced 33 pages. With XeLaTeX an encoding warning traced to an accented name in a copyright comment in line 11 of the installed 2009 algorithm.sty. That comment does not enter the document.
+XeLaTeX with BibTeX works with the same source and is an alternative on Windows. The local pdfTeX 1.40.29 build also crashed on the publisher's unmodified template. The checked Windows build uses pdfTeX 1.40.28 with regenerated formats. The failure appears specific to that local toolchain. For manuscript revision `64d2148`, both checked engines produced 34 pages after extraction of the source archive. With XeLaTeX an encoding warning traced to an accented name in a copyright comment in line 11 of the installed 2009 algorithm.sty. That comment does not enter the document.
+
+Rerun BibTeX after a change to the order of citations, even when the bibliography database is unchanged. In this revision eight entries changed number. The packager checks that the BBL follows the order of first citation across the included sections. A translated reading copy should use that same BBL order. Keep author notes and translations outside the journal upload archives.
 
 Only the figures named in the current source belong in the author package. Earlier project images are preserved separately from the package.
 
