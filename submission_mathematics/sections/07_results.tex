@@ -41,7 +41,7 @@ Where in the gap did these reductions occur? Most of the improvement came from t
 \centering
 \includegraphics[width=\linewidth]{figures/mbc_depth.pdf}
 \end{adjustwidth}
-\caption{Reduction in MPJPE relative to the same frozen imputer by distance from an observation. Panels (a,b) show AIST++ and (c,d) LaFAN1. Lines join the six depth groups. Each group includes 1363 and 64 sequences, respectively, except for whole-body gaps at depths of 17 frames or more. This last comparison uses 135 and 40 sequences because it requires a one-sided gap at duration 32.}\label{fig:depth}
+\caption{Reduction in MPJPE relative to the same frozen imputer by distance from an observation. Panels (a,b) show AIST++ and (c,d) LaFAN1. Lines join the six depth groups. Each point is the relative change in the group's mean error and carries no interval; Table~\ref{tab:primary} gives intervals for whole gaps on AIST++. Each group includes 1363 and 64 sequences, respectively, except for whole-body gaps at depths of 17 frames or more. This last comparison uses 135 and 40 sequences because it requires a one-sided gap at duration 32.}\label{fig:depth}
 \end{figure}
 
 MBC removed most of the junction error. Junction error is the error in the change of velocity where a gap meets the observations. Equation~\eqref{eq:junction} shows that it equals the error of the first missing frame. MBC reduced it by about 68\% to 89\% across models (Table~\ref{tab:primary}). With a first gain near one, the corrected first frame is set almost entirely by the forecast. This likely explains why the corrected junction errors were nearly identical across AIST++ models.
