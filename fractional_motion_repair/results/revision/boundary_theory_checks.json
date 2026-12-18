@@ -1,0 +1,26 @@
+{
+  "seed": 3395,
+  "moment_trials": 2048,
+  "linear_programs": 256,
+  "example_gains": [
+    0.8,
+    0.3,
+    0.3,
+    0.1
+  ],
+  "example_corrected": [
+    2.6999999999999997,
+    5.25,
+    5.95,
+    6.55,
+    6.05,
+    5.45,
+    4.55,
+    5.300000000000001
+  ],
+  "max_moment_error": 3.552713678800501e-15,
+  "max_remainder_error": 5.329070518200751e-15,
+  "max_order_violation": 2.220446049250313e-15,
+  "max_witness_discrepancy": 5.329070518200751e-15,
+  "max_scaled_limit_error": 4.288793084081066e-09
+}

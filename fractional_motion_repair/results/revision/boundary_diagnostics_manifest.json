@@ -1,0 +1,600 @@
+{
+  "source_sha256": "e6c5fbd4ed060f6aa15a39af4fcbe116c53287db9e025d5328a29c366ba12f72",
+  "plan_sha256": "0487a5f99db2733d3bb6802c29cc74dabd4760e030d4ba5e86b28e537e314b31",
+  "records": [
+    {
+      "dataset": "aist",
+      "fold": 0,
+      "backbone": "saits",
+      "seed": 20261201,
+      "sha256": "013f3e0863072abe266638fc7826aed09594ba949bb26cbc899fa7ae52931c1a"
+    },
+    {
+      "dataset": "aist",
+      "fold": 0,
+      "backbone": "saits",
+      "seed": 20261202,
+      "sha256": "c4293e346dae214c66cda3d031ba8fc480cdc2022367de2ac24b69c6dd55b84f"
+    },
+    {
+      "dataset": "aist",
+      "fold": 0,
+      "backbone": "saits",
+      "seed": 20261203,
+      "sha256": "8327c2e61f2cc2f2eac9e50093b938dd36571ba1a67c7413a31d8360f36d2393"
+    },
+    {
+      "dataset": "aist",
+      "fold": 0,
+      "backbone": "patch_transformer",
+      "seed": 20261201,
+      "sha256": "a00889c946843fd7b9179721bd87ab834a7dcba42e30c3be60e948c1fc1eebde"
+    },
+    {
+      "dataset": "aist",
+      "fold": 0,
+      "backbone": "patch_transformer",
+      "seed": 20261202,
+      "sha256": "6ecd5765f0a42c5ebf0ef61ac35e9214aef67d4468c09a6126066e6cb781793c"
+    },
+    {
+      "dataset": "aist",
+      "fold": 0,
+      "backbone": "patch_transformer",
+      "seed": 20261203,
+      "sha256": "d535ad29572911ad5bbd503d67f3e12364b2451a065d06fa166c4020c4c67305"
+    },
+    {
+      "dataset": "aist",
+      "fold": 0,
+      "backbone": "bigru",
+      "seed": 20261201,
+      "sha256": "ad89dcefb51318f944a919574e3a06058960015243331248cd36ade2acd70ca7"
+    },
+    {
+      "dataset": "aist",
+      "fold": 0,
+      "backbone": "bigru",
+      "seed": 20261202,
+      "sha256": "e390778eaae68613a757c7bc6190f86272273a54552abfcd57e4bb40765c820f"
+    },
+    {
+      "dataset": "aist",
+      "fold": 0,
+      "backbone": "bigru",
+      "seed": 20261203,
+      "sha256": "82b81eef44581ab3de0728cceb4712888421101c05dabb45a6ae59ef170dfb3c"
+    },
+    {
+      "dataset": "aist",
+      "fold": 0,
+      "backbone": "transformer",
+      "seed": 20261201,
+      "sha256": "1e2f7376de9dfbf5786df2ecb910ea697e0ccb978c2241dba204e6231555ae14"
+    },
+    {
+      "dataset": "aist",
+      "fold": 0,
+      "backbone": "transformer",
+      "seed": 20261202,
+      "sha256": "ade02ff1e56a9b1ba1ec9c869420d5dadb836085db2bc55dcee9a779034835e4"
+    },
+    {
+      "dataset": "aist",
+      "fold": 0,
+      "backbone": "transformer",
+      "seed": 20261203,
+      "sha256": "0dd352fe938795a5f549ab046e44ccf18aa67d8b163595a45299d8365f0054af"
+    },
+    {
+      "dataset": "aist",
+      "fold": 1,
+      "backbone": "saits",
+      "seed": 20261201,
+      "sha256": "c0b65149387f961d7e6863894c9700f4ced025a133cf352dd447d121f20635da"
+    },
+    {
+      "dataset": "aist",
+      "fold": 1,
+      "backbone": "saits",
+      "seed": 20261202,
+      "sha256": "70f5a304f8b2d128310a4445e3b8147c4065bc59f5ad1f3912d0a6d5bed7e771"
+    },
+    {
+      "dataset": "aist",
+      "fold": 1,
+      "backbone": "saits",
+      "seed": 20261203,
+      "sha256": "7c9ea630f65caf898198be46bd9dd396236e14a4c7fc3c364bc698c5830fa2b7"
+    },
+    {
+      "dataset": "aist",
+      "fold": 1,
+      "backbone": "patch_transformer",
+      "seed": 20261201,
+      "sha256": "b247955c41eb04c2ebc29414ccc45735c1353edf7a5c1490ba69f70540e4f3d7"
+    },
+    {
+      "dataset": "aist",
+      "fold": 1,
+      "backbone": "patch_transformer",
+      "seed": 20261202,
+      "sha256": "a23fdefe121fc67b94bb4ed8e38be43ecd432bccc88b455ba89504ed5cc0ca51"
+    },
+    {
+      "dataset": "aist",
+      "fold": 1,
+      "backbone": "patch_transformer",
+      "seed": 20261203,
+      "sha256": "95397784f6237dc94b3f9871b5618fd0d5c5bd2bcf023bea30061c4923c574d4"
+    },
+    {
+      "dataset": "aist",
+      "fold": 1,
+      "backbone": "bigru",
+      "seed": 20261201,
+      "sha256": "063e425f9139683221470f542ced1101576e470e9999e9a3df868c481602522a"
+    },
+    {
+      "dataset": "aist",
+      "fold": 1,
+      "backbone": "bigru",
+      "seed": 20261202,
+      "sha256": "03ab7a33fecefca0879a5f56030b11242df3d3c4d6077e949ced47a13abe5150"
+    },
+    {
+      "dataset": "aist",
+      "fold": 1,
+      "backbone": "bigru",
+      "seed": 20261203,
+      "sha256": "086707c9e2bb3292e520c5c13582dd57a80cb68a21814c51199d78112966671f"
+    },
+    {
+      "dataset": "aist",
+      "fold": 1,
+      "backbone": "transformer",
+      "seed": 20261201,
+      "sha256": "4b5c69c0aabee9fdce06dcd9cc9c5556f854ee9e26d822f2eda9356425c27c3c"
+    },
+    {
+      "dataset": "aist",
+      "fold": 1,
+      "backbone": "transformer",
+      "seed": 20261202,
+      "sha256": "552ced227a3a277acfa7173fea2c8603c4e9843adffce2a599e4a58ff7186114"
+    },
+    {
+      "dataset": "aist",
+      "fold": 1,
+      "backbone": "transformer",
+      "seed": 20261203,
+      "sha256": "99724f3018df5eefd37ea66b057b74b4bace7c3e21329da748e9f22d4c4045d6"
+    },
+    {
+      "dataset": "aist",
+      "fold": 2,
+      "backbone": "saits",
+      "seed": 20261201,
+      "sha256": "2885e38cf52a96c934439ab3d5e6973e90e9530004f04f6d8d0d52aafddb4117"
+    },
+    {
+      "dataset": "aist",
+      "fold": 2,
+      "backbone": "saits",
+      "seed": 20261202,
+      "sha256": "ed39bf4efa8f932b94dc04fe0a3fcd3944fa99f0bc897bb156f1a7bb5e324ee7"
+    },
+    {
+      "dataset": "aist",
+      "fold": 2,
+      "backbone": "saits",
+      "seed": 20261203,
+      "sha256": "7c46b3db5ece93bc34a97068c342fc5f8784f944141ef7a6e80771785eacbba2"
+    },
+    {
+      "dataset": "aist",
+      "fold": 2,
+      "backbone": "patch_transformer",
+      "seed": 20261201,
+      "sha256": "cfd6e1599e084e7df3dddeef3b30f28d97526bf79ca3f78c435bf06141ce50f3"
+    },
+    {
+      "dataset": "aist",
+      "fold": 2,
+      "backbone": "patch_transformer",
+      "seed": 20261202,
+      "sha256": "cef43ba7178942ff284b045831e23017f7cc9eb31571f8ccc31f0a9b59924029"
+    },
+    {
+      "dataset": "aist",
+      "fold": 2,
+      "backbone": "patch_transformer",
+      "seed": 20261203,
+      "sha256": "e97339dfd7f3bac9313aec9be3f15ecf4177b658947ecfd425895c0cc3e07eeb"
+    },
+    {
+      "dataset": "aist",
+      "fold": 2,
+      "backbone": "bigru",
+      "seed": 20261201,
+      "sha256": "3c23212dd7e69202d03ac8fc06442c2a378f1dfc00c71bcb1aa5846a97849227"
+    },
+    {
+      "dataset": "aist",
+      "fold": 2,
+      "backbone": "bigru",
+      "seed": 20261202,
+      "sha256": "ee501d1256f681e938f3c14331d8b635c3c57e784d330ecf40b840cb651e7088"
+    },
+    {
+      "dataset": "aist",
+      "fold": 2,
+      "backbone": "bigru",
+      "seed": 20261203,
+      "sha256": "c67de418fd80615b7f76a0d8e606fd343a759019daad40c085dbc99dd7907781"
+    },
+    {
+      "dataset": "aist",
+      "fold": 2,
+      "backbone": "transformer",
+      "seed": 20261201,
+      "sha256": "6a647046526e8d74c49a61742d56401944673393d4f5eda0bcac16d5654a37b7"
+    },
+    {
+      "dataset": "aist",
+      "fold": 2,
+      "backbone": "transformer",
+      "seed": 20261202,
+      "sha256": "a3f9abdbf30e1e3b57826376152d082d811054047fc5e89487684a284c13846c"
+    },
+    {
+      "dataset": "aist",
+      "fold": 2,
+      "backbone": "transformer",
+      "seed": 20261203,
+      "sha256": "527f8fc3eafd240c29966b282c299021770ab5b6e0b928941022523704cbbbe1"
+    },
+    {
+      "dataset": "aist",
+      "fold": 3,
+      "backbone": "saits",
+      "seed": 20261201,
+      "sha256": "296f78e06bfa1227d2be8129b4918731f0ef25645a534d897e3ddf4925acfb59"
+    },
+    {
+      "dataset": "aist",
+      "fold": 3,
+      "backbone": "saits",
+      "seed": 20261202,
+      "sha256": "baa5b84f24bb6968c885db1acdb5e50584c3d542d0e542e9d8b15c8d842b37b7"
+    },
+    {
+      "dataset": "aist",
+      "fold": 3,
+      "backbone": "saits",
+      "seed": 20261203,
+      "sha256": "91c45096785d4ba26cc38d0be397fc8bc142e47ea6eafcaf203d4a850534dbe7"
+    },
+    {
+      "dataset": "aist",
+      "fold": 3,
+      "backbone": "patch_transformer",
+      "seed": 20261201,
+      "sha256": "3b078d2e9ec58c094f4e4b655deabe9a88a548c72646bf942362cc87f99a48bf"
+    },
+    {
+      "dataset": "aist",
+      "fold": 3,
+      "backbone": "patch_transformer",
+      "seed": 20261202,
+      "sha256": "97bada1f7c217a523c4483ff37fff1fb1e059279a939bfc6931313b2a117de51"
+    },
+    {
+      "dataset": "aist",
+      "fold": 3,
+      "backbone": "patch_transformer",
+      "seed": 20261203,
+      "sha256": "02970dd3d78fabb12a875f33b581e61c0e81dd326f33fd5c34ae2cce2a387c35"
+    },
+    {
+      "dataset": "aist",
+      "fold": 3,
+      "backbone": "bigru",
+      "seed": 20261201,
+      "sha256": "8e924e2b0f70ccf74be26ad7e4921cef6171fa41eb533e063d941dbba56db823"
+    },
+    {
+      "dataset": "aist",
+      "fold": 3,
+      "backbone": "bigru",
+      "seed": 20261202,
+      "sha256": "83b0ddcb31cccfcc830c9818f2e2b09faf990d07edb9c3ec3e8e6cfa195562df"
+    },
+    {
+      "dataset": "aist",
+      "fold": 3,
+      "backbone": "bigru",
+      "seed": 20261203,
+      "sha256": "8e77026e58ffb16e7ae59442df049a4186e70eab536471ed87b0d9eca7aff6d4"
+    },
+    {
+      "dataset": "aist",
+      "fold": 3,
+      "backbone": "transformer",
+      "seed": 20261201,
+      "sha256": "ad7caa0ee6a0caa5997d0e7016e261bde9f8194cd75518ede72bd44c9dee0aa5"
+    },
+    {
+      "dataset": "aist",
+      "fold": 3,
+      "backbone": "transformer",
+      "seed": 20261202,
+      "sha256": "85dd00a4c94db26d8e3c7cfb0427c3f9027eba50ff71c14e8f018447a5a51c55"
+    },
+    {
+      "dataset": "aist",
+      "fold": 3,
+      "backbone": "transformer",
+      "seed": 20261203,
+      "sha256": "087f91adf4ad4a6cb2cbd8b8b942822722ae07300132edefbac191e7a929913b"
+    },
+    {
+      "dataset": "aist",
+      "fold": 4,
+      "backbone": "saits",
+      "seed": 20261201,
+      "sha256": "e9481d458e2177caba2aefaa801f8f75709c6a76251311dcbf5a35f03f6ea9e7"
+    },
+    {
+      "dataset": "aist",
+      "fold": 4,
+      "backbone": "saits",
+      "seed": 20261202,
+      "sha256": "88621420208f4992f455369bf47677233e01e08695a5b61e8f18446039e9ee7c"
+    },
+    {
+      "dataset": "aist",
+      "fold": 4,
+      "backbone": "saits",
+      "seed": 20261203,
+      "sha256": "287feb7cf7e03f0cdf5917b4757d9043d2b77b8732962c9bc2163ed391ebb9f2"
+    },
+    {
+      "dataset": "aist",
+      "fold": 4,
+      "backbone": "patch_transformer",
+      "seed": 20261201,
+      "sha256": "9a236c5a39586a3eb1bb49871ea6c2b3ea7fd881f068e9537dd0a9ad70453953"
+    },
+    {
+      "dataset": "aist",
+      "fold": 4,
+      "backbone": "patch_transformer",
+      "seed": 20261202,
+      "sha256": "37de8b2789e709e78c58ba47b917770cbb28d6828010c893887285b1d4822c2c"
+    },
+    {
+      "dataset": "aist",
+      "fold": 4,
+      "backbone": "patch_transformer",
+      "seed": 20261203,
+      "sha256": "7f1734cc71b2d23109ea9a7683eda8b813a850011934b7b7592e9a37cfa014fe"
+    },
+    {
+      "dataset": "aist",
+      "fold": 4,
+      "backbone": "bigru",
+      "seed": 20261201,
+      "sha256": "e8a391c4fb960219fcd4cfe01e3f196a61ac7636f411a00a8f00051b44819a9d"
+    },
+    {
+      "dataset": "aist",
+      "fold": 4,
+      "backbone": "bigru",
+      "seed": 20261202,
+      "sha256": "3ab20b03f2d52ad2d90f7fd0b9c1b1a188a2e6570e47f7bb2932ebf93edccab2"
+    },
+    {
+      "dataset": "aist",
+      "fold": 4,
+      "backbone": "bigru",
+      "seed": 20261203,
+      "sha256": "c7af8e807167ff9445b40d2e2073e55b249d401fbad42d93accc207d341ca12c"
+    },
+    {
+      "dataset": "aist",
+      "fold": 4,
+      "backbone": "transformer",
+      "seed": 20261201,
+      "sha256": "ca46d8da3cd1f39ff44a86a843dec254afdabfded1acba67b440d68c38e2b135"
+    },
+    {
+      "dataset": "aist",
+      "fold": 4,
+      "backbone": "transformer",
+      "seed": 20261202,
+      "sha256": "454e91eb9af5cfdaf330eb1f77a711f848238a491da4251300950db6a36823f5"
+    },
+    {
+      "dataset": "aist",
+      "fold": 4,
+      "backbone": "transformer",
+      "seed": 20261203,
+      "sha256": "5809977675d3dad5d936484aa2acb7054ee3dbd90abac7a5ed4985053376148b"
+    },
+    {
+      "dataset": "lafan",
+      "fold": 1,
+      "backbone": "saits",
+      "seed": 20261201,
+      "sha256": "2bf9dfa3891f3cae0e666934fb48b13773f361f2bed1b0887941999266323e3a"
+    },
+    {
+      "dataset": "lafan",
+      "fold": 1,
+      "backbone": "saits",
+      "seed": 20261202,
+      "sha256": "167d67fbba191c81346bcb203b7200e19c9db8ba4493d4bfecde248b9576df0b"
+    },
+    {
+      "dataset": "lafan",
+      "fold": 1,
+      "backbone": "saits",
+      "seed": 20261203,
+      "sha256": "9d1aa7a9bea6f618f6c6789f226b09e891752e2b59de21ebd3c2c2ab27848997"
+    },
+    {
+      "dataset": "lafan",
+      "fold": 1,
+      "backbone": "patch_transformer",
+      "seed": 20261201,
+      "sha256": "0b07c9cb573b2517dc3f24686c2dd801661150afba3645d3947f92c5d7c19cba"
+    },
+    {
+      "dataset": "lafan",
+      "fold": 1,
+      "backbone": "patch_transformer",
+      "seed": 20261202,
+      "sha256": "8612a3ffcc005cd3749b09a64b123c3b3ddcf10846b2054984fac8fcc2da3f0e"
+    },
+    {
+      "dataset": "lafan",
+      "fold": 1,
+      "backbone": "patch_transformer",
+      "seed": 20261203,
+      "sha256": "83cc5d579e118d890cfede287ad11b0bc6b90f43e52a1abde499bda04e928828"
+    },
+    {
+      "dataset": "lafan",
+      "fold": 2,
+      "backbone": "saits",
+      "seed": 20261201,
+      "sha256": "465c255c0899693692cf15c74e5f2e575764a84ac0cc4bde72fcc7e430d46118"
+    },
+    {
+      "dataset": "lafan",
+      "fold": 2,
+      "backbone": "saits",
+      "seed": 20261202,
+      "sha256": "1e7ff1eba3138120173c6225c2878d147d9c0469436e713c7c144c167678f395"
+    },
+    {
+      "dataset": "lafan",
+      "fold": 2,
+      "backbone": "saits",
+      "seed": 20261203,
+      "sha256": "58c493552ff944f93a830a1412d42d3391e4973aacd7d7ff97c095c76488b381"
+    },
+    {
+      "dataset": "lafan",
+      "fold": 2,
+      "backbone": "patch_transformer",
+      "seed": 20261201,
+      "sha256": "496b800cb59277cd3ca52a75a19b763afcc3e195c72c6df25e2ee2075181a528"
+    },
+    {
+      "dataset": "lafan",
+      "fold": 2,
+      "backbone": "patch_transformer",
+      "seed": 20261202,
+      "sha256": "db8e68c3404417716e7baaa4ab59d79a8f64afdd7038b0d8b8e26312e12713ce"
+    },
+    {
+      "dataset": "lafan",
+      "fold": 2,
+      "backbone": "patch_transformer",
+      "seed": 20261203,
+      "sha256": "33097541424cd94871c523c0292f68845ad0b9694dfaf0da5bedae8df56d6880"
+    },
+    {
+      "dataset": "lafan",
+      "fold": 3,
+      "backbone": "saits",
+      "seed": 20261201,
+      "sha256": "872e149dbba93220e5f6199ca3291fbede0fbf9258a99fecf6d26d9ba95a609d"
+    },
+    {
+      "dataset": "lafan",
+      "fold": 3,
+      "backbone": "saits",
+      "seed": 20261202,
+      "sha256": "53ae275a2e7e3064c60b1f54058ab561fe0db2bcec29a0f021f6a1e6948ad400"
+    },
+    {
+      "dataset": "lafan",
+      "fold": 3,
+      "backbone": "saits",
+      "seed": 20261203,
+      "sha256": "048bb2acf67272b4492ceb9c918253fb875f8389413202d0fee8f9067555d1a5"
+    },
+    {
+      "dataset": "lafan",
+      "fold": 3,
+      "backbone": "patch_transformer",
+      "seed": 20261201,
+      "sha256": "edde5ad7217584234bb1b6fede227ebc493b3364f7ce47d452e1dad3fde66958"
+    },
+    {
+      "dataset": "lafan",
+      "fold": 3,
+      "backbone": "patch_transformer",
+      "seed": 20261202,
+      "sha256": "0da6bbf9ec81fa7d3d85c72422832ab6abfdb4206f28f77a277a2df33b9d4424"
+    },
+    {
+      "dataset": "lafan",
+      "fold": 3,
+      "backbone": "patch_transformer",
+      "seed": 20261203,
+      "sha256": "9ebfabec7a7113ec92bf871a862491bf0dda6ea2d46e708ee097b948dfbeada6"
+    },
+    {
+      "dataset": "lafan",
+      "fold": 4,
+      "backbone": "saits",
+      "seed": 20261201,
+      "sha256": "798b39de910a68a6bbee6714692e8e087e58fdde3bfce23a1ace9a4e8c667dc7"
+    },
+    {
+      "dataset": "lafan",
+      "fold": 4,
+      "backbone": "saits",
+      "seed": 20261202,
+      "sha256": "9a532e6efc40b23cad0f4d79c9da8bbcda8dba3d2b1ad58738d16cb6ce004372"
+    },
+    {
+      "dataset": "lafan",
+      "fold": 4,
+      "backbone": "saits",
+      "seed": 20261203,
+      "sha256": "8caa151cede8684f2656f957c9b491550dc2afe6e59428ab4ca12c42acce8b30"
+    },
+    {
+      "dataset": "lafan",
+      "fold": 4,
+      "backbone": "patch_transformer",
+      "seed": 20261201,
+      "sha256": "7af313dec00ce9f6edefd4ef85acaf30ad6046a56021e7fad4f51a8c60b48b30"
+    },
+    {
+      "dataset": "lafan",
+      "fold": 4,
+      "backbone": "patch_transformer",
+      "seed": 20261202,
+      "sha256": "c29b2e87797c29543d61e1c0d65cb5313c63e26619c9eb82aac6504dc198bbd6"
+    },
+    {
+      "dataset": "lafan",
+      "fold": 4,
+      "backbone": "patch_transformer",
+      "seed": 20261203,
+      "sha256": "c45e30d3db30f62f8b6a0374a040ff1899bba46062eb772e3e65b50891082c50"
+    }
+  ],
+  "tables": {
+    "boundary_diagnostics.csv": {
+      "sha256": "26df55d9b277f95628bd06f34c5654683c38b582120880781e0dfa8dfdb5a71d",
+      "rows": 588
+    }
+  }
+}

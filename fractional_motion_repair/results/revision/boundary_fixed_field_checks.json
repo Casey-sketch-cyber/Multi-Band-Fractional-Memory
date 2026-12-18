@@ -1,0 +1,16 @@
+{
+  "role": "synthetic_fixed_field_checks",
+  "seed": 20261216,
+  "trials": 2048,
+  "fixed_errors": 1024,
+  "fixed_shifts": 1024,
+  "interior_caps": 771,
+  "zero_initial_slope": 242,
+  "max_scaled_statistic_error": 8.528453299951117e-16,
+  "max_scaled_increment_error": 5.044096141487775e-14,
+  "max_scaled_cap_violation": 5.551115123125783e-16,
+  "counterexample_caps": [
+    0.8,
+    1.0
+  ]
+}

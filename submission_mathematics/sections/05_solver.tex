@@ -1,0 +1,138 @@
+\section{Selecting the Gain Profile}\label{sec:solver}
+
+\subsection{Protected Minimax Optimization}
+
+Section~\ref{sec:minimax} gives one cap for each stratum. A remaining challenge is to combine many strata, which share gains across conditions and must respect the order across depths, into a single profile. For condition $g$ and depth $d$, let $(A_{gd},B_{gd})$ be the position statistics. A position with two eligible adjacent junctions can count twice in the separate junction statistic at depth one. Denote those statistics by $(A^{\rm J}_g,B^{\rm J}_g)$. Empty strata impose no restriction. Set
+\begin{align}
+ u_d&=\min_g u(A_{gd},B_{gd})\quad (d>1), \notag\\
+ u_1&=\min_g\bigl\{u(A_{g1},B_{g1}),u(A^{\rm J}_g,B^{\rm J}_g)\bigr\}.\label{eq:jointcaps}
+\end{align}
+For prespecified condition weights $\pi_g>0$ with $\sum_g\pi_g=1$, define $A_d=\sum_g\pi_g A_{gd}$ and $B_d=\sum_g\pi_g B_{gd}$. Junctions constrain the decision without being counted a second time in its objective.
+
+Fit through the longest initial sequence of depths with $A_d>0$. Denote its length by $D$ and use zero gains beyond it. This convention stops propagation at the first depth lacking quadratic information. If $D=0$ the correction is zero. Otherwise solve
+\begin{equation}\label{eq:program}
+ \min_{w\in\mathcal C}\ F(w)=\sum_{d=1}^D(A_dw_d^2-B_dw_d),
+ \qquad
+ \mathcal C=\{w_1\geq\cdots\geq w_D\geq0,\ w_d\leq u_d\}.
+\end{equation}
+
+\begin{Proposition}[Interpretation of the program]\label{prop:product}
+Equation~\eqref{eq:program} minimizes the worst weighted position increment over the Cartesian product of the two-statistic classes for the nonempty position strata. It enforces a separate worst-case no-increase constraint on every position and junction stratum. It has a unique solution.
+\end{Proposition}
+\begin{proof}
+The supremum of a finite sum of independently variable terms over a product equals the sum of their suprema. For the reverse inequality, choose one collection within any prescribed positive tolerance of its supremum in each factor. Theorem~\ref{thm:sharp} then gives $F$. The same theorem applied separately to each constraint gives Equation~\eqref{eq:jointcaps}. The zero vector is feasible. The feasible set is compact and convex, and $A_d>0$ makes $F$ strictly convex.
+\end{proof}
+
+The product models uncertainty about each group's summary independently. The junctions overlap the position strata in the actual data. We do not assume that a single skeleton simultaneously realizes all extremizers.
+
+Theorem~\ref{thm:marginal} shows that even prescribing a feasible shift distribution in each position stratum leaves the objective unchanged throughout $\mathcal C$, provided the conditional error masses can be split. Keeping $R$ in the \emph{objective} can change the optimum even when the caps remain the same.
+
+For example, let two equally weighted strata at a single depth have $(A,B,R)=(1,1/2,1/8)$ and $(1,1,1/2)$. The common cap is $1/2$. The average quadratic is minimized at $3/8$. On the protected interval the two finite-error envelopes reduce to $|1/8-w/2|-1/8$ and $|1/2-w|-1/2$. Their mean decreases up to $1/2$, where it reaches its minimum. We use the two-statistic objective because its coefficients add under pooling, a property used by the solver below.
+
+\subsection{A Linear-Time Solver}
+
+The one-variable costs in Equation~\eqref{eq:program} are quadratic on individual intervals. This allows a specialized implementation of the pool-adjacent-violators algorithm for convex chain constraints~\cite{best,pava}. For a contiguous block $I$, define
+\begin{equation}\label{eq:block}
+ A_I=\sum_{d\in I}A_d,\quad B_I=\sum_{d\in I}B_d,\quad
+ u_I=\min_{d\in I}u_d,\qquad
+ \ell_I=\operatorname{clip}_{[0,u_I]}\!\left(\frac{B_I}{2A_I}\right).
+\end{equation}
+Algorithm~\ref{alg:mbc} summarizes calibration and deployment. Each block stores its endpoints, the two sums and its smallest cap. Thus two blocks can be merged without rescanning their entries.
+
+\begin{algorithm}[t]
+\caption{Monotone boundary correction for a frozen imputer}\label{alg:mbc}
+\begin{algorithmic}[1]
+\Require A calibration set with complete reference positions, masks and condition weights
+\State Estimate $\eta$ by Equation~\eqref{eq:eta} from the eligible calibration sides.
+\State Construct the hidden-end shifts and transport them by Equation~\eqref{eq:transport}.
+\State Accumulate $A,B$ by condition and depth, and separately for the junctions.
+\State Compute $A_d,B_d$, the caps in Equation~\eqref{eq:jointcaps} and the supported length $D$.
+\State Initialize an empty stack and set all gains to zero.
+\For{$d=1,\ldots,D$}
+    \State Push the block $\{d\}$ with level given by Equation~\eqref{eq:block}.
+    \While{two or more blocks remain and the last level exceeds the preceding one}
+        \State Merge the last two blocks and recompute their common level.
+    \EndWhile
+\EndFor
+\For{each remaining block $I$}
+    \State Set $w_d=\ell_I$ for every $d\in I$.
+\EndFor
+\State Freeze $\eta$ and the gains. For a new gap recompute its shifts and use Equation~\eqref{eq:prediction}.
+\end{algorithmic}
+\end{algorithm}
+
+\begin{Proposition}\label{prop:pava}
+The stack returns the solution of Equation~\eqref{eq:program} in $O(D)$ time and $O(D)$ auxiliary storage, including for unordered caps.
+\end{Proposition}
+\begin{proof}
+Suppose adjacent blocks with isolated minima $\ell_I<\ell_J$ take strictly ordered values $v_I>v_J$ at the optimum of the current block problem. If $v_I>\ell_I$, decreasing $v_I$ slightly improves the objective and relaxes its constraint with the previous block. Otherwise $v_J<v_I\leq\ell_I<\ell_J$, and increasing $v_J$ slightly improves the objective and relaxes the constraint with the following block. Both changes preserve the strict middle inequality for small steps and remain in the respective intervals. This contradiction forces equality. Merging therefore preserves the optimum. At termination all block minima are jointly feasible and minimize their separate costs. Each push and each of at most $D-1$ merges costs constant time.
+\end{proof}
+
+\begin{Example}\label{ex:four}
+In Figure~\ref{fig:construction} the four $A_d$ equal one, the $B_d$ are $(1.6,0.4,1.2,0.2)$, and the caps are $(0.9,0.3,0.7,0.15)$. The unconstrained second and third levels are $0.2$ and $0.6$. The merged level is $\min(0.3,1.6/4)=0.3$, so $w=(0.8,0.3,0.3,0.1)$. The left shift of $-3.5$ therefore moves the first hidden prediction from $5.5$ to $2.7$. At frame 4 the shift is $-0.5$ and the change is only $-0.05$.
+\end{Example}
+
+\subsection{How Far Does the Correction Extend?}\label{sec:reach}
+
+The largest feasible gain at depth $d$ is $U_d=\min_{j\leq d}u_j$. Indeed, the vector $U$ itself is feasible, and the order prevents any gain from exceeding an earlier cap. The special form of the caps in Equation~\eqref{eq:jointcaps} also gives a lower bound on the fitted gains.
+
+\begin{Proposition}[Gain bounds and stopping depth]\label{prop:reach}
+Let $w$ solve Equation~\eqref{eq:program} and let $v$ solve the same problem with all caps set to one. Then
+\begin{equation}\label{eq:reach}
+ \tfrac12 U_d \leq w_d \leq \min(U_d,v_d)\qquad (1\leq d\leq D).
+\end{equation}
+The positive gains end immediately before the first zero cap, or at $D$ if all caps are positive. This stopping depth is independent of the positive condition weights $\pi_g$. The factor $1/2$ cannot be increased.
+\end{Proposition}
+
+\begin{proof}
+Whenever $U_d>0$, every position stratum at depth $d$ satisfies $B_{gd}\geq A_{gd}U_d$ by Equation~\eqref{eq:cap}. Hence $B_d\geq A_dU_d$. The quadratic at depth $d$ is strictly decreasing up to $U_d/2$. The coordinatewise maximum of $w$ and $U/2$ is feasible. It would give a strict improvement if any coordinate of $w$ were below $U_d/2$.
+
+For the other inequality, the coordinatewise minimum of $w$ and $v$ satisfies the original constraints. Their maximum satisfies the relaxed constraints. By separability the sum of the two objective values is unchanged by this exchange. Both new vectors must therefore be optimal in their respective problems. Uniqueness gives $w\leq v$. Finally, the caps and the condition $A_d>0$ are independent of the choice of strictly positive weights. One depth with $A=B=1$ gives $U_1=1$ and $w_1=1/2$.
+\end{proof}
+
+Clipping $v$ to $U$ can lose the entire improvement. Consider two depths and two equally weighted conditions, with all $A_{gd}=1$ and no additional junction restriction. At depth one, $B_{g1}=1/2$ in both conditions. At depth two the two values of $B_{g2}$ are $0$ and $3$. The pooled coefficients are $B=(1/2,3/2)$, so $v=(1/2,1/2)$ and $U=(1/2,0)$. Clipping gives $(1/2,0)$ with $F=0$. Solving the constrained problem gives $(1/4,0)$ with $F=-1/16$. For a unit-weight first-depth pair with $e=(1/8,0)$ and $z=(1/2,0)$ in each condition, clipping leaves the error at $1/8$ while the optimized gain removes it.
+
+\subsection{A Guarantee for Every Interior Tail}\label{sec:tail}
+
+An aggregate gain near the boundary might mask damage deeper in the gap. The caps already exclude an increase in each protected calibration stratum. The optimality of the profile yields a quantitative lower bound on improvement even after removing any number of shallow layers.
+
+\begin{Theorem}[Interior tails]\label{thm:tail}
+Let $w$ solve Equation~\eqref{eq:program} and let $\Delta_d$ denote the weighted position increment at depth $d$ for any member of the product class in Proposition~\ref{prop:product}. Then, for each $k=1,\dots,D$,
+\begin{equation}\label{eq:tail}
+ -\sum_{d=k}^{D}\Delta_d(w_d)
+ \ \geq\ \sum_{d=k}^{D}(B_dw_d-A_dw_d^2)
+ \ \geq\ \sum_{d=k}^{D} A_dw_d^2 .
+\end{equation}
+\end{Theorem}
+\begin{proof}
+Multiply $w_k,\dots,w_D$ by $1-\tau$ for $0\leq\tau\leq1$. This change preserves both the order and the upper bounds. The right derivative of $F$ on this path at $\tau=0$ is nonnegative, so $\sum_{d=k}^D(B_dw_d-2A_dw_d^2)\geq0$. Rearrangement gives the second inequality. Lemma~\ref{lem:remainder} gives the first one.
+\end{proof}
+
+By Equation~\eqref{eq:reach}, the caps and quadratic coefficients suffice to bound the reduction before solving for the profile. We obtain
+\begin{equation}\label{eq:prebound}
+ -\sum_{d=k}^D\Delta_d(w_d)\ \geq\ \tfrac14\sum_{d=k}^D A_dU_d^2 .
+\end{equation}
+The constant is sharp. With one depth and $A=B=1$, the worst-case reduction at the optimum $1/2$ is exactly $1/4$ by Theorem~\ref{thm:sharp}. Thus a positive cap at every depth through $k$ guarantees a positive improvement over the tail starting at $k$.
+
+Both bounds extend to nonnegative weights that are nondecreasing with depth, since each such sequence is a nonnegative sum of tail indicators. The same derivative argument does not apply to an arbitrary interior block. Appendix~\ref{app:proofs} gives a counterexample and a bound for transfer when the two statistics change.
+
+\subsection{How Much Can a Direct Fit Improve the Calibration Loss?}\label{sec:regret}
+
+Equation~\eqref{eq:program} minimizes the worst-case increment given two statistics. If the individual calibration errors are still available, it is useful to bound what could be gained by directly minimizing their unsquared loss on the same feasible set.
+
+\begin{Proposition}[A computable optimality gap]\label{prop:regret}
+Let $L(v)=\sum_{d=1}^D\Delta_d(v_d)$ be the actual calibration increment and $g\in\partial L(w)$ any subgradient at a feasible $w$. Use the running caps $U_i$ from Section~\ref{sec:reach} and put $U_{D+1}=0$, $G_0=0$ and $G_k=\sum_{j=1}^k g_j$. Then
+\begin{equation}\label{eq:regret}
+ 0\leq L(w)-\min_{v\in\mathcal C}L(v)
+ \leq \langle g,w\rangle-
+    \sum_{i=1}^D(U_i-U_{i+1})\min_{0\leq k\leq i}G_k .
+\end{equation}
+Computing the bound takes $O(D)$ time once $g$ is known.
+\end{Proposition}
+\begin{proof}
+The subgradient inequality gives the linearization bound~\cite{fw} $\langle g,w\rangle-\min_{v\in\mathcal C}\langle g,v\rangle$. Monotonicity makes the caps $U_i$ equivalent to the original caps. At any height $h>0$ the set of indices with $v_j\geq h$ is a prefix. For $U_{i+1}<h\leq U_i$, its length is at most $i$. Integrating the sum of its gradient entries over $h$ gives $\langle g,v\rangle$, so the sum on the right of Equation~\eqref{eq:regret} is a lower bound on that inner product. To attain it, choose the longest minimizing prefix among lengths $0,\ldots,i$ on each height interval. These lengths cannot decrease as $i$ increases. The resulting nested prefixes define a feasible $v$ by integration. Prefix sums, prefix minima and one final sum suffice.
+\end{proof}
+
+For an individual term at depth $d$, we use $-\langle z_i,e_i-w_dz_i\rangle/\norm{e_i-w_dz_i}$ when the denominator is positive and zero otherwise, with the same weights as in the loss. The bound assesses the cost of using two statistics under fixed caps and directions. It does not compare different correction directions.
+
+At inference, a forward and a reverse scan locate the two nearest anchors of each missing run. For $T$ frames and $J$ joints the correction costs $O(TJp)$ arithmetic operations and stores $D$ gains and one scalar. Calibration can stream Equation~\eqref{eq:moments} into $O(GD)$ accumulators for $G$ conditions once $\eta$ and the observation weights are known. Our evaluation code also retains calibration batches to check the unsquared losses directly. The linear-time bound on the solver excludes network fitting and these data passes.

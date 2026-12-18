@@ -1,0 +1,11 @@
+{
+  "role": "synthetic_portable_checks",
+  "seed": 8823,
+  "fits": 16,
+  "calibration_windows": 576,
+  "nonzero_profiles": 16,
+  "inference_masks": 512,
+  "maximum_gain_error": 9.43689570931383e-16,
+  "maximum_speed_error": 2.6645352591003757e-15,
+  "maximum_inference_error": 8.881784197001252e-16
+}

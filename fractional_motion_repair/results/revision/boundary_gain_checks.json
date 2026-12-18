@@ -1,0 +1,37 @@
+{
+  "example": {
+    "free": [
+      0.5,
+      0.5
+    ],
+    "clipped": [
+      0.5,
+      0.0
+    ],
+    "optimal": [
+      0.25,
+      0.0
+    ],
+    "clipping_cost": 0.0625,
+    "actual_clipped": 0.0,
+    "actual_optimal": -0.125
+  },
+  "synthetic": {
+    "seed": 19837,
+    "problems": 2048,
+    "weight_choices": 2,
+    "max_interval_gap": 2.220446049250313e-16
+  },
+  "aggregate": {
+    "profiles": 84,
+    "supported": 8064,
+    "positive": 3190,
+    "at_limit": 1966,
+    "min_fraction": 0.5255384436036062,
+    "clipping_affected_profiles": 12,
+    "clipping_affected_depths": 54,
+    "max_gain_difference": 0.04351329688908487,
+    "max_clipping_cost_pct_baseline": 0.00014474278388397165,
+    "tolerance": 1e-11
+  }
+}

@@ -1,5 +1,5 @@
 %% This is file `mdpi_apacite.bst',
-%% Modified by MDPI according to apacite.bst. (Updated on 12 January 2025)
+%% Modified by MDPI according to apacite.bst. (Updated on December 11, 2026)
 %%
 %% The original source files were:
 %%
@@ -3810,7 +3810,7 @@ FUNCTION {url.block}
 }
 FUNCTION {format.doi}
 { begin.end.doi.env
-  "{\url{https://doi.org/" doi * "}}." * % MDPI modified
+  "{[\href{https://doi.org/" doi * "}{CrossRef}]}" * % MDPI: same as mdpi_chicago.bst; no trailing period
   enclose.check
 }
 FUNCTION {doi.block}

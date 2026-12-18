@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="504pt" height="166pt" viewBox="0 0 504 166"
+     font-family="'TeX Gyre Heros', 'Helvetica Neue', Helvetica, Arimo, Arial, sans-serif"
+     font-size="7" fill="#20303d">
+  <title>From missing-end forecasts to a depth-limited correction</title>
+  <desc>An illustrative scalar trajectory. The two inner forecasts set opposite shifts, and the two middle gains pool at the lower of their caps.</desc>
+  <defs>
+    <marker id="tip" markerWidth="4.6" markerHeight="4.6" refX="4.5" refY="2.3" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L4.5 2.3 L0 4.6 Z" fill="#006864"/>
+    </marker>
+  </defs>
+  <g id="p:stage-1" data-kind="panel"><g id="n:forecast" data-kind="node" data-scale="data">
+    <text data-label="outside" x="8" y="11" font-size="8.5" font-weight="bold">(a) Forecast one step</text>
+    <text data-label="outside" x="8" y="23">Compare at the first and last missing frames.</text>
+    <path d="M28.5 36 H132.5 V124 H28.5 Z" fill="#f4f6f7"/>
+    <text x="80.5" y="45" font-size="6.5" text-anchor="middle">Eight missing frames</text>
+    <path d="M9 120 L22 110 M139 70 L152 80" stroke="#20303d" stroke-width="1.25" fill="none"/>
+    <path d="M22 110 L35 100 M139 70 L126 60" stroke="#006864" stroke-width="0.75" fill="none"/>
+    <path d="M35 65 L48 60 L61 56 L74 54 L87 60 L100 70 L113 82 L126 95"
+          stroke="#65727e" stroke-width="0.75" stroke-dasharray="3 2" fill="none"/>
+    <g fill="#ffffff" stroke="#65727e" stroke-width="0.75">
+      <circle cx="35" cy="65" r="2"/><circle cx="48" cy="60" r="2"/>
+      <circle cx="61" cy="56" r="2"/><circle cx="74" cy="54" r="2"/>
+      <circle cx="87" cy="60" r="2"/><circle cx="100" cy="70" r="2"/>
+      <circle cx="113" cy="82" r="2"/><circle cx="126" cy="95" r="2"/>
+    </g>
+    <g fill="#20303d">
+      <circle cx="9" cy="120" r="2.1"/><circle cx="22" cy="110" r="2.1"/>
+      <circle cx="139" cy="70" r="2.1"/><circle cx="152" cy="80" r="2.1"/>
+    </g>
+    <g stroke="#006864" stroke-width="1.25" marker-end="url(#tip)">
+      <line x1="35" y1="68.5" x2="35" y2="95.7"/>
+      <line x1="126" y1="91.5" x2="126" y2="64.3"/>
+    </g>
+    <path d="M35 97 L38 100 L35 103 L32 100 Z M126 57 L129 60 L126 63 L123 60 Z" fill="#006864"/>
+    <g fill="#006864" font-weight="bold">
+      <text x="41" y="85">−3.5</text>
+      <text x="119" y="63" text-anchor="end">+3.5</text>
+    </g>
+    <path d="M6 127 H155 M22 127 v3 M35 127 v3 M126 127 v3 M139 127 v3" fill="none" stroke="#77838d" stroke-width="0.75"/>
+    <g font-size="6.5" text-anchor="middle">
+      <text data-label="outside" x="22" y="138">0</text><text data-label="outside" x="35" y="138">1</text>
+      <text data-label="outside" x="80.5" y="138">Frame</text>
+      <text data-label="outside" x="126" y="138">8</text><text data-label="outside" x="139" y="138">9</text>
+    </g>
+  </g></g>
+  <g id="p:stage-2" data-kind="panel"><g id="n:pool" data-kind="node" data-scale="data">
+    <text data-label="outside" x="175" y="11" font-size="8.5" font-weight="bold">(b) Pool and cap the gains</text>
+    <text data-label="outside" x="175" y="23">Fit one nonincreasing gain per depth.</text>
+    <path d="M237.5 36 H291.5 V104 H237.5 Z" fill="#e3f1ef"/>
+    <path d="M174 36 H332 M174 52 H332 M174 86 H332 M174 104 H332"
+          stroke="#84919b" stroke-width="0.75" fill="none"/>
+    <g font-weight="bold">
+      <text x="178" y="47">Depth</text>
+      <g text-anchor="middle">
+        <text x="224" y="47">1</text><text x="251" y="47">2</text>
+        <text x="278" y="47">3</text><text x="305" y="47">4</text>
+      </g>
+    </g>
+    <g id="v:free" data-kind="value">
+      <text x="178" y="64">Free</text>
+      <g text-anchor="middle">
+        <text x="224" y="64">0.80</text><text x="251" y="64">0.20</text>
+        <text x="278" y="64">0.60</text><text x="305" y="64">0.10</text>
+      </g>
+    </g>
+    <g id="v:caps" data-kind="value">
+      <text x="178" y="80">Cap</text>
+      <g text-anchor="middle">
+        <text x="224" y="80">0.90</text><text x="251" y="80">0.30</text>
+        <text x="278" y="80">0.70</text><text x="305" y="80">0.15</text>
+      </g>
+    </g>
+    <g id="v:fit" data-kind="value" font-weight="bold" fill="#006864">
+      <text x="178" y="98">Fit</text>
+      <g text-anchor="middle">
+        <text x="224" y="98">0.80</text><text x="251" y="98">0.30</text>
+        <text x="278" y="98">0.30</text><text x="305" y="98">0.10</text>
+      </g>
+    </g>
+    <path d="M239 107 v3 h51 v-3 M264.5 110 v4" stroke="#006864" stroke-width="0.75" fill="none"/>
+    <text data-label="outside" x="253" y="123" text-anchor="middle" font-weight="bold" fill="#006864">Pool depths 2 and 3</text>
+    <text data-label="outside" x="253" y="135" text-anchor="middle">The mean of 0.40 is capped at 0.30.</text>
+  </g></g>
+  <g id="p:stage-3" data-kind="panel"><g id="n:apply" data-kind="node" data-scale="data">
+    <text data-label="outside" x="350" y="11" font-size="8.5" font-weight="bold">(c) Correct the gap</text>
+    <text data-label="outside" x="350" y="23">Apply smaller shifts toward the middle.</text>
+    <path d="M370.5 36 H474.5 V124 H370.5 Z" fill="#f4f6f7"/>
+    <text x="422.5" y="45" font-size="6.5" text-anchor="middle">Same eight frames</text>
+    <path d="M351 120 L364 110 M481 70 L494 80" stroke="#20303d" stroke-width="1.25" fill="none"/>
+    <path d="M377 65 L390 60 L403 56 L416 54 L429 60 L442 70 L455 82 L468 95"
+          stroke="#65727e" stroke-width="0.75" stroke-dasharray="3 2" fill="none"/>
+    <g fill="#ffffff" stroke="#65727e" stroke-width="0.75">
+      <circle cx="377" cy="65" r="2"/><circle cx="390" cy="60" r="2"/>
+      <circle cx="403" cy="56" r="2"/><circle cx="416" cy="54" r="2"/>
+      <circle cx="429" cy="60" r="2"/><circle cx="442" cy="70" r="2"/>
+      <circle cx="455" cy="82" r="2"/><circle cx="468" cy="95" r="2"/>
+    </g>
+    <path d="M364 110 L377 93 L390 67.5 L403 60.5 L416 54.5 L429 59.5 L442 65.5 L455 74.5 L468 67 L481 70"
+          fill="none" stroke="#006864" stroke-width="1.25" stroke-linejoin="round"/>
+    <g fill="#006864">
+      <circle cx="377" cy="93" r="1.95"/><circle cx="390" cy="67.5" r="1.95"/>
+      <circle cx="403" cy="60.5" r="1.95"/><circle cx="416" cy="54.5" r="1.95"/>
+      <circle cx="429" cy="59.5" r="1.95"/><circle cx="442" cy="65.5" r="1.95"/>
+      <circle cx="455" cy="74.5" r="1.95"/><circle cx="468" cy="67" r="1.95"/>
+    </g>
+    <g fill="#20303d">
+      <circle cx="351" cy="120" r="2.1"/><circle cx="364" cy="110" r="2.1"/>
+      <circle cx="481" cy="70" r="2.1"/><circle cx="494" cy="80" r="2.1"/>
+    </g>
+    <g font-size="6.5" text-anchor="middle">
+      <text x="422.5" y="108" fill="#006864" font-weight="bold">Depth</text>
+      <text x="377" y="119">1</text><text x="390" y="119">2</text>
+      <text x="403" y="119">3</text><text x="416" y="119">4</text>
+      <text x="429" y="119">4</text><text x="442" y="119">3</text>
+      <text x="455" y="119">2</text><text x="468" y="119">1</text>
+    </g>
+    <path d="M348 127 H497 M364 127 v3 M377 127 v3 M468 127 v3 M481 127 v3" fill="none" stroke="#77838d" stroke-width="0.75"/>
+    <g font-size="6.5" text-anchor="middle">
+      <text data-label="outside" x="364" y="138">0</text><text data-label="outside" x="377" y="138">1</text>
+      <text data-label="outside" x="422.5" y="138">Frame</text>
+      <text data-label="outside" x="468" y="138">8</text><text data-label="outside" x="481" y="138">9</text>
+    </g>
+  </g></g>
+  <g id="legend" data-kind="legend">
+    <path d="M99 156 H113" stroke="#20303d" stroke-width="1.25"/><circle cx="106" cy="156" r="2.1" fill="#20303d"/>
+    <text x="117" y="158.5">Observed</text>
+    <path d="M171 156 H187" stroke="#65727e" stroke-dasharray="3 2" stroke-width="0.75"/>
+    <circle cx="179" cy="156" r="2" stroke="#65727e" stroke-width="0.75" fill="#ffffff"/>
+    <text x="191" y="158.5">Base prediction</text>
+    <path d="M264 153 L267 156 L264 159 L261 156 Z" fill="#006864"/>
+    <text x="272" y="158.5">Forecast</text>
+    <path d="M326 156 H342" stroke="#006864" stroke-width="1.25"/><circle cx="334" cy="156" r="1.95" fill="#006864"/>
+    <text x="346" y="158.5">Corrected prediction</text>
+  </g>
+</svg>

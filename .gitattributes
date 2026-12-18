@@ -1,3 +1,5 @@
 * text=auto eol=lf
 submission/** -text
 fractional_motion_repair/** -text
+# Keep the publisher's template, style files and logos byte-for-byte.
+submission_mathematics/Definitions/** -text

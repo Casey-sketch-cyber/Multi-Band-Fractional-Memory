@@ -1,3 +1,108 @@
-\section[\appendixname~\thesection]{Proofs}\label{app:proofs}
+\section[\appendixname~\thesection]{Scope of the Guarantees}\label{app:proofs}
 
-\todo{W2: Complete proofs of Propositions P1--P4 and P6.}
+\subsection{Knowing Both the Baseline Error and the Shift Distribution}\label{app:both}
+
+Neither the baseline error $R$ nor the marginal distribution $\mu$ of the proposed shifts can by itself enlarge the admissible interval in Theorem~\ref{thm:sharp}. Their combination can. It suffices to add two scalar sums to $A,B$ to capture this effect.
+
+\begin{Proposition}[Joint information]\label{prop:both}
+Fix feasible $A>0$, $B$, $R$ and $\mu$ in dimension $p\geq2$, allowing division of each shift mass as in Theorem~\ref{thm:marginal}. Put $H=\int\norm{z}\,{\rm d}\mu(z)$, $C=(H+B)/2$, $s=\sqrt{2AR}$, $c_0=\max(0,H-s)$ and $b=B+c_0$. For $w\geq0$ the sharp upper bound on $\Delta(w)$ is
+\begin{equation}\label{eq:both}
+ \begin{cases}
+ c_0w+\sqrt{R^2+2R(Aw^2-bw)}-R, & Aw<b,\\
+ Q(w), & b\leq Aw\leq C,\\
+ Hw-C^2/A, & Aw>C.
+ \end{cases}
+\end{equation}
+The same bound holds if only $H$ is specified in place of $\mu$. For $B>0$, the positive zero is
+\begin{equation}\label{eq:bothroot}
+ w_*=\frac{B}{A-c_0^2/(2R)} .
+\end{equation}
+Thus for $0<B<A$ the cap increases strictly if and only if $H^2>2AR$.
+\end{Proposition}
+
+\begin{proof}
+Write $P=\sum_{r_i>0}\alpha_i\norm{z_i}$ and let $y=B+H-P$ denote the sum of signed projections on the positive-error entries. Then $|y|\leq P$ and Cauchy--Schwarz gives $P\leq s$. Hence $C\leq P\leq m=\min(H,s)$ and $b=2C-m\leq y\leq C$. For $w>0$ the upper bound in the proof of Theorem~\ref{thm:finite} is decreasing for $y>Aw$. When $Aw<b$ it is therefore largest at $y=b$. For $Aw\geq b$ use the upper bound in Theorem~\ref{thm:marginal}.
+
+For sharpness, the case $w=0$ is immediate. Take $w>0$. If $C=0$, $B=-H$ forces each nonzero shift to meet an exact prediction or an error pointing in the opposite direction. The increment is $Hw$. Otherwise set
+\[
+ y=\min(C,\max(b,Aw)),\qquad P=2C-y,\qquad u=y/P .
+\]
+At each nonzero shift $z$, split off a fraction $P/H$ of the mass. On this fraction, choose errors of length $T\norm{z}$ making an angle with $z$ whose cosine is $u$. Set all remaining errors to zero. The same positive random variable $T$ with at most two values is used at each shift. To preserve the required moments it suffices to arrange
+\begin{equation}\label{eq:twomeans}
+ \mathbb E T=R/P,\qquad \mathbb E (1/T)=2A/P .
+\end{equation}
+
+If $Aw<b$, put $\kappa=2w(b-Aw)/R$. The polynomial
+$\kappa t^2-2wut+w^2$ at $t=R/P$ equals $w^2(1-2AR/P^2)\leq0$. Its two positive roots, possibly equal, therefore bracket $R/P$. Use masses on these roots with mean $R/P$. Dividing the polynomial identity by $T$ and averaging gives the second equation in~\eqref{eq:twomeans}. The ratio of the corrected to the original length at each positive error is $\sqrt{1-\kappa}$, giving equality in the Cauchy--Schwarz bound.
+
+If $Aw\geq b$, put $t_0=P/(2A)$ and $a=R/P\geq t_0$. Take $T=t_0$ when $a=t_0$. Otherwise use the two values
+\[
+ (1-\epsilon)t_0,\qquad t_0+(a-t_0)/\epsilon,\qquad 0<\epsilon<1,
+\]
+with probabilities giving mean $a$. Substitution gives $\mathbb E(1/T)=1/t_0$. As $\epsilon$ decreases to zero, the probability of the larger value tends to zero. The absolute change in length is at most $w\norm{z}$, so the limiting increment is the one for $T=t_0$. If $y=Aw$, the positive errors retain their lengths and the remaining mass contributes $(y-B)w=Q(w)$. If $Aw>C$, then $P=y=C$ and $w>2t_0$. The aligned positive errors and the exact predictions together give $Hw-C^2/A$. These constructions work for every feasible $\mu$ with total shift length $H$.
+
+For $B>0$, we have $0\leq c_0<b\leq s$, so the denominator in Equation~\eqref{eq:bothroot} is positive. The proposed root satisfies $Aw_*\leq b$ since $bc_0\leq s^2$. Also $R>c_0w_*$ since $2Bc_0+c_0^2=b^2-B^2<s^2$. Squaring the zero equation on the first branch therefore introduces no spurious root. The formulas agree at the joins. The envelope is convex with negative initial slope, so this is its unique positive zero.
+\end{proof}
+
+For example, take a unit shift of total mass one. Give three quarters of that mass aligned errors of length $3/8$ and the remainder zero error. Then $A=1$, $B=1/2$, $R=9/32$ and $H=1$. The cap based on $A,B$ is $1/2$. Knowing $R,H$ as well raises it to $9/16$. The reason is that at least $H-s=1/4$ of the weighted shift length must belong to exact predictions. These linear costs restrict the configurations that can achieve equality in Lemma~\ref{lem:remainder}.
+
+\subsection{When Both Lengths Are Available}\label{app:joint}
+
+The two-statistic method does not store pairs of lengths. To see exactly what is lost, suppose instead that we are given $r_i$, $s_i=\norm{z_i}$, $\alpha_i$ and $B$, but the angles between errors and shifts are unknown. Drop zero-weight indices. Write $I=\{i:r_i>0\}$, $c=\sum_{i\notin I}\alpha_i s_i$ and $m_i=\alpha_i r_i$ for $i\in I$. Assume $p\geq 2$ and feasible data.
+
+\begin{Proposition}[Paired lengths]\label{prop:paired}
+At any $w>0$ put $t_i=ws_i/r_i$ for $i\in I$. The largest possible increment is
+\begin{equation}\label{eq:paired}
+ cw+\sum_{i\in I}m_i(\sqrt{h_i}-1),\qquad
+ h_i=\operatorname{clip}_{[(1-t_i)^2,(1+t_i)^2]}(h),
+\end{equation}
+where the common level $h$ satisfies
+\begin{equation}\label{eq:budget}
+ \sum_{i\in I}m_i h_i=\sum_{i\in I}m_i(1+t_i^2)-2w(B+c).
+\end{equation}
+If $0<B<A$, the cap $w_0=B/A$ remains sharp for these data if and only if $w_0 s_i\leq2r_i$ for every positive-weight entry, including exact predictions.
+\end{Proposition}
+
+\begin{proof}
+For $i\in I$, varying the angle allows the squared ratio $\norm{e_i-wz_i}^2/r_i^2$ to take any value in the displayed interval. By expansion, the single constraint on these ratios is Equation~\eqref{eq:budget}. Conversely, each admissible array of ratios can be realized using planar vectors. The left side of Equation~\eqref{eq:budget} is continuous and nondecreasing in $h$, and feasibility places the target between its extreme values.
+
+This is a separable allocation problem~\cite{allocation}. A maximizer cannot have a smaller ratio that can be raised and a larger one that can be lowered. Transferring a small amount of weighted sum from the latter to the former strictly increases the weighted sum of square roots by strict concavity. If a feasible maximizer differed from the clipped array, Equation~\eqref{eq:budget} would require a ratio below its clipped value and another above its clipped value. The former would be below $h$ and the latter above $h$, contradicting the exchange argument. This proves Equation~\eqref{eq:paired}.
+
+At $w_0$ the quadratic vanishes. Equality in Lemma~\ref{lem:remainder} requires every nonzero residual to retain its length. Since the total increment must then be zero, $c=0$ as well. This requires $w_0s_i\leq2r_i$ at every entry. Conversely, under these inequalities choose the cosine $w_0s_i/(2r_i)$ whenever $r_i s_i>0$. This attains $B=w_0 A$. Every nonzero shift then increases its corresponding error at any $w>w_0$. If one inequality fails, compactness of the feasible angles implies a strictly negative maximum at $w_0$. Continuity leaves a strictly larger interval of non-increase.
+\end{proof}
+
+Sorting the two endpoints for each ratio allows a scan of the piecewise linear left side of Equation~\eqref{eq:budget} in $O(|I|\log |I|)$ total time. The maximum in Equation~\eqref{eq:paired} is convex in $w$ as a supremum of convex functions. Its nonpositive interval can therefore be located by bisection. This alternative requires the paired lengths for each stratum. All fitted profiles in this paper use Equation~\eqref{eq:cap}.
+
+\subsection{An Independent Calculation of the Ordered Solution}\label{app:interval}
+
+The following form of the interval characterization for ordered convex minimization~\cite{best} checks the effects of unequal caps. It gives the same profile without using the stack. For any depth $d$ in the supported range,
+\begin{equation}\label{eq:minmax}
+ w_d=\min_{1\leq i\leq d}\ \max_{d\leq j\leq D}\ell_{[i,j]},
+\end{equation}
+where $[i,j]$ denotes a contiguous block and its level is given by Equation~\eqref{eq:block}.
+
+\begin{proof}
+Let $[l,r]$ be the maximal block of the solution containing $d$ at level $v=w_d$. Write $f_k(x)=A_kx^2-B_kx$. For $i\leq d$, every cap on $[i,r]$ is at least $v$. If $v>0$, decreasing all gains on this interval by the same sufficiently small amount is feasible. Thus
+$\sum_{k=i}^r f'_k(v)\leq\sum_{k=i}^r f'_k(w_k)\leq0$.
+It follows that $\ell_{[i,r]}\geq v$, which also holds when $v=0$.
+
+For $j\geq d$, a cap at most $v$ on $[l,j]$ implies $\ell_{[l,j]}\leq v$. Otherwise we can increase all gains on this interval slightly. Then
+$\sum_{k=l}^j f'_k(v)\geq\sum_{k=l}^j f'_k(w_k)\geq0$,
+so again $\ell_{[l,j]}\leq v$. The first argument gives the lower bound in Equation~\eqref{eq:minmax} for every $i$. The second gives the matching upper bound by taking $i=l$.
+\end{proof}
+
+Accumulating sums and cap minima for each starting point gives all interval levels in $O(D^2)$ time. Taking suffix maxima in each row and then column minima over eligible starts retains that complexity. We use this calculation only for numerical verification of Proposition~\ref{prop:pava}.
+
+\subsection{A Single Interior Depth Need Not Earn the Tail Bound}
+
+Take one position stratum at each of three depths with $A=(1,1,1)$, $B=(2,0.6,2)$ and caps $(1,0.6,1)$. The optimum is $(1,0.6,0.6)$. At the second depth, an observation of unit weight with $e=(0.18,0)$ and $z=(0.6,0)$ has exactly the required statistics. Its norm after correction is $|0.18-0.36|=0.18$. The improvement is zero, whereas $A_2w_2^2=0.36$. Thus the last inequality of Equation~\eqref{eq:tail} cannot in general be applied to a single interior depth. Removing the caps would give a shared level of $0.65$ at depths 2 and 3, increasing the second error to $0.21$. This example also separates the role of the caps from that of monotonicity.
+
+\subsection{A Conditional Bound under Changes in the Statistics}\label{app:transfer}
+
+Suppose a new stratum has statistics $A'\leq A+\epsilon_A$ and $B'\geq B-\epsilon_B$ under the same weighting convention, with $\epsilon_A,\epsilon_B\geq0$. Lemma~\ref{lem:remainder} gives
+\begin{equation}\label{eq:transfer}
+ \Delta'(w)\leq-w(B-Aw)+w^2\epsilon_A+w\epsilon_B .
+\end{equation}
+For $w>0$, the margin $B-Aw$ tolerates changes satisfying $w\epsilon_A+\epsilon_B\leq B-Aw$. This condition is sharp over the stated one-sided uncertainty set. When $A+\epsilon_A>0$, the statistics at the worst corner can be realized by Equation~\eqref{eq:witness} with a sufficiently large $R$. Theorem~\ref{thm:sharp} gives the supremum there. If $A+\epsilon_A=0$, the exact linear formula applies.
+
+A binding positive cap below one gives no margin for its active stratum. In the preceding example, reversing the sign of $e$ at depth two changes $B$ to $-0.6$ with $A$ unchanged. The fitted gain then increases the error from $0.18$ to $0.54$. Unlabelled deployment data do not supply bounds on these changes. The transfer experiments therefore measure performance without assuming that Equation~\eqref{eq:transfer} is nonpositive.

@@ -1,0 +1,10 @@
+{
+  "role": "synthetic_metric_checks",
+  "seed": 13767,
+  "windows": 12,
+  "scalar_comparisons": 264,
+  "twice_counted_endpoints": 337,
+  "max_scaled_sum_difference": 3.613716186990992e-16,
+  "max_sequence_mass_error": 1.0880185641326534e-14,
+  "max_rigid_transform_discrepancy": 2.220446049250313e-15
+}

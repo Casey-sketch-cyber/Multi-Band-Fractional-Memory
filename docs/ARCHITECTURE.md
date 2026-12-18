@@ -1,6 +1,13 @@
 # 架构说明
 
-## 目录结构
+## Mathematics 优化方法稿
+
+- `submission_mathematics/` 存放英文源码、参考文献、正式模板与图件。入口为 [manuscript.tex](../submission_mathematics/manuscript.tex)，[编译与打包](../submission_mathematics/TEMPLATE.md)用独立目录保存产物。
+- `fractional_motion_repair/src/boundary_correction.py` 负责校准上界、单调优化和推理。`boundary_data.py`、`boundary_experiment.py`、`boundary_evaluation.py` 分别处理数据边界、冻结流程、遮挡与评分。`boundary_diagnostics.py` 和 `boundary_pcr.py` 负责校准重算与匹配的残差网络对照。
+- [独立复现入口](../fractional_motion_repair/src/reproduce_boundary.py)允许使用数据提供方发布的原始文件重新拟合。两个 `aggregate_*.py` 程序和校准重算的发布命令只导出汇总与来源记录。该路径不继承旧分数阶模型的确证结论。
+- [读者工具](../fractional_motion_repair/reproduction/boundary/README.md)包括无需网络的 NumPy 拟合与推理、合成检验、汇总核对及图表再生。`results/revision/boundary_*` 位于复现目录，保留汇总、校验值和参数曲线。逐序列记录、完整缓存和权重留在原数据环境。
+
+## 2026-09-03 归档目录结构
 
 ```text
 submission/                    2026-09-03 论文、投稿文件和核查记录
@@ -12,7 +19,7 @@ fractional_motion_repair/      实验复现
 docs/                          协作交接和设计记录
 ```
 
-## 模块职责
+## 归档模块职责
 
 | 入口 | 职责 |
 |---|---|
@@ -25,13 +32,13 @@ docs/                          协作交接和设计记录
 
 代码入口位于 `fractional_motion_repair/src/`。
 
-## 数据流
+## 归档数据流
 
 AIST++ 关键点经过原采样率缓存与按编舞分组的数据划分，生成带遮挡掩码的 128 帧窗口。有限或分数阶记忆提取可见增量的上下文。端点约束和时序卷积给出长缺口修正，缺口长度路由结合短缺口专家并保留已观测坐标。测试脚本输出位置、速度和骨长误差，统计脚本按序列配对汇总。
 
 主结论对应冻结的 72 帧单肢缺口测试。时长扫描、损失匹配对照和阶数消融对应事后分析。协议目录保存各阶段的比较条件。
 
-## 外部依赖与来源
+## 归档依赖与来源
 
 完整训练需要 AIST++ 关键点和 PyTorch 运行环境。生成结果图需要训练与测试产生的中间统计，论文中采用的六张图已随 LaTeX 源码归档。
 

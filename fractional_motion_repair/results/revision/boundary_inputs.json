@@ -1,0 +1,124 @@
+{
+  "aist": {
+    "sequences": 1363,
+    "frames": 1078024,
+    "joints": 17,
+    "frames_min_median_max": [
+      426.0,
+      576.0,
+      2878.0
+    ],
+    "evaluation_windows": 8974,
+    "max_absolute_coordinate": 20.0,
+    "coordinates_at_limit": 3,
+    "folds_in_order": [
+      {
+        "sequences": [
+          940,
+          150,
+          273
+        ],
+        "calibration_windows": 938,
+        "evaluation_windows": 1890
+      },
+      {
+        "sequences": [
+          878,
+          175,
+          310
+        ],
+        "calibration_windows": 1126,
+        "evaluation_windows": 1950
+      },
+      {
+        "sequences": [
+          958,
+          192,
+          213
+        ],
+        "calibration_windows": 1234,
+        "evaluation_windows": 1490
+      },
+      {
+        "sequences": [
+          887,
+          181,
+          295
+        ],
+        "calibration_windows": 1205,
+        "evaluation_windows": 1911
+      },
+      {
+        "sequences": [
+          954,
+          137,
+          272
+        ],
+        "calibration_windows": 971,
+        "evaluation_windows": 1733
+      }
+    ],
+    "cache_sha256": {
+      "metadata.npz": "51a1bb4bc97bde9b612a23b818dce3a514fc730ec846edfcc25a95faab52e04f",
+      "motions_f32.npy": "2641f632da149b64eea4d424d6ee6aa7b2b76f827214e1060218f9d669635b49"
+    }
+  },
+  "lafan": {
+    "sequences": 64,
+    "frames": 406819,
+    "joints": 22,
+    "frames_min_median_max": [
+      3066.0,
+      7146.0,
+      9172.0
+    ],
+    "evaluation_windows": 3206,
+    "max_absolute_coordinate": 1.6444720029830933,
+    "coordinates_at_limit": null,
+    "folds_in_order": [
+      {
+        "sequences": [
+          28,
+          18,
+          18
+        ],
+        "calibration_windows": 927,
+        "evaluation_windows": 867
+      },
+      {
+        "sequences": [
+          33,
+          13,
+          18
+        ],
+        "calibration_windows": 648,
+        "evaluation_windows": 927
+      },
+      {
+        "sequences": [
+          36,
+          15,
+          13
+        ],
+        "calibration_windows": 764,
+        "evaluation_windows": 648
+      },
+      {
+        "sequences": [
+          31,
+          18,
+          15
+        ],
+        "calibration_windows": 867,
+        "evaluation_windows": 764
+      }
+    ],
+    "cache_sha256": {
+      "metadata.npz": "9d99dc5811053c1c148e3fde541ddbe716c66c4092a454984767c5e48dc53846",
+      "motions_f32.npy": "89ec704dd40b0ed835e649c20a30012c11b5b71c3461bda857a6fa39bf651015"
+    }
+  },
+  "role": "normalized_input_summary",
+  "subject5_accessed": false,
+  "script_sha256": "9ac204870fbd267451db5383164f773b79507b0fa321d3280f2ff237b76c67ac"
+}

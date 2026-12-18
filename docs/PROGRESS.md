@@ -2,15 +2,23 @@
 
 ## 当前状态
 
-仓库已整理 2026-09-03 投稿版和相应的代码、实验协议及汇总结果。原投稿包的提交检查和引用核对见 `submission/`。
+**2026-12-17 已交付 Mathematics 中英文全文、投稿材料和作者包，英文稿 34 页，中文稿 35 页。** [ZTL-SZPU/MBC](https://github.com/ZTL-SZPU/MBC/tree/c986ccfa5c160ecfd99895a28e08f9bdc6fd7383) 已公开，数据可用性声明给出链接和提交版本。新增深圳职业技术大学博士后科研启动基金 6026331014K，保留 25JK0277。第 6.4 节保留比较与核验方法，致谢采用作者提供的 GPT-6 声明。作者需核对披露完整性，未向期刊提交。
 
-该稿被 *Fractal and Fractional* 拒稿（意见为创新点不足），现改投 *Mathematics*，常规投稿（非特刊），全文重写。AIST++ 缓存已重建，旧固定划分上的 [T0.1b 复现](../fractional_motion_repair/results/revision/pipeline_rebuild_check.csv)通过 MPJPE 容差检查。同一验证集的 [T0.2](../fractional_motion_repair/results/revision/attribution_validation.csv) 和 [T0.3](../fractional_motion_repair/results/revision/band_diagnostics.csv) 已合并，作者确认通过 G0，按新协议进入阶段 2。
+[英文正文](../submission_mathematics/manuscript.tex)和[证据索引](PAPER_STORY.md)对应本轮单调边界修正。[方法设计](revision/analysis_plans/BoundaryCorrection.md)保持不变，双 RTX A6000 上两套开发评测、校准复算和匹配对照均已结束。AIST++ 与 LaFAN1 的长肢体缺口上，SAITS 修正后的 MPJPE 相对原版分别降低 7.54% 与 9.20%。全身缺口上仍由修正后的 Patch Transformer 领先于其余 MBC 模型。
 
-**不设投稿截止日（作者 2026-11-16 决定），按完整计划执行。** 实验机为 NVIDIA RTX A6000（作者 2026-11-12 确认）；[一周排期](revision/ONE_WEEK_SCHEDULE.md)原按 RTX 4070 Super 估算，A6000 只会更宽裕。
+下一步由 Claude 审查。作者在投稿前确认数据使用手续、实际贡献、生成式 AI 使用、经费、伦理和署名声明。期刊尚未收到稿件。2026-09-03 旧稿被 Fractal and Fractional 拒稿，原始材料保存在 `submission/`。[H1 开发筛选](https://github.com/Casey-sketch-cyber/Multi-Band-Fractional-Memory/pull/59)独立交付，不计入本稿。以下将新稿记录与早先的实验队列分开。
+
+**作者本轮要求次日早 8 点前完成优化方法稿。** H1 只报告原方案的开发筛选结果。 实验机为 NVIDIA RTX A6000（作者 2026-11-12 确认）；[一周排期](revision/ONE_WEEK_SCHEDULE.md)原按 RTX 4070 Super 估算，A6000 只会更宽裕。
 
 **合并规则**：执行智能体开 PR，Claude 审查通过后直接合并，作者不需要操作。详见 `AGENTS.md` 第 7 条。
 
 ## 待办
+
+- **本稿**按上方当前状态审阅和签署。后续 H 组实验仍按单独协议审查，本稿未使用 LaFAN1 受试者 5。
+
+### 早先实验队列与分工记录
+
+归档稿被 *Fractal and Fractional* 拒稿（意见为创新点不足），现改投 *Mathematics*，常规投稿（非特刊），全文重写。AIST++ 缓存已重建，旧固定划分上的 [T0.1b 复现](../fractional_motion_repair/results/revision/pipeline_rebuild_check.csv)通过 MPJPE 容差检查。同一验证集的 [T0.2](../fractional_motion_repair/results/revision/attribution_validation.csv) 和 [T0.3](../fractional_motion_repair/results/revision/band_diagnostics.csv) 已合并，作者确认通过 G0，按新协议进入阶段 2。
 
 - **待处理的 PR（执行智能体开工前先看）**：
   - **G2 已定案（作者 2026-12-11）：走优化路线，进入 H 组。** 目标是做出在长缺口上打赢最强基线的方法（端点投影可训练化 + 缺口边缘边界层特征，接到 Patch Transformer 或 SAITS 上），LAFAN1 作确证数据集，期刊不变，题目等实验做完再定。**进度（2026-12-13）**：H1 计划（PR #57）已批准，Codex 开始 H1 的 12 次训练和筛选评分；H3a（PR #58，骨架配置与 LaFAN1 开发缓存）已合并。H3b 协议等 H1 通过后再交，交之前需补 SAITS 22 关节检查，并在协议里定下 Hips 恒为零的处理方式（见 PR #58 审查意见）。G6 照做，G5 暂缓，长记忆诊断不做。
@@ -65,7 +73,7 @@
 
 - **F2 核族示意图已完成，待 Claude 审查。** [源文件与图注](../fractional_motion_repair/figures/f2/)和[矢量 PDF](../submission_mathematics/figures/figure2_kernel_family.pdf)按 P1 展示五种理论曲线及特例。已核对归一化、递推、渲染和可编辑导出。
 
-## 已知条件
+## 已知条件（归档稿和早期重建）
 
 - **重建管线与归档存在系统偏差，新实验只在重建管线内部比较。** `limb72` 上，重建的有限窗桥和分数阶桥 MPJPE 比归档低 1.28%、1.29%（约为归档种子标准差的 22 倍、34 倍），基础路由器低 0.55%。按测试汇总均值之比，路由器到有限窗桥的增益从归档 5.19% 变为 5.88%，有限窗到分数阶的增益分别为归档 0.261%、重建 0.271%。T0.2 的归因分析和新稿里的所有比较只用重建结果，归档数字在附录注明来源。
 - **桥模型偏差原因未明。** 三个重建种子的基础专家各跑满 24 轮，桥变体各跑满 8 轮，训练历史无提前结束。三个入口脚本与归档提交中的版本一致，CUDA 训练分支启用 AMP。实测环境默认矩阵运算 TF32 关闭、cuDNN TF32 开启，脚本未覆盖这些设置。归档只记载 RTX 3090 推理计时，旧训练的实际轮数、早停、GPU、PyTorch/CUDA 和精度设置无法核对。
@@ -83,6 +91,131 @@
 
 - **定稿润色清单（全部图交齐后由 Claude 统一处理）**：F2 去掉图内标题 "Finite tempered GL family"，公式居中；F2 均匀窗面板改为与其他面板一致的细杆、无标记。F4 色标标签 "Mask gains (%)" 改为 "Gain over CT (%)"。
 - **全文数据图的方法标记以 F4 为准**：CT 方块、ECB-K0 叉、ECB-U 圆、ECB-U′ 上三角、ECB-GL 下三角、ECB-Exp 加号、ECB-TGL 菱形（青色突出）、ECB-Free 六边形、ECB-TGL1 右三角。
+
+## 单调边界修正工作记录
+
+### 2026-12-17 · Codex · 同步作者修订的致谢和投稿信草稿
+
+- 按作者要求移除第 6.4 节末段工具说明、致谢中的对应引用及投稿信中的工具说明。保留数据集致谢、作者提供的两句英文、两项资助和代码链接。此前研究记录保留，已在作者校对意见中提示投稿前核对披露。
+- 备份上一版交付。英文源码包经两种引擎解压复编均为 34 页，pdfLaTeX 复编 PDF 与交付件逐字节一致。中文审阅稿 35 页，两版 86 个编号和 35 条文献对应。图件、补充材料和公开代码不变。
+
+### 2026-12-17 · Codex · 发布 MBC 复现代码并更新两项资助和工具披露
+
+- 经作者授权，将补充材料中的研究代码和汇总结果发布到 [ZTL-SZPU/MBC](https://github.com/ZTL-SZPU/MBC/tree/c986ccfa5c160ecfd99895a28e08f9bdc6fd7383)，保留 MIT 许可。未发布稿件、原始动作、逐序列预测、模型权重或内部记录。匿名克隆复核了仓库清单，83 份研究文件与补充包逐字节相同。NumPy 示例、汇总核验、区域计数、增益界和图表再生均通过，10 张结果表与原稿一致。
+- [英文稿](../submission_mathematics/manuscript.tex)和中译本第 25 页同步两项资助、代码版本和致谢。第 6.4 节说明实际研究用途。作者分工保持原样，投稿前请作者核实新基金的经费获取分工、AI 披露及既往数据使用手续。
+- 备份 `5316a9f` 交付，重出中英文 PDF、LaTeX、投稿信与填报材料。两种引擎从源码包解压后均生成 35 页，pdfLaTeX 复编件与交付件完全相同。中英文 86 个编号目标和 35 条文献已核对。图件包和补充材料与前版相同。
+
+### 2026-12-17 · Codex · 重出修订稿、中文全文和两套压缩包
+
+- 按 `5316a9f` 原文编译。英文摘要按空格计 197 词，中文全文同步图 4 区间说明、新增表 5、七个结果小节和致谢。两版共用 86 个编号目标、4 幅图、12 张表、1 个算法和 35 条文献。逐项比对两份 PDF 中 5 张比较表的 50 个加粗数据。
+- 从 LaTeX 包解压后，pdfLaTeX 与 XeLaTeX 均生成 35 页。相同环境下 pdfLaTeX 复编 PDF 与交付件逐字节一致。无未定义引用或排版溢出。pdfLaTeX 留有模板原有的 3 条警告。
+- 从补充材料复核汇总表、区域计数与增益界，运行独立 NumPy 示例，重新生成的 10 份结果表与原稿逐行相符。没有重新训练或新增区间。
+- 原 `64d2148` 交付已校验备份。投稿材料包仅收英文 PDF、LaTeX、图件和补充材料。投稿信草稿只指向致谢。校对意见标明前版建议已并入。两位作者仍需核准致谢中的审阅声明及投稿信，并向 AIST 确认补交申请前使用标注的手续。
+
+### 2026-12-17 · Claude · 按 paperwrite 修订英文正文
+
+- **2026-12-17 Claude 按 paperwrite `6cea3cf` 复核 `64d2148` 并修订英文正文。** 修正取整与范围表述（首层增益最小 0.879、可见残差最大增幅 8.06%、上限定义、接缝误差定义、长肢体排名范围、计时为中位数之差），摘要改为 V2 结构并区分 post hoc（AIST++）与开发评估（LaFAN1），引言补 PCR-SAITS 与证据范围，方法总览补核心创新与图，对照方案在 6.3 节按表名统一命名，结果小节拆分为 7 节并新增区域比较表（表 5），补充事后检查的标注和“零速度方案同样受上限约束但在留出数据上有 15 项区域误差上升”。实验数值未变。
+
+### 2026-12-17 · Claude · 图 4 不画区间
+
+- 按作者决定，图 4 不补各深度组的区间。正文只用它说明降幅集中在前几帧，首帧约 88%、深度 16 以后约 1%，区间不会改变这个判断。
+- 图注加了一句：每个点是该组平均误差的相对变化，不带区间；整段缺口的区间见表 3（AIST++）。作图任务书和 DECISIONS.md 已同步。
+- 已由 Codex 同步至中文版图 4 图注。
+
+### 2026-12-17 · Claude · 表格加粗与 AI 声明
+
+- 按作者决定，[render_results.py](../fractional_motion_repair/reproduction/boundary/render_results.py) 给比较方法的表 2、4、5、6、A4 加粗各列最优（表 6、A4 按行），并列都加粗，表注写明规则。重新生成后只有这 5 张表变化，其余 5 张逐字节不变。
+- 删去 6.5 节，AI 使用声明并入文末致谢：保留原有工具、版本、用途和核验事实，删去修订过程，按 MDPI 模板句收尾。
+- 本地 pdfTeX 1.40.28 复编：35 页，无未定义引用，警告仍是模板原有的 3 条。
+- 已由 Codex 按后续版本 `5316a9f` 重新交付，投稿信只指向致谢。
+
+### 2026-12-17 · Claude · 作图任务书改按 paperwrite 新版
+
+- [作图任务书](revision/FIGURE_BRIEF.md)按 paperwrite `6cea3cf` 第 6、11 节改写。主要变化：按比较选图形，有数据支持就画不确定性，加粗约定要在表注说明，FigGenie 改为可选，图注写读法而不写制作过程。图清单换成 MBC 稿件的四幅图，旧稿 F1–F8 只留在 git 历史里。
+- 待办一：图 4 补各深度组的区间。现有汇总表没有这些区间，需要在实验机上重算；LaFAN1 的重抽样单位先报作者确认。（作者随后决定不补，见“图 4 不画区间”一条。）
+- 作者随后决定：表格加粗各列最优；删去 6.5 节，AI 使用声明放在文末致谢。见“表格加粗与 AI 声明”一条和 DECISIONS.md。
+
+### 2026-12-17 · Codex · 复编改写稿并核对双语版本
+
+- [投稿源码](../submission_mathematics/TEMPLATE.md)保持 `64d2148` 英文内容。摘要 198 词，35 条文献有 8 条因引文顺序变化而重新编号。[打包脚本](../fractional_motion_repair/scripts/package_boundary.py)增加首次引用顺序检查，用旧 BBL 复测时按预期拒绝打包。
+- 解压 LaTeX 包后用 pdfLaTeX 和 XeLaTeX 独立复编，均为 34 页。相同环境下 pdfLaTeX 复编件与交付件逐字节相同。中英文的 85 个编号目标、4 幅图、11 张表、1 个算法和文献顺序已逐项核对。
+- 图件包和补充材料与前版逐字节相同。解压后运行汇总核对、区域计数、增益上限检查和独立 NumPy 示例。没有重跑训练、生成数值表或使用受试者 5。
+- 投稿前校对已另列给作者。首层最小增益 0.87861 和可见残差法的最大增幅 8.06% 需要区分取整值与严格界。引言的增益定义以式（11）为准，模型排名按表 3 限定。英文正文未改，作者材料未随期刊源码包分发。
+
+### 2026-12-15 · Codex · 定稿并从投稿压缩包复编
+
+- [Mathematics 英文稿](../submission_mathematics/manuscript.tex)以两统计量下的极小极大优化为主线，4 幅图、11 张表、1 个算法和 35 条文献。第 5.3 节证明最优系数至少达到逐层最大可行值的一半。因此，校准约束可直接确定最后一个正增益的位置。
+- [增益界复算](../fractional_motion_repair/results/revision/boundary_gain_checks.json)覆盖 2048 个合成问题和全部 84 条已冻结曲线。3190 个正系数与公式预测的位置完全一致。补充核算先拟合再截断的代价，未修改原训练、增益或外层评分。
+- [PCR 对照](../fractional_motion_repair/results/revision/boundary_pcr_effects.csv)共 15 次训练、307 轮和 20 项配对比较。MBC 与适配的 PCR-SAITS 共享冻结预测，L、W 的位置误差分别再低 6.91% 和 7.66%。[独立重算](../fractional_motion_repair/results/revision/boundary_reconstruction.json)覆盖共 820 项配对比较和 1160 个重抽样区间端点，最大绝对差小于 5×10⁻¹³。
+- [复编与打包](../submission_mathematics/TEMPLATE.md)使用官方模板。源码包分别用 pdfLaTeX 和 XeLaTeX 解压编译为 33 页，188 个内部链接全部可解析。pdfLaTeX 复编件与交付件一致。解压后 15 项代码与表格检查通过，9 张数值表及图 2–4 的 PDF 和 PNG 可逐字节重建。未打包动作文件、逐样本输出、权重或作者私人记录。
+- 作者确认沿用署名与基金号。AIST 表单已于本日提交，回执只表示收件，早先已使用注释。作者投稿前须向数据方核对时间问题，并复核各自贡献、伦理、AI 辅助、资助、利益冲突、旧稿号及提交同意。稿件未投出。
+
+### 2026-12-15 · Codex · 核对 84 条曲线及两套数据的开发评测
+
+- 在两张 RTX A6000 上复用 60 份 AIST++ 冻结网络，完成 24 次 LaFAN1 开发训练（3865 轮）。两组主评分分别完成 65/65 和 28/28，未使用 LaFAN1 受试者 5。
+- [校准复算](../fractional_motion_repair/results/revision/boundary_diagnostics.csv)含 588 行，单调边界修正在 33432 个精确分组中未发生超过容差的误差增加。无上限的有序拟合有 2568 组增加。
+- [跨分区比较](../fractional_motion_repair/results/revision/boundary_transfer.csv)以六个粗深度段重新计数。单调修正的 1008 个比较中 978 个改善，30 个持平。9 个无上限有序拟合退步的比较都在最深段。补充报告退步幅度，未重新选模型或增益。
+- 另行证明同时给定误差总量与修正长度总量时的紧上界。附录 A.1 的算例和数值检查与两统计量实测方法分开。图 3 和图 4 直接用[汇总表](../fractional_motion_repair/results/revision/boundary_scores.csv)与增益曲线生成。
+
+### 2026-12-15 · Codex · 保留短训练并补充种子间差异
+
+- LaFAN1 第 2 轮换的第二个 Patch Transformer 在第 5 轮入选、第 15 轮早停。15 轮每轮均有 66 次更新，未出现精度缩放跳步。保留该模型。看到部分训练记录后、首个 LaFAN1 迁移评分之前固定了[范围展示规则](revision/analysis_plans/BoundarySeedDisplay.md)。
+- [复核程序](../fractional_motion_repair/reproduction/boundary/check_stopping.py)已核验前 9 个模型共 1112 轮。3 个合规序列通过、6 个异常序列被拒绝。修改更新计数、入选轮次或权重摘要的三个负对照均被识别。种子范围表已在隔离的合成布局样例上验证，最终数值等全部轮换完成后生成。
+
+### 2026-12-15 · Codex · 区分稿件入口并复核代码分发
+
+- [项目首页](../README.md)和[架构说明](ARCHITECTURE.md)区分单调边界修正的优化方法稿与 2026-09-03 归档稿。补记编译打包步骤，表 1 列出五种信息条件下的上界和保护上限。
+- 复现包保留原软件许可。重新打包并逐字节核对许可，代码检查包内 55 个文件通过完整性检查。
+- 在数据主机仅用 CPU 试算 AIST++ 全部五折，得到 1220 行分区、560 个配对对照，与按序列总量独立重算的主要结果吻合，未创建正式汇总或改变模型。
+
+### 2026-12-15 · Codex · 证明固定修正分布下的精确极值
+
+- [定理 3](../submission_mathematics/sections/04_minimax.tex)给出完整修正向量边缘分布已知时的最坏损失。用总修正长度限制斜率，构造在原移位上分配不同误差的极值集合。保护区间内的二次目标保持紧性，区间之外有一段变为线性。逐样本不可拆时上限仍紧，最坏损失值可以更小。
+- [程序](../fractional_motion_repair/reproduction/boundary/check_shift_law.py)通过 2048 组向量和 128 个有限支撑线性规划。有限规划比解析界最多高 3.73 × 10⁻¹²。已在 AIST++ 评分后明确新增的是理论结果与合成数值复核，原校准解和比较口径未改变。
+
+### 2026-12-15 · Codex · 按实际缓存和分区复核帧数及归一化
+
+- [检查程序](../fractional_motion_repair/reproduction/boundary/check_cache.py)核对五折名册、四人开发缓存、连续帧索引以及校准与评估窗口数。AIST++ 共 1,078,024 帧和 8974 个评估窗口，三个标量坐标达到归一化截断端点。LaFAN1 共 406,819 帧和 3206 个评估窗口，髋根恒零。
+- 仅发布[汇总及校验值](../fractional_motion_repair/results/revision/boundary_inputs.json)，已核对 AIST++ 文件与旧训练档案相符。独立测试故意改变分区数时验证程序拒绝。正文及附录补足预处理、窗口抽取、训练损失细节。
+
+### 2026-12-15 · Codex · 发布仅依赖 NumPy 的拟合与推理示例
+
+- [参考实现](../fractional_motion_repair/reproduction/boundary/numpy_mbc.py)通过逐个缺失区间计算修正，从完整校准窗口拟合后，只给预测、观测和可见掩码即可修正任意新窗口。保留已冻结实验程序，便于独立核对。
+- [检查](../fractional_motion_repair/results/revision/boundary_portable_checks.json)覆盖不等序列长度、单侧缺口、单点缺失、全隐藏关节和空速度。16 次拟合、576 个合成校准窗口与 512 种推理掩码同正式程序比对通过。独立解压代码包后 9 项 CPU 示例及测试退出码均为 0。
+
+### 2026-12-15 · Codex · 补充 Weber 问题的联系并完成 AIST++ 转移评分
+
+- [理论部分](../submission_mathematics/sections/04_minimax.tex)把单深度的误差极小化写成平面中的直线选址问题。[相关工作](../submission_mathematics/sections/02_related_work.tex)说明经典 Weiszfeld 松弛步长及零距离处理，明确新结论对应统计量固定时所有可行向量集合的最坏损失。
+- 新核对三篇文献，现共 35 篇。29 个 DOI 的印刷卷页与来源已核对，临时编译的文献表和 DOI 链接数一致。
+- AIST++ 五折全部 65 份评分收据生成。独立按条件与种子重算，SAITS 和 Patch 两个任务上的位置误差均下降。两个进程在 RTX A6000 上按原协议执行 LaFAN1 开发分区，仅涉及受试者 1–4。
+
+### 2026-12-15 · Codex · 增加区间解与分区汇总的独立校验
+
+- [附录 A](../submission_mathematics/sections/appendix_a_proofs.tex)给出非增且逐点有界的区间极值公式。以 2048 个合成问题和 AIST++ 全部 60 份冻结校准记录核对栈解，后者最大绝对差为 3.33 × 10⁻¹⁶，校准保护组中没有误差增加超过 10⁻¹¹ 的情况。
+- 增加[主机端重算](../fractional_motion_repair/reproduction/boundary/check_run_tables.py)与[迁移核对](../fractional_motion_repair/reproduction/boundary/check_transfer.py)。前者从逐序列总量重算配对结果和分组抽样区间，后者只依赖可发布分区均值。程序语法、缺失值及阈值核对通过，待全部分区结束后比对汇总。
+
+### 2026-12-15 · Codex · 启动双卡验证并固定迁移分区核对口径
+
+- 主实验分两张 RTX A6000 执行。在外层评分开始前补记[迁移检查](revision/analysis_plans/BoundaryTransferCheck.md)，从已规定的分区汇总统计误差增减，明确区域均值与逐深度的理论保证不同。
+- [方法](../submission_mathematics/sections/06_protocol.tex)与致谢补记实际使用的 AI 工具版本、任务与程序复核办法，投稿信同步披露。作者本人仍需审核结果和提交声明。
+
+### 2026-12-15 · Codex · 验证成对长度下的精确界并独立复核评分
+
+- [附录 A](../submission_mathematics/sections/appendix_a_proofs.tex)推导给定两组长度时的最坏损失，直接刻画原有内部步长上限何时仍紧。512 个合成例验证可实现性及最优性。该补充推论不改变已定拟合和比较方案。
+- [评分复核](../fractional_motion_repair/reproduction/boundary/check_metrics.py)独立重算两种骨架 12 个合成窗口的 264 项数值，对照逐帧速度差、加速度差、骨长、接缝、分层误差与不等序列权重。全部吻合。
+- 核验 AIST++ 60 份训练收据、检查点和 8129 轮历史。补充数据出处，目前[32 条文献](../submission_mathematics/CITATION_VERIFICATION.md)都有引用，25 条用 Crossref、1 条用 DataCite、6 条用会议或预印本来源交叉核对。AIST++ 改用 DOI 出版版的页码。pdfLaTeX 编译已排除附录编号重复，投稿包脚本会拒绝草稿标记、缺失引用和未对齐的构建输入。
+
+### 2026-12-15 · Codex · 完成方法推导、可复现程序和数值检验
+
+- 确定两统计量上界的极值构造，给出基准误差已知时的精确包络。补证固定整组残差或候选修正时，保护上限仍紧；同时给出两端长度信息都可用时的反例。
+- 稿件已经写入方法、求解、开展评价的条件、实现细节和 31 条文献。正式图 1 与图 2 分别来自可复算的算例和解析式。正文不把接缝误差解释为独立的平滑度。
+- [复现说明](../fractional_motion_repair/reproduction/boundary/README.md)提供由公开数据独立重训入口、纯 CPU 合成检查、汇总复核和制表程序。两组各 2048 个极值算例和 256 次线性规划比对通过。真实评分与成稿整体验收留到计算完成。
+
+### 2026-12-15 · Codex · 固定单调边界修正方法并验收实现
+
+- 以第一和最后一个缺失点的预报差为修正方向。以分层欧氏误差的二次上界构造保护上限，用有界保序回归拟合一条随深度衰减的曲线。
+- 先提交开发设计，再实现训练、校准冻结、评价与断点核验。已通过 256 个小规模穷举对照、512 种九帧掩码、17/22 关节合成数据和四个神经骨干的全流程检查。
+- AIST++ 外层属于事后开发，LaFAN1 受试者 1–4 用于交叉迁移，受试者 5 仍封存。
 
 ## 工作记录
 

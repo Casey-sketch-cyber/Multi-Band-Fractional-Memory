@@ -1,4 +1,4 @@
-%% Bibliography style for MDPI journals, updated on December 17, 2024
+%% Bibliography style for MDPI journals, updated on December 11, 2026
 
 ENTRY
   { address
@@ -94,7 +94,10 @@ FUNCTION {output.checkwoa}
 }
 
 FUNCTION {fin.entry}
-{ add.period$
+{ doi empty$
+    { add.period$ }
+    'skip$
+  if$
   write$
   newline$
 }
@@ -752,11 +755,22 @@ if$
 }
 
 
-%% For printing DOI numbers (it is a hyperlink but printed in black)
+%% [CrossRef] text, link target is the DOI. \href{URL}{text}; [CrossRef]
+%% must not be first, or hyperref treats it as optional options.
 FUNCTION {formatfull.doi}
 { doi empty$
   { ""  }
-  {"{\url{https://doi.org/" doi * "}}" * }
+  {"{[\href{https://doi.org/" doi * "}{CrossRef}]}" * }
+  if$
+}
+
+%% Period closes the previous field; do not add another after [CrossRef]
+%% (same as mdpi_chicago.bst output.language.and.doi).
+FUNCTION {output.doi}
+{ doi empty$
+    'skip$
+    { new.sentence
+      formatfull.doi output }
   if$
 }
 
@@ -780,7 +794,7 @@ FUNCTION {article}
 format.eprint output
 new.block
 note output
-formatfull.doi output
+output.doi
 fin.entry
 }
 
@@ -815,7 +829,7 @@ FUNCTION {book}
   format.eprint output
   new.block
   note output
-  formatfull.doi output
+  output.doi
   fin.entry
 }
 
@@ -831,7 +845,7 @@ FUNCTION {booklet}
   format.eprint output
   new.block
   note output
-  formatfull.doi output
+  output.doi
   fin.entry
 }
 
@@ -870,7 +884,7 @@ FUNCTION {inbook}
   format.eprint output
   new.block
   note output
-  formatfull.doi output
+  output.doi
   fin.entry
 }
 
@@ -898,7 +912,7 @@ FUNCTION {incollection}
   format.eprint output
   new.block
   note output
-  formatfull.doi output
+  output.doi
   fin.entry
 }
 
@@ -934,7 +948,7 @@ FUNCTION {inproceedings}
   format.eprint output
   new.block
   note output
-  formatfull.doi output
+  output.doi
   fin.entry
 }
 
@@ -972,7 +986,7 @@ FUNCTION {manual}
   format.eprint output
   new.block
   note output
-  formatfull.doi output
+  output.doi
   fin.entry
 }
 
@@ -989,7 +1003,7 @@ FUNCTION {mastersthesis}
   format.eprint output
   new.block
   note output
-  formatfull.doi output
+  output.doi
   fin.entry
 }
 
@@ -1004,7 +1018,7 @@ FUNCTION {misc}
   format.eprint output
   new.block
   note output
-  formatfull.doi output
+  output.doi
   fin.entry
   empty.misc.check
 }
@@ -1022,7 +1036,7 @@ FUNCTION {phdthesis}
   format.eprint output
   new.block
   note output
-  formatfull.doi output
+  output.doi
   fin.entry
 }
 
@@ -1059,7 +1073,7 @@ FUNCTION {proceedings}
   format.eprint output
   new.block
   note output
-  formatfull.doi output
+  output.doi
   fin.entry
 }
 
@@ -1076,7 +1090,7 @@ FUNCTION {techreport}
   format.eprint output
   new.block
   note output
-  formatfull.doi output
+  output.doi
   fin.entry
 }
 
@@ -1088,7 +1102,7 @@ FUNCTION {unpublished}
   format.eprint output
   new.block
   note output
-  formatfull.doi output
+  output.doi
   fin.entry
 }
 
@@ -1102,7 +1116,7 @@ FUNCTION {www}
   format.eprint output
   new.block
   note output
-  formatfull.doi output
+  output.doi
   fin.entry
 }
 
@@ -1118,7 +1132,7 @@ FUNCTION {patent}
   format.eprint output
   new.block
   note output
-  formatfull.doi output
+  output.doi
   fin.entry
 }
 
